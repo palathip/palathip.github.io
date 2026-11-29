@@ -52,7 +52,27 @@
   var header = document.createElement('header');
   header.className = 'site-header';
   header.innerHTML =
-    '<a class="logo" href="' + homeHref + '">BOOMBIBU</a>' +
+    '<div class="site-brand">' +
+      '<a class="logo" href="' + homeHref + '">BOOMBIBU</a>' +
+      '<div class="site-switch">' +
+        '<button class="site-switch-btn" type="button" aria-haspopup="menu" aria-expanded="false" aria-controls="site-switch-menu" title="Switch site version">' +
+          '<svg class="site-switch-ico" aria-hidden="true" viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 16.5h6M10 13.5v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>' +
+          '<span class="sr-only">Site version: </span><span class="site-switch-text">Classic</span>' +
+          '<svg class="site-switch-caret" aria-hidden="true" viewBox="0 0 12 12"><path d="M3 4.5 6 7.5 9 4.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+        '</button>' +
+        '<div class="site-switch-menu" id="site-switch-menu" role="menu" hidden>' +
+          '<a role="menuitem" class="site-switch-item" href="' + href('') + '">' +
+            '<svg aria-hidden="true" viewBox="0 0 20 20"><rect x="2.5" y="3.5" width="15" height="10" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M7 16.5h6M10 13.5v3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>' +
+            '<span><strong>Desktop</strong><small>macOS-style home</small></span>' +
+          '</a>' +
+          '<a role="menuitem" class="site-switch-item is-current" href="' + homeHref + '" aria-current="true">' +
+            '<svg aria-hidden="true" viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M3 7.5h14" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>' +
+            '<span><strong>Classic</strong><small>Current version</small></span>' +
+            '<svg class="site-switch-check" aria-hidden="true" viewBox="0 0 16 16"><path d="M3.5 8.5 6.5 11.5 12.5 4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>' +
+          '</a>' +
+        '</div>' +
+      '</div>' +
+    '</div>' +
     '<nav class="site-nav" aria-label="Main">' +
       '<button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-menu">' +
         '<span class="nav-toggle-icon" aria-hidden="true"></span>' +
@@ -62,6 +82,38 @@
     '</nav>';
 
   document.body.insertBefore(header, document.body.firstChild);
+
+  var switchBtn = header.querySelector('.site-switch-btn');
+  var switchMenu = header.querySelector('.site-switch-menu');
+
+  function setSwitchOpen(open, returnFocus) {
+    switchBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    switchMenu.hidden = !open;
+    if (open) {
+      var first = switchMenu.querySelector('.site-switch-item');
+      if (first) first.focus();
+    } else if (returnFocus) {
+      switchBtn.focus();
+    }
+  }
+
+  switchBtn.addEventListener('click', function () {
+    setSwitchOpen(switchMenu.hidden);
+  });
+
+  document.addEventListener('click', function (event) {
+    if (!switchMenu.hidden && !event.target.closest('.site-switch')) setSwitchOpen(false);
+  });
+
+  document.addEventListener('keydown', function (event) {
+    if (switchMenu.hidden) return;
+    var items = Array.prototype.slice.call(switchMenu.querySelectorAll('.site-switch-item'));
+    var i = items.indexOf(document.activeElement);
+    if (event.key === 'Escape') { event.preventDefault(); setSwitchOpen(false, true); }
+    else if (event.key === 'ArrowDown') { event.preventDefault(); items[(i + 1) % items.length].focus(); }
+    else if (event.key === 'ArrowUp') { event.preventDefault(); items[(i - 1 + items.length) % items.length].focus(); }
+    else if (event.key === 'Tab') setSwitchOpen(false);
+  });
 
   var navToggle = header.querySelector('.nav-toggle');
   var siteMenu = header.querySelector('#site-menu');
