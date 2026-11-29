@@ -26,7 +26,7 @@
   box-sizing: border-box;
   max-width: 100%;
   color: var(--text-white);
-  font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'IBM Plex Sans', 'IBM Plex Sans Thai', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .site-header::after {
@@ -74,8 +74,8 @@
   position: relative;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border-radius: 12px;
   border: 1px solid rgba(255, 255, 255, 0.12);
@@ -164,7 +164,7 @@
   border-radius: 999px;
   color: rgba(255, 255, 255, 0.72);
   text-decoration: none;
-  font-family: 'Plus Jakarta Sans', 'Segoe UI', sans-serif;
+  font-family: 'IBM Plex Sans', 'IBM Plex Sans Thai', 'Segoe UI', sans-serif;
   font-size: 0.84rem;
   font-weight: 600;
   letter-spacing: 0.01em;
@@ -181,7 +181,7 @@
 .site-header .nav-links a.active {
   color: var(--text-white);
   background: var(--accent-fill);
-  box-shadow: 0 4px 14px rgba(240, 53, 81, 0.32);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 }
 
 @media (max-width: 1200px) {
@@ -243,7 +243,7 @@
   --text-muted: #888888;
   --accent-fill: #d02a44;
   color: #FFFFFF;
-  font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'IBM Plex Sans', 'IBM Plex Sans Thai', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
 
   display: none;
   position: fixed;
@@ -533,7 +533,7 @@
   --text-muted: #888888;
   --accent-fill: #d02a44;
   color: #FFFFFF;
-  font-family: 'Inter', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: 'IBM Plex Sans', 'IBM Plex Sans Thai', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
 
   display: none;
   position: fixed;
@@ -553,7 +553,7 @@
 }
 
 .asset-modal {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'IBM Plex Sans', 'IBM Plex Sans Thai', sans-serif;
   background: var(--bg-card);
   border-radius: 12px;
   padding: 32px;
@@ -593,7 +593,7 @@
 }
 
 .asset-modal-header h2 {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'IBM Plex Sans', 'IBM Plex Sans Thai', sans-serif;
   font-size: 1.1rem;
   font-weight: 600;
   color: var(--text-white);
@@ -612,7 +612,7 @@
 }
 
 .asset-modal-footer p {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'IBM Plex Sans', 'IBM Plex Sans Thai', sans-serif;
   font-size: 0.72rem;
   color: var(--text-muted);
   margin-bottom: 10px;
@@ -656,7 +656,7 @@
 }
 
 .asset-section-title {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'IBM Plex Sans', 'IBM Plex Sans Thai', sans-serif;
   font-size: 0.75rem;
   font-weight: 600;
   color: var(--text-muted);
@@ -725,7 +725,7 @@
 }
 
 .asset-coin-name {
-  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-family: 'IBM Plex Sans', 'IBM Plex Sans Thai', sans-serif;
   font-weight: 500;
   color: var(--text-white);
   font-size: 0.85rem;
