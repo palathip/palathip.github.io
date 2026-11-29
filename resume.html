@@ -30,7 +30,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Syne:wght@600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="site-nav.css">
   <style>
     :root {
@@ -42,6 +42,14 @@
       --accent: #F03551;
       --accent-soft: rgba(240, 53, 81, 0.14);
       --accent-fill: #d02a44;
+      --accent-fill-hover: #c4263d;
+      --success: #2fd27a;
+      --success-text: #8ff0bb;
+      --success-bg: rgba(47, 210, 122, 0.1);
+      --success-line: rgba(47, 210, 122, 0.3);
+      --surface-sheet: #181818;
+      --surface-input: #0f0f0f;
+      --surface-float: rgba(30, 30, 30, 0.9);
       --text: #FFFFFF;
       --text-2: #C9C9C9;
       --text-muted: #8E8E8E;
@@ -169,9 +177,9 @@
       margin-top: 10px;
       padding: 5px 12px 5px 10px;
       border-radius: 999px;
-      background: rgba(47, 210, 122, 0.1);
-      border: 1px solid rgba(47, 210, 122, 0.28);
-      color: #8ff0bb;
+      background: var(--success-bg);
+      border: 1px solid var(--success-line);
+      color: var(--success-text);
       font-size: 0.8rem;
       font-weight: 600;
     }
@@ -181,8 +189,7 @@
       width: 7px;
       height: 7px;
       border-radius: 50%;
-      background: #2fd27a;
-      box-shadow: 0 0 0 0 rgba(47, 210, 122, 0.6);
+      background: var(--success);
       animation: pulse 2s infinite;
     }
 
@@ -272,7 +279,7 @@
     .btn:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.24); }
     .btn:active { transform: scale(0.97); }
     .btn-primary { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
-    .btn-primary:hover { background: #c4263d; border-color: #c4263d; }
+    .btn-primary:hover { background: var(--accent-fill-hover); border-color: var(--accent-fill-hover); }
     .btn:focus-visible, .chip:focus-visible, .social:focus-visible, .tab:focus-visible, .share-target:focus-visible, .section-share:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
@@ -280,29 +287,37 @@
 
     /* ---------- Stats ---------- */
     .stats {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 0;
       margin-top: 14px;
+      padding: 12px 4px;
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+      list-style: none;
     }
 
     .stat {
-      background: var(--bg-card);
-      border: 1px solid var(--line);
-      border-radius: var(--radius);
-      padding: 14px 14px 12px;
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      padding: 0 18px;
+      border-left: 1px solid var(--line-strong);
     }
+
+    .stat:first-child { border-left: 0; padding-left: 14px; }
 
     .stat-value {
       font-family: var(--font-display);
-      font-size: 1.7rem;
+      font-size: 1.15rem;
       font-weight: 800;
-      line-height: 1;
+      line-height: 1.2;
       color: var(--text);
+      font-variant-numeric: tabular-nums;
     }
 
-    .stat-value small { color: var(--accent); font-size: 1.1rem; margin-left: 1px; }
-    .stat-label { margin-top: 6px; font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
+    .stat-value small { font-size: inherit; color: var(--text-2); }
+    .stat-label { font-size: 0.86rem; color: var(--text-muted); font-weight: 500; }
 
     /* ---------- Tabs ---------- */
     .tabs {
@@ -466,9 +481,9 @@
       letter-spacing: 0.04em;
       text-transform: uppercase;
       vertical-align: 2px;
-      background: rgba(47, 210, 122, 0.12);
-      color: #8ff0bb;
-      border: 1px solid rgba(47, 210, 122, 0.3);
+      background: var(--success-bg);
+      color: var(--success-text);
+      border: 1px solid var(--success-line);
     }
 
     .t-link {
@@ -518,6 +533,8 @@
       color: var(--text-2);
       text-decoration: none;
       transition: border-color 0.2s, color 0.2s;
+      max-width: 100%;
+      overflow-wrap: anywhere;
     }
 
     .link-chip .icon { width: 12px; height: 12px; color: var(--text-muted); }
@@ -574,6 +591,27 @@
     .reveal { opacity: 0; transform: translateY(14px); transition: opacity 0.6s ease, transform 0.6s ease; }
     .reveal.in { opacity: 1; transform: none; }
 
+    .vh { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+    .skip-link {
+      position: fixed;
+      left: 12px;
+      top: 12px;
+      z-index: 3000;
+      padding: 10px 16px;
+      border-radius: 10px;
+      background: var(--text);
+      color: var(--bg);
+      font-weight: 700;
+      text-decoration: none;
+      transform: translateY(-160%);
+      transition: transform 0.2s;
+    }
+
+    .page:focus { outline: none; }
+
+    .skip-link:focus { transform: none; outline: 2px solid var(--accent); outline-offset: 2px; }
+
     /* Back to top */
     .to-top {
       position: fixed;
@@ -584,7 +622,7 @@
       height: 44px;
       border-radius: 14px;
       border: 1px solid var(--line-strong);
-      background: rgba(30, 30, 30, 0.9);
+      background: var(--surface-float);
       backdrop-filter: blur(10px);
       color: #fff;
       display: grid;
@@ -620,7 +658,7 @@
       overflow-y: auto;
       transform: translate(-50%, 100%);
       transition: transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1);
-      background: #181818;
+      background: var(--surface-sheet);
       border: 1px solid var(--line-strong);
       border-bottom: 0;
       border-radius: 22px 22px 0 0;
@@ -686,7 +724,7 @@
       height: 44px;
       border-radius: 12px;
       border: 1px solid var(--line-strong);
-      background: #0f0f0f;
+      background: var(--surface-input);
       color: var(--text-2);
       padding: 0 12px;
       font: 500 0.82rem var(--font);
@@ -784,6 +822,10 @@
     .toast .icon { color: #1a9c55; }
     .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
+    @media (min-width: 640px) and (prefers-reduced-motion: reduce) {
+      .sheet, .sheet-open .sheet { transform: translate(-50%, -50%); }
+    }
+
     @media (min-width: 640px) {
       .sheet {
         top: 50%;
@@ -808,7 +850,9 @@
       .socials { margin-left: 0; width: 100%; justify-content: center; }
       .actions .btn { flex: 1; }
       .actions .btn-primary { flex-basis: 100%; }
-      .stats { grid-template-columns: repeat(2, 1fr); min-height: 196px; }
+      .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 0; min-height: 76px; }
+      .stat { padding: 0 12px; flex-direction: column; align-items: flex-start; gap: 0; }
+      .stat:nth-child(odd) { border-left: 0; padding-left: 12px; }
       .grid-2 { grid-template-columns: 1fr; }
       .t-top { flex-direction: column; }
       .t-when { text-align: left; display: flex; gap: 8px; align-items: baseline; }
@@ -833,14 +877,21 @@
     }
 
     /* Reserve space until resume.json renders, so the page does not jump */
-    .stats:empty { min-height: 84px; }
+    .stats:empty { min-height: 50px; }
     #sections:empty { min-height: 140vh; }
     .tabs-scroll:empty { min-height: 45px; }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
-      *, *::before, *::after { animation: none !important; transition: none !important; }
-      .reveal { opacity: 1; transform: none; }
+      .current::before { animation: none; }
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .social:hover, .share-target:hover .bubble, .share-target:active .bubble, .btn:active { transform: none; }
+      /* keep state changes visible as short fades instead of movement */
+      .sheet, .sheet-open .sheet { transform: translate(-50%, 0); }
+      .sheet { opacity: 0; transition: opacity 0.15s linear; }
+      .sheet-open .sheet { opacity: 1; }
+      .toast, .toast.show { transform: translate(-50%, 0); transition: opacity 0.15s linear; }
+      .to-top, .to-top.show { transform: none; transition: opacity 0.15s linear; }
     }
 
     /* ---------- Print / Save as PDF ---------- */
@@ -864,7 +915,7 @@
       .card, .t-item, .stat { break-inside: avoid; }
       .section-head { break-after: avoid; }
       .grid-2 { grid-template-columns: 1fr 1fr; }
-      .stats { grid-template-columns: repeat(4, 1fr); }
+      .stats { display: flex; }
       a { text-decoration: none; }
     }
   </style>
@@ -888,11 +939,11 @@
 
   <script src="site-nav.js"></script>
 
-  <main class="page" id="top">
+  <main class="page" id="content" tabindex="-1">
     <header class="hero reveal">
       <div class="hero-main">
         <div class="avatar-wrap">
-          <img id="profile-picture" src="images/profile.png" alt="Palathip Wuttiprayoon" width="128" height="128">
+          <img id="profile-picture" src="images/profile-256.webp" alt="Palathip Wuttiprayoon" width="128" height="128">
         </div>
         <div>
           <h1 class="name" id="name">Palathip Wuttiprayoon</h1>
@@ -916,7 +967,7 @@
       </div>
     </header>
 
-    <div class="stats reveal" id="stats" aria-label="Highlights"></div>
+    <ul class="stats reveal" id="stats" aria-label="Highlights"></ul>
 
     <nav class="tabs" aria-label="Resume sections">
       <div class="tabs-scroll" id="tabs"></div>
@@ -945,7 +996,7 @@
     </div>
 
     <div class="preview">
-      <img src="images/profile.png" alt="">
+      <img src="images/profile-256.webp" alt="" width="46" height="46">
       <div>
         <div class="preview-name" id="share-name">Palathip Wuttiprayoon</div>
         <div class="preview-sub" id="share-sub">palathip.github.io/resume.html</div>
@@ -989,6 +1040,14 @@
   <script>
   (function () {
     var CANONICAL = document.querySelector('link[rel="canonical"]').href;
+
+    (function () {
+      var skip = document.createElement('a');
+      skip.className = 'skip-link';
+      skip.href = '#content';
+      skip.textContent = 'Skip to resume';
+      document.body.insertBefore(skip, document.body.firstChild);
+    })();
     var shareState = { scope: 'page', section: null };
 
     var esc = function (value) {
@@ -1076,7 +1135,7 @@
     var pictureSrc = function (picture) {
       var value = String(picture || '');
       var local = value.match(/^(?:https?:\/\/[^/]+)?\/?(images\/profile\.png)$/);
-      return local ? local[1] : value;
+      return local ? 'images/profile-256.webp' : value;
     };
 
     var highlightHtml = function (text) {
@@ -1159,7 +1218,9 @@
       var b = data.basics || {};
       var sections = [];
 
-      document.getElementById('profile-picture').src = pictureSrc(b.picture) || 'images/profile.png';
+      var pic = pictureSrc(b.picture);
+      var picEl = document.getElementById('profile-picture');
+      if (pic && picEl.getAttribute('src') !== pic) picEl.src = pic;
       document.getElementById('name').textContent = b.name || '';
       document.getElementById('label').textContent = b.label || '';
       document.getElementById('share-name').textContent = (b.name || '') + (b.label ? ' — ' + b.label : '');
@@ -1206,13 +1267,13 @@
       var freelanceCount = freelance.reduce(function (n, f) { return n + (f.highlights || []).length; }, 0);
       var skillCount = (data.skills || []).reduce(function (n, s) { return n + (s.keywords || []).length; }, 0);
       var stats = [
-        { v: years, plus: true, l: 'Years of experience' },
-        { v: pro.length, l: 'Companies' },
-        { v: (data.projects || []).length + freelanceCount, plus: true, l: 'Projects & sites' },
-        { v: skillCount, l: 'Tools & technologies' }
+        { v: years, plus: true, l: 'years of experience' },
+        { v: pro.length, l: 'companies' },
+        { v: (data.projects || []).length + freelanceCount, plus: true, l: 'projects & sites' },
+        { v: skillCount, l: 'tools & technologies' }
       ].filter(function (s) { return s.v > 0; });
       document.getElementById('stats').innerHTML = stats.map(function (s) {
-        return '<div class="stat"><div class="stat-value" data-count="' + s.v + '">' + s.v + (s.plus ? '<small>+</small>' : '') + '</div><div class="stat-label">' + s.l + '</div></div>';
+        return '<li class="stat"><span class="stat-value" data-count="' + s.v + '">' + s.v + (s.plus ? '<small>+</small>' : '') + '</span><span class="stat-label">' + s.l + '</span></li>';
       }).join('');
 
       // About
@@ -1333,23 +1394,32 @@
       var setActive = function (id) {
         if (id === active) return;
         active = id;
-        Object.keys(tabs).forEach(function (k) { tabs[k].classList.toggle('active', k === id); });
+        Object.keys(tabs).forEach(function (k) {
+          tabs[k].classList.toggle('active', k === id);
+          if (k === id) tabs[k].setAttribute('aria-current', 'location'); else tabs[k].removeAttribute('aria-current');
+        });
         var t = tabs[id];
         if (t && t.parentNode) {
           var box = t.parentNode;
           box.scrollTo({ left: t.offsetLeft - box.clientWidth / 2 + t.clientWidth / 2, behavior: 'smooth' });
         }
       };
-      var onScroll = function () {
-        var line = parseInt(getComputedStyle(document.documentElement).getPropertyValue('--nav-h'), 10) + 90;
+      var ticking = false;
+      var update = function () {
+        ticking = false;
+        var line = navH + 90;
         var current = secEls[0] && secEls[0].id;
         secEls.forEach(function (s) { if (s.getBoundingClientRect().top <= line) current = s.id; });
         if (window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 4 && secEls.length) current = secEls[secEls.length - 1].id;
         setActive(current);
-        document.getElementById('to-top').classList.toggle('show', window.scrollY > 600);
+        toTop.classList.toggle('show', window.scrollY > 600);
+      };
+      var toTop = document.getElementById('to-top');
+      var onScroll = function () {
+        if (!ticking) { ticking = true; requestAnimationFrame(update); }
       };
       window.addEventListener('scroll', onScroll, { passive: true });
-      onScroll();
+      update();
     }
 
     function setupReveal() {
@@ -1382,9 +1452,13 @@
       });
     }
 
+    var navH = 64;
     function measureNav() {
       var h = document.querySelector('.site-header');
-      if (h) document.documentElement.style.setProperty('--nav-h', h.offsetHeight + 'px');
+      if (h) {
+        navH = h.offsetHeight;
+        document.documentElement.style.setProperty('--nav-h', navH + 'px');
+      }
     }
 
     // ---------- Share ----------
@@ -1408,7 +1482,7 @@
     document.getElementById('share-grid').innerHTML = targets.map(function (t) {
       var bubble = '<span class="bubble" style="background:' + t.bg + (t.border ? ';border:1px solid #444' : '') + '">' + t.svg + '</span>' + esc(t.label);
       return t.url
-        ? '<a class="share-target" data-target="' + t.id + '" href="#" target="_blank" rel="noopener">' + bubble + '</a>'
+        ? '<a class="share-target" data-target="' + t.id + '" href="#" target="_blank" rel="noopener">' + bubble + (t.id === 'email' ? '' : '<span class="vh"> (opens in a new tab)</span>') + '</a>'
         : '<button type="button" class="share-target" data-target="' + t.id + '">' + bubble + '</button>';
     }).join('');
 
