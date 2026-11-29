@@ -6,7 +6,7 @@
     "email": "boom.palathip@gmail.com",
     "phone": "080-872-6606",
     "website": "https://palathip.github.io",
-    "summary": "I'm Palathip Wuttiprayoon, Boom for short, a Java backend developer from Hat Yai, Songkhla, currently building backend services for the CardX app.\n\nBefore CardX I spent more than four years at Ayudhya Capital Services (Krungsri) on the Krungsri Broker Backend, a Spring Boot system that sells insurance through online and point-of-sale channels, reconciles transactions automatically and issues invoices and tax invoices. I also built the payment protection insurance API behind the UChoose app. Most of my work runs on Spring Boot, Oracle and OpenShift.\n\nEarlier, I wrote web backends at INET and for freelance clients, and before that I looked after servers, databases and the network as IT Manager at Toyota Songkhla. I hold a Bachelor's in Computer Engineering from PSU.",
+    "summary": "I'm Palathip (Boom), a Java backend developer from Hat Yai, Songkhla, and I currently build backend services for the CardX app.\n\nBefore CardX I spent more than four years at Krungsri (AYCAP) on Spring Boot and Oracle systems that sell insurance online and at point of sale, then reconcile and invoice each sale.",
     "location": {
       "address": " 2, 1 Banwarakorn Lane, Khorhong",
       "postalCode": "90110",
