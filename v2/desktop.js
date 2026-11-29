@@ -158,6 +158,9 @@
 
   function closeApp(win) {
     var id = win.dataset.app;
+    if (window.location.hash === "#" + id && window.history.replaceState) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
+    }
     win.dataset.minToken = "";
     if (win.classList.contains("is-max")) {
       win.classList.remove("is-max");
@@ -622,6 +625,52 @@
     return html + escapeHtml(source.slice(last));
   }
 
+  function hostOf(url) {
+    try {
+      var u = new URL(url);
+      return u.host.replace(/^www\./, "") + (u.pathname.length > 1 ? u.pathname.replace(/\/$/, "") : "");
+    } catch (e) { return String(url || ""); }
+  }
+
+  function monthsBetween(start, end) {
+    var a = new Date(start + "T00:00:00Z");
+    var b = end ? new Date(end + "T00:00:00Z") : new Date();
+    var m = (b.getUTCFullYear() - a.getUTCFullYear()) * 12 + (b.getUTCMonth() - a.getUTCMonth());
+    if (b.getUTCDate() >= a.getUTCDate()) m += 1;
+    return Math.max(1, m);
+  }
+
+  function durationText(start, end) {
+    if (!start) return "";
+    var total = monthsBetween(start, end);
+    var y = Math.floor(total / 12);
+    var m = total % 12;
+    var parts = [];
+    if (y) parts.push(y + (y > 1 ? " yrs" : " yr"));
+    if (m) parts.push(m + (m > 1 ? " mos" : " mo"));
+    return parts.join(" ");
+  }
+
+  function dateBlock(start, end, withDuration) {
+    if (!start) return "";
+    var dur = withDuration ? durationText(start, end) : "";
+    return '<p class="entry-date">' + escapeHtml(formatRange(start, end)) +
+      (dur ? '<span class="entry-dur">' + escapeHtml(dur) + "</span>" : "") + "</p>";
+  }
+
+  /* "website: https://..." lines become compact link pills; anything else stays a bullet list. */
+  function highlightsBlock(items) {
+    if (!items || !items.length) return "";
+    var pills = items.map(function (text) {
+      var m = String(text).match(/^(website|linebot):\s+(https?:\/\/\S+)$/i);
+      if (!m || !safeUrl(m[2])) return null;
+      var label = m[1].toLowerCase() === "linebot" ? "LINE Bot" : hostOf(m[2]);
+      return '<a class="link-pill" href="' + escapeHtml(m[2]) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(label) + "</a>";
+    });
+    if (pills.every(Boolean)) return '<div class="link-pills">' + pills.join("") + "</div>";
+    return bulletList(items, highlightHtml);
+  }
+
   function bulletList(items, renderItem) {
     if (!items || !items.length) return "";
     return "<ul class=\"highlights\">" + items.map(function (item) {
@@ -652,7 +701,7 @@
       var mail = safeUrl("mailto:" + basics.email);
       chips += '<a class="chip" href="' + escapeHtml(mail) + '">' + escapeHtml(basics.email) + "</a>";
     }
-    if (basics.phone) chips += '<span class="chip">' + escapeHtml(basics.phone) + "</span>";
+    if (basics.phone) chips += '<a class="chip" href="tel:' + escapeHtml(String(basics.phone).replace(/[^\d+]/g, "")) + '">' + escapeHtml(basics.phone) + "</a>";
     if (basics.location) {
       chips += '<span class="chip">' + escapeHtml(basics.location.city) + ", " + escapeHtml(basics.location.region) + "</span>";
     }
@@ -717,33 +766,39 @@
     var jobs = (data.work || []).filter(function (item) { return item.name !== "Freelance"; })
       .sort(function (a, b) { return String(b.startDate || "").localeCompare(String(a.startDate || "")); });
     var freelance = (data.work || []).filter(function (item) { return item.name === "Freelance"; });
+    var current = jobs.filter(function (item) { return !item.endDate; })[0];
+
+    function urlLink(url, label) {
+      var href = safeUrl(url);
+      return href ? '<a class="entry-url" href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(label || hostOf(href)) + "</a>" : "";
+    }
+
     var work = jobs.concat(freelance).map(function (item) {
-      var url = safeUrl(item.url);
       return '' +
         '<article class="entry">' +
           '<div class="entry-top"><div>' +
-            '<h3 class="entry-title">' + escapeHtml(item.name) + "</h3>" +
+            '<h4 class="entry-title">' + escapeHtml(item.name) + (item === current ? '<span class="entry-badge">Current</span>' : "") + "</h4>" +
             (item.position ? '<p class="entry-role">' + escapeHtml(item.position) + "</p>" : "") +
-            (url ? '<a class="entry-url" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(item.url) + "</a>" : "") +
-          "</div><p class=\"entry-date\">" + escapeHtml(formatRange(item.startDate, item.endDate)) + "</p></div>" +
+            urlLink(item.url) +
+          "</div>" + dateBlock(item.startDate, item.endDate, true) + "</div>" +
           (item.summary ? '<p class="entry-summary">' + escapeHtml(item.summary) + "</p>" : "") +
-          bulletList(item.highlights, highlightHtml) +
+          highlightsBlock(item.highlights) +
         "</article>";
     }).join("");
 
     var education = (data.education || []).map(function (item) {
       return '' +
         '<article class="entry"><div class="entry-top"><div>' +
-          '<h3 class="entry-title">' + escapeHtml(item.institution) + "</h3>" +
-          '<p class="entry-role">' + escapeHtml(item.area) + " - " + escapeHtml(item.studyType) + "</p>" +
-        '</div><p class="entry-date">' + escapeHtml(formatRange(item.startDate, item.endDate)) + "</p></div>" +
+          '<h4 class="entry-title">' + escapeHtml(item.institution) + "</h4>" +
+          '<p class="entry-role">' + escapeHtml([item.studyType, item.area].filter(Boolean).join(" · ")) + "</p>" +
+        "</div>" + dateBlock(item.startDate, item.endDate, false) + "</div>" +
         bulletList(item.courses, escapeHtml) +
         "</article>";
     }).join("");
 
     var skills = (data.skills || []).map(function (skill) {
       var names = (skill.keywords || []).filter(function (keyword) { return typeof keyword === "string"; });
-      return '<section class="skill-card"><h4>' + escapeHtml(skill.name) + '</h4><div class="tags">' +
+      return '<section class="skill-card"><h4>' + escapeHtml(skill.name) + '<span class="skill-count">' + names.length + '</span></h4><div class="tags">' +
         names.map(function (keyword) { return '<span class="tag">' + escapeHtml(keyword) + "</span>"; }).join("") +
         "</div></section>";
     }).join("");
@@ -751,58 +806,69 @@
     var projects = (data.projects || []).map(function (project) {
       return '' +
         '<article class="entry"><div class="entry-top"><div>' +
-          '<h3 class="entry-title">' + escapeHtml(project.name) + "</h3>" +
+          '<h4 class="entry-title">' + escapeHtml(project.name) + "</h4>" +
           projectSiteHtml(project) +
-        '</div><p class="entry-date">' + escapeHtml(formatRange(project.startDate, project.endDate)) + "</p></div>" +
+        "</div>" + dateBlock(project.startDate, project.endDate, true) + "</div>" +
         (project.description ? '<p class="entry-summary">' + escapeHtml(project.description) + "</p>" : "") +
-        bulletList(project.highlights, escapeHtml) +
+        (project.highlights && project.highlights.length ? '<div class="tags entry-tags">' + project.highlights.map(function (h) { return '<span class="tag">' + escapeHtml(h) + "</span>"; }).join("") + "</div>" : "") +
         "</article>";
     }).join("");
 
     var volunteer = (data.volunteer || []).map(function (item) {
-      var url = safeUrl(item.url);
+      var links = (item.highlights || []).filter(function (h) { return safeUrl(h); });
       return '' +
         '<article class="entry"><div class="entry-top"><div>' +
-          '<h3 class="entry-title">' + escapeHtml(item.organization) + "</h3>" +
+          '<h4 class="entry-title">' + escapeHtml(item.organization) + "</h4>" +
           '<p class="entry-role">' + escapeHtml(item.position) + "</p>" +
-          (url ? '<a class="entry-url" href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(item.url) + "</a>" : "") +
-        '</div><p class="entry-date">' + escapeHtml(formatRange(item.startDate, item.endDate)) + "</p></div>" +
+          urlLink(item.url) +
+        "</div>" + dateBlock(item.startDate, item.endDate, false) + "</div>" +
         (item.summary ? '<p class="entry-summary">' + escapeHtml(item.summary) + "</p>" : "") +
-        bulletList(item.highlights, function (link) {
-          var href = safeUrl(link);
-          return href
-            ? '<a href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(link) + "</a>"
-            : escapeHtml(link);
-        }) +
+        (links.length ? '<div class="link-pills">' + links.map(function (h) {
+          return '<a class="link-pill" href="' + escapeHtml(h) + '" target="_blank" rel="noopener noreferrer">' + (/youtu/i.test(h) ? "Watch video" : escapeHtml(hostOf(h))) + "</a>";
+        }).join("") + "</div>" : "") +
         "</article>";
     }).join("");
 
     var publications = (data.publications || []).map(function (item) {
-      var href = safeUrl(item.url);
       var release = item.releaseDate ? formatDate(item.releaseDate) : "";
       return '' +
         '<article class="entry"><div class="entry-top"><div>' +
-          '<h3 class="entry-title">' + escapeHtml(item.name) + "</h3>" +
+          '<h4 class="entry-title">' + escapeHtml(item.name) + "</h4>" +
           '<p class="entry-role">' + escapeHtml(item.publisher) + "</p>" +
-          (href ? '<a class="entry-url" href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">View document</a>' : "") +
+          urlLink(item.url, "Read paper") +
         "</div>" + (release ? '<p class="entry-date">' + escapeHtml(release) + "</p>" : "") + "</div>" +
-        (item.summary ? '<p class="entry-summary">' + escapeHtml(item.summary) + "</p>" : "") +
+        (item.summary && item.summary !== item.name ? '<p class="entry-summary">' + escapeHtml(item.summary) + "</p>" : "") +
         "</article>";
     }).join("");
 
+    var sections = [
+      ["about", "About", basics.summary ? '<p class="about-summary">' + escapeHtml(basics.summary) + "</p>" : ""],
+      ["work", "Experience", work],
+      ["skills", "Skills", skills ? '<div class="skills">' + skills + "</div>" : ""],
+      ["projects", "Projects", projects],
+      ["education", "Education", education],
+      ["volunteer", "Volunteer", volunteer],
+      ["publications", "Publications", publications]
+    ].filter(function (sec) { return sec[2]; });
+
     return '' +
-      '<header class="resume-head">' +
-        '<img class="resume-photo" src="' + escapeHtml(pictureSrc(basics.picture)) + '" alt="" width="96" height="96">' +
-        '<div><h3 class="resume-name">' + escapeHtml(basics.name) + "</h3>" +
-        '<p class="resume-label">' + escapeHtml(basics.label) + "</p>" +
-        chipsHtml(basics) + profilesHtml(basics.profiles) + "</div></header>" +
-      '<h3 class="block-title">About Me</h3><p class="about-summary">' + escapeHtml(basics.summary) + "</p>" +
-      '<h3 class="block-title">Work Experience</h3>' + work +
-      '<h3 class="block-title">Education</h3>' + education +
-      '<h3 class="block-title">Skills</h3><div class="skills">' + skills + "</div>" +
-      '<h3 class="block-title">Projects</h3>' + projects +
-      '<h3 class="block-title">Volunteer</h3>' + volunteer +
-      '<h3 class="block-title">Publications</h3>' + publications;
+      '<div class="resume-layout">' +
+        '<nav class="resume-side" aria-label="Resume sections">' +
+          sections.map(function (sec, i) {
+            return '<button type="button" class="resume-side-item' + (i === 0 ? " is-active" : "") + '" data-resume-jump="rs-' + sec[0] + '"' + (i === 0 ? ' aria-current="true"' : "") + ">" + sec[1] + "</button>";
+          }).join("") +
+        "</nav>" +
+        '<div class="resume-main">' +
+          '<header class="resume-head">' +
+            '<img class="resume-photo" src="' + escapeHtml(pictureSrc(basics.picture)) + '" alt="" width="96" height="96">' +
+            '<div><h3 class="resume-name">' + escapeHtml(basics.name) + "</h3>" +
+            '<p class="resume-label">' + escapeHtml(basics.label) + (current ? ' <span class="resume-at">at ' + escapeHtml(current.name.replace(/\s+(Company\s+)?(Limited|Ltd\.?)$/i, "")) + "</span>" : "") + "</p>" +
+            chipsHtml(basics) + profilesHtml(basics.profiles) + "</div></header>" +
+          sections.map(function (sec) {
+            return '<section class="resume-sec" id="rs-' + sec[0] + '" aria-labelledby="rs-' + sec[0] + '-h"><h3 class="block-title" id="rs-' + sec[0] + '-h">' + sec[1] + "</h3>" + sec[2] + "</section>";
+          }).join("") +
+        "</div>" +
+      "</div>";
   }
 
   function showLoadError() {
@@ -967,8 +1033,238 @@
     });
   }
 
-  if (isDesktop()) openApp("about");
+  /* ---------- Resume: section sidebar, share menu, deep link, print ---------- */
+  var SHARE_URL = "https://palathip.github.io/#resume";
+  var SHARE_TITLE = "Palathip Wuttiprayoon — Resume";
+  var resumeBody = document.getElementById("resume-body");
+
+  function setupResumeNav() {
+    var side = resumeBody.querySelector(".resume-side");
+    if (!side) return;
+    var items = Array.prototype.slice.call(side.querySelectorAll("[data-resume-jump]"));
+    var secs = items.map(function (btn) { return document.getElementById(btn.dataset.resumeJump); });
+    var ticking = false;
+    function mark(id) {
+      items.forEach(function (btn) {
+        var on = btn.dataset.resumeJump === id;
+        btn.classList.toggle("is-active", on);
+        if (on) btn.setAttribute("aria-current", "true"); else btn.removeAttribute("aria-current");
+      });
+    }
+    function update() {
+      ticking = false;
+      var top = resumeBody.getBoundingClientRect().top + 48;
+      var currentId = secs[0] && secs[0].id;
+      secs.forEach(function (sec) { if (sec && sec.getBoundingClientRect().top <= top) currentId = sec.id; });
+      if (resumeBody.scrollTop + resumeBody.clientHeight >= resumeBody.scrollHeight - 4 && secs.length) currentId = secs[secs.length - 1].id;
+      mark(currentId);
+    }
+    resumeBody.addEventListener("scroll", function () {
+      if (!ticking) { ticking = true; window.requestAnimationFrame(update); }
+    }, { passive: true });
+    side.addEventListener("click", function (event) {
+      var btn = event.target.closest("[data-resume-jump]");
+      if (!btn) return;
+      var sec = document.getElementById(btn.dataset.resumeJump);
+      if (!sec) return;
+      var offset = sec.getBoundingClientRect().top - resumeBody.getBoundingClientRect().top + resumeBody.scrollTop - 12;
+      resumeBody.scrollTo({ top: btn === items[0] ? 0 : offset, behavior: motionQuery.matches ? "auto" : "smooth" });
+      mark(sec.id);
+    });
+  }
+
+  var sharePop = document.getElementById("share-pop");
+  var shareScrim = document.getElementById("share-scrim");
+  var shareBtn = document.getElementById("resume-share");
+  var shareToast = document.getElementById("share-toast");
+  var shareQr = document.getElementById("share-qr");
+  var qrReady = null;
+  var toastTimer = null;
+  var shareTargets = {
+    line: "https://social-plugins.line.me/lineit/share?url={u}",
+    facebook: "https://www.facebook.com/sharer/sharer.php?u={u}",
+    linkedin: "https://www.linkedin.com/sharing/share-offsite/?url={u}",
+    x: "https://twitter.com/intent/tweet?url={u}&text={t}",
+    email: "mailto:?subject={t}&body={t}%0A{u}"
+  };
+
+  function showToast(text) {
+    shareToast.textContent = text;
+    shareToast.classList.add("is-on");
+    window.clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(function () { shareToast.classList.remove("is-on"); }, 1800);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (e) { /* ignore */ }
+      ta.remove();
+      resolve();
+    });
+  }
+
+  function shareItems() {
+    return Array.prototype.slice.call(sharePop.querySelectorAll(".share-item")).filter(function (el) { return !el.hidden; });
+  }
+
+  function placeSharePop() {
+    if (!isDesktop()) {
+      sharePop.style.left = "";
+      sharePop.style.top = "";
+      return;
+    }
+    var r = shareBtn.getBoundingClientRect();
+    var w = sharePop.offsetWidth;
+    sharePop.style.left = Math.max(8, Math.min(window.innerWidth - w - 8, r.right - w)) + "px";
+    sharePop.style.top = (r.bottom + 6) + "px";
+  }
+
+  function openShare() {
+    sharePop.querySelector('[data-share="native"]').hidden = !navigator.share;
+    Array.prototype.forEach.call(sharePop.querySelectorAll("a[data-share]"), function (a) {
+      a.href = shareTargets[a.dataset.share].replace(/\{u\}/g, encodeURIComponent(SHARE_URL)).replace(/\{t\}/g, encodeURIComponent(SHARE_TITLE));
+    });
+    sharePop.hidden = false;
+    shareScrim.hidden = isDesktop();
+    placeSharePop();
+    shareBtn.setAttribute("aria-expanded", "true");
+    window.requestAnimationFrame(function () {
+      sharePop.classList.add("is-open");
+      var first = shareItems()[0];
+      if (first) first.focus({ preventScroll: true });
+    });
+  }
+
+  function closeShare(returnFocus) {
+    if (sharePop.hidden) return;
+    sharePop.classList.remove("is-open");
+    sharePop.hidden = true;
+    shareScrim.hidden = true;
+    shareQr.hidden = true;
+    sharePop.querySelector('[data-share="qr"]').setAttribute("aria-expanded", "false");
+    shareBtn.setAttribute("aria-expanded", "false");
+    if (returnFocus) shareBtn.focus({ preventScroll: true });
+  }
+
+  function loadQr() {
+    if (window.qrcode) return Promise.resolve();
+    if (qrReady) return qrReady;
+    qrReady = new Promise(function (resolve, reject) {
+      var script = document.createElement("script");
+      script.src = "/vendor/qrcode.min.js";
+      script.onload = resolve;
+      script.onerror = reject;
+      document.head.appendChild(script);
+    });
+    return qrReady;
+  }
+
+  function toggleQr(btn) {
+    var show = shareQr.hidden;
+    shareQr.hidden = !show;
+    btn.setAttribute("aria-expanded", String(show));
+    if (!show) return;
+    var box = document.getElementById("share-qr-code");
+    loadQr().then(function () {
+      var qr = window.qrcode(0, "M");
+      qr.addData(SHARE_URL);
+      qr.make();
+      box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
+    }).catch(function () { box.textContent = "QR code unavailable"; });
+    placeSharePop();
+  }
+
+  if (shareBtn && sharePop) {
+    shareBtn.addEventListener("click", function () {
+      if (sharePop.hidden) openShare(); else closeShare(true);
+    });
+    shareScrim.addEventListener("click", function () { closeShare(true); });
+    sharePop.addEventListener("click", function (event) {
+      var item = event.target.closest(".share-item");
+      if (!item) return;
+      var kind = item.dataset.share;
+      if (kind === "copy") {
+        event.preventDefault();
+        copyText(SHARE_URL).then(function () { showToast("Link copied"); });
+        closeShare(true);
+      } else if (kind === "qr") {
+        event.preventDefault();
+        toggleQr(item);
+      } else if (kind === "native") {
+        event.preventDefault();
+        closeShare(false);
+        navigator.share({ title: SHARE_TITLE, url: SHARE_URL }).catch(function () { /* cancelled */ });
+      } else if (kind !== "email" && isDesktop()) {
+        event.preventDefault();
+        window.open(item.href, "share", "width=620,height=640,noopener");
+        closeShare(false);
+      } else {
+        window.setTimeout(function () { closeShare(false); }, 0);
+      }
+    });
+    document.addEventListener("pointerdown", function (event) {
+      if (sharePop.hidden || !isDesktop()) return;
+      if (!sharePop.contains(event.target) && !shareBtn.contains(event.target)) closeShare(false);
+    });
+    /* Capture phase, so Escape closes the menu before it closes the window. */
+    document.addEventListener("keydown", function (event) {
+      if (sharePop.hidden) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        closeShare(true);
+        return;
+      }
+      if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        var list = shareItems();
+        var i = list.indexOf(document.activeElement);
+        event.preventDefault();
+        var next = event.key === "ArrowDown" ? (i + 1) % list.length : (i - 1 + list.length) % list.length;
+        list[next].focus();
+      }
+      if (event.key === "Tab") closeShare(false);
+    }, true);
+    window.addEventListener("resize", function () { if (!sharePop.hidden) placeSharePop(); });
+  }
+
+  var printBtn = document.getElementById("resume-print");
+  var printRoot = document.getElementById("print-root");
+  if (printBtn && printRoot) {
+    printBtn.addEventListener("click", function () {
+      var main = resumeBody.querySelector(".resume-main");
+      printRoot.innerHTML = main ? main.innerHTML : resumeBody.innerHTML;
+      document.body.classList.add("print-resume");
+      window.print();
+    });
+    window.addEventListener("afterprint", function () {
+      document.body.classList.remove("print-resume");
+      printRoot.innerHTML = "";
+    });
+  }
+
+  /* /#resume (or any app id) opens that window directly, so the link can be shared. */
+  function appFromHash() {
+    var id = window.location.hash.replace(/^#/, "");
+    return id && document.getElementById("window-" + id) ? id : "";
+  }
+
+  var startApp = appFromHash();
+  if (startApp) openApp(startApp);
+  else if (isDesktop()) openApp("about");
   else syncChrome();
+
+  window.addEventListener("hashchange", function () {
+    var id = appFromHash();
+    if (id) openApp(id);
+  });
 
   fetch(new URL("/resume.json", window.location.href).href)
     .then(function (response) {
@@ -978,6 +1274,7 @@
     .then(function (data) {
       document.getElementById("about-body").innerHTML = renderAbout(data);
       document.getElementById("resume-body").innerHTML = renderResume(data);
+      setupResumeNav();
       var about = document.getElementById("window-about");
       if (isDesktop() && about.classList.contains("is-open") && !about.classList.contains("is-max") && about.dataset.moved !== "1") {
         placeWindow(about);
