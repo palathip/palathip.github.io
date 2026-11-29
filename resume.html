@@ -541,8 +541,6 @@
     .skill-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
     .skill-name { font-size: 0.95rem; font-weight: 700; }
     .skill-n { font-size: 0.78rem; color: var(--text-muted); }
-    .skill-bar { height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.06); margin-top: 10px; overflow: hidden; }
-    .skill-bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
 
     .project { display: flex; flex-direction: column; }
     .project .t-summary { flex: 1; }
@@ -1273,13 +1271,10 @@
 
       // Skills
       if (data.skills && data.skills.length) {
-        var hot = /java|spring|oracle|openshift|python|fastapi|docker|git|postman|jenkins|vue/i;
-        var max = Math.max.apply(null, data.skills.map(function (s) { return (s.keywords || []).length; }));
         var skillHtml = data.skills.map(function (s) {
           var names = (s.keywords || []).filter(function (k) { return typeof k === 'string'; });
           return '<div class="card"><div class="skill-head"><div class="skill-name">' + esc(s.name) + '</div><div class="skill-n">' + names.length + '</div></div>' +
-            '<div class="tags">' + names.map(function (k) { return '<span class="tag' + (hot.test(k) ? ' hot' : '') + '">' + esc(k) + '</span>'; }).join('') + '</div>' +
-            '<div class="skill-bar" aria-hidden="true"><i style="width:' + Math.round(names.length / max * 100) + '%"></i></div></div>';
+            '<div class="tags">' + names.map(function (k) { return '<span class="tag">' + esc(k) + '</span>'; }).join('') + '</div></div>';
         }).join('');
         sections.push(sectionShell('skills', 'Skills', skillCount, '<div class="grid-2">' + skillHtml + '</div>'));
       }
