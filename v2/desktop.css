@@ -1928,3 +1928,8 @@ body.has-lightbox .dock {
   .island-ico svg { width: 18px; height: 18px; }
   .island-check { width: 16px; height: 16px; margin-left: auto; color: #0a84ff; flex: none; }
 }
+
+/* Gen Flights stays in the desktop dock but is left off the phone home screen. */
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .home-item[data-app="flights"] { display: none; }
+}
