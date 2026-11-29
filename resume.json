@@ -1,12 +1,12 @@
 {
   "basics": {
     "name": "Palathip Wuttiprayoon",
-    "label": "Software Engineer",
+    "label": "Java Developer",
     "picture": "https://palathip.github.io/images/profile.png",
     "email": "boom.palathip@gmail.com",
     "phone": "080-872-6606",
     "website": "https://palathip.github.io",
-    "summary": "Palathip Wuttiprayoon from Songkhla. You can call me 'Boom'. Earned Bachelor of Computer Engineering from the Prince of Songkhla University.",
+    "summary": "I'm Palathip Wuttiprayoon, Boom for short, a Java backend developer from Hat Yai, Songkhla, currently building backend services for the CardX app.\n\nBefore CardX I spent more than four years at Ayudhya Capital Services (Krungsri) on the Krungsri Broker Backend, a Spring Boot system that sells insurance through online and point-of-sale channels, reconciles transactions automatically and issues invoices and tax invoices. I also built the payment protection insurance API behind the UChoose app. Most of my work runs on Spring Boot, Oracle and OpenShift.\n\nEarlier, I wrote web backends at INET and for freelance clients, and before that I looked after servers, databases and the network as IT Manager at Toyota Songkhla. I hold a Bachelor's in Computer Engineering from PSU.",
     "location": {
       "address": " 2, 1 Banwarakorn Lane, Khorhong",
       "postalCode": "90110",
@@ -245,7 +245,7 @@
       "publisher": "ETCI Card 2021",
       "releaseDate": "2021-04-29",
       "url": "https://drive.google.com/file/d/1hm5Ry_lCVBKN6KYgWjvMoaOY89xVt04n/view",
-      "summary": "Detection of Ponzi Schemes in Thai Advertising Messages on Facebook Posts Using Deep Learning (peper 66)"
+      "summary": "Detection of Ponzi Schemes in Thai Advertising Messages on Facebook Posts Using Deep Learning (paper 66)"
     }
   ],
   "meta": {

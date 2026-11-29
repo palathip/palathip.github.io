@@ -8,23 +8,23 @@
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <title>Resume - Palathip Wuttiprayoon</title>
-  <meta name="description" content="Resume of Palathip Wuttiprayoon (Boom) — Software Engineer and Java backend developer from Hat Yai, Songkhla, Thailand.">
+  <meta name="description" content="Resume of Palathip Wuttiprayoon (Boom), Java backend developer from Hat Yai, Songkhla, Thailand.">
   <link rel="canonical" href="https://palathip.github.io/resume.html">
 
   <!-- Link previews (LINE, Facebook, LinkedIn, X, Slack...). Crawlers do not run JS, so these stay static. -->
   <meta property="og:type" content="profile">
   <meta property="og:site_name" content="BOOMBIBU">
-  <meta property="og:title" content="Palathip Wuttiprayoon — Software Engineer">
+  <meta property="og:title" content="Palathip Wuttiprayoon — Java Developer">
   <meta property="og:description" content="Java backend developer · Spring Boot · Oracle · OpenShift. See experience, projects and skills.">
   <meta property="og:url" content="https://palathip.github.io/resume.html">
   <meta property="og:image" content="https://palathip.github.io/images/og-resume.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Palathip Wuttiprayoon — Software Engineer resume">
+  <meta property="og:image:alt" content="Palathip Wuttiprayoon — Java Developer resume">
   <meta property="profile:first_name" content="Palathip">
   <meta property="profile:last_name" content="Wuttiprayoon">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Palathip Wuttiprayoon — Software Engineer">
+  <meta name="twitter:title" content="Palathip Wuttiprayoon — Java Developer">
   <meta name="twitter:description" content="Java backend developer · Spring Boot · Oracle · OpenShift.">
   <meta name="twitter:image" content="https://palathip.github.io/images/og-resume.jpg">
 
@@ -80,6 +80,9 @@
 
     a { color: inherit; }
 
+    ::selection { background: rgba(240, 53, 81, 0.45); color: #fff; }
+    html { scrollbar-color: #3a3a3a var(--bg); accent-color: var(--accent); }
+
     .icon { width: 18px; height: 18px; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
     .icon-fill { fill: currentColor; stroke: none; }
 
@@ -129,7 +132,7 @@
       border-radius: 50%;
       padding: 3px;
       background: conic-gradient(from 210deg, var(--accent), #ff8a5b, var(--accent) 60%, #4a1520, var(--accent));
-      box-shadow: 0 10px 34px rgba(240, 53, 81, 0.28);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
     .avatar-wrap img {
@@ -142,28 +145,7 @@
       display: block;
     }
 
-    .status-dot {
-      position: absolute;
-      right: 8px;
-      bottom: 8px;
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      background: #2fd27a;
-      border: 3px solid var(--bg-card);
-    }
 
-    .eyebrow {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.74rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 6px;
-    }
 
     .name {
       font-family: var(--font-display);
@@ -273,7 +255,7 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      min-height: 42px;
+      min-height: 44px;
       padding: 0 16px;
       border-radius: 12px;
       border: 1px solid var(--line-strong);
@@ -289,7 +271,7 @@
 
     .btn:hover { background: rgba(255, 255, 255, 0.08); border-color: rgba(255, 255, 255, 0.24); }
     .btn:active { transform: scale(0.97); }
-    .btn-primary { background: var(--accent-fill); border-color: var(--accent-fill); box-shadow: 0 6px 20px rgba(240, 53, 81, 0.3); }
+    .btn-primary { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
     .btn-primary:hover { background: #c4263d; border-color: #c4263d; }
     .btn:focus-visible, .chip:focus-visible, .social:focus-visible, .tab:focus-visible, .share-target:focus-visible, .section-share:focus-visible {
       outline: 2px solid var(--accent);
@@ -320,7 +302,7 @@
     }
 
     .stat-value small { color: var(--accent); font-size: 1.1rem; margin-left: 1px; }
-    .stat-label { margin-top: 6px; font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
+    .stat-label { margin-top: 6px; font-size: 0.78rem; color: var(--text-muted); font-weight: 500; }
 
     /* ---------- Tabs ---------- */
     .tabs {
@@ -389,7 +371,7 @@
     }
 
     .section-count {
-      font-size: 0.75rem;
+      font-size: 0.78rem;
       font-weight: 600;
       color: var(--text-muted);
       background: rgba(255, 255, 255, 0.05);
@@ -422,7 +404,7 @@
       padding: 16px 18px;
     }
 
-    .summary { color: var(--text-2); font-size: 0.95rem; line-height: 1.7; }
+    .summary { color: var(--text-2); font-size: 0.95rem; line-height: 1.7; white-space: pre-line; max-width: 72ch; }
 
     /* Timeline */
     .timeline { position: relative; padding-left: 26px; }
@@ -454,7 +436,7 @@
       box-sizing: border-box;
     }
 
-    .t-item.is-current::before { background: var(--accent); box-shadow: 0 0 0 5px rgba(240, 53, 81, 0.18); }
+    .t-item.is-current::before { background: var(--accent); outline: 4px solid rgba(240, 53, 81, 0.18); }
 
     .t-card { transition: border-color 0.25s, transform 0.25s; }
     .t-card:hover { border-color: rgba(240, 53, 81, 0.35); }
@@ -472,14 +454,14 @@
 
     .t-when { text-align: right; flex: none; }
     .t-date { font-size: 0.8rem; color: var(--text-2); font-weight: 600; white-space: nowrap; }
-    .t-dur { font-size: 0.74rem; color: var(--text-muted); margin-top: 1px; }
+    .t-dur { font-size: 0.78rem; color: var(--text-muted); margin-top: 1px; }
 
     .badge {
       display: inline-block;
       margin-left: 8px;
       padding: 1px 8px;
       border-radius: 999px;
-      font-size: 0.68rem;
+      font-size: 0.75rem;
       font-weight: 700;
       letter-spacing: 0.04em;
       text-transform: uppercase;
@@ -505,7 +487,7 @@
     .t-plain {
       display: inline-block;
       margin-top: 6px;
-      font-size: 0.72rem;
+      font-size: 0.75rem;
       font-weight: 700;
       letter-spacing: 0.06em;
       color: var(--text-muted);
@@ -519,8 +501,8 @@
     .highlights { margin-top: 6px; padding-left: 18px; }
     .highlights li { color: var(--text-muted); font-size: 0.86rem; line-height: 1.55; margin: 3px 0; }
     .highlights li::marker { color: var(--accent); }
-    .highlights a { color: var(--accent); text-decoration: none; }
-    .highlights a:hover { text-decoration: underline; }
+    .highlights a { color: var(--accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+    .highlights a:hover { text-decoration-thickness: 2px; }
 
     .link-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 
@@ -563,7 +545,7 @@
 
     .skill-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
     .skill-name { font-size: 0.95rem; font-weight: 700; }
-    .skill-n { font-size: 0.74rem; color: var(--text-muted); }
+    .skill-n { font-size: 0.78rem; color: var(--text-muted); }
     .skill-bar { height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.06); margin-top: 10px; overflow: hidden; }
     .skill-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), #ff8a5b); border-radius: 3px; }
 
@@ -585,7 +567,7 @@
       font-size: 0.8rem;
     }
 
-    .footer a { color: var(--text-2); text-decoration: none; }
+    .footer a { color: var(--text-2); text-decoration: underline; text-decoration-color: rgba(255, 255, 255, 0.3); text-underline-offset: 3px; }
     .footer a:hover { color: var(--accent); }
 
     /* Reveal */
@@ -656,8 +638,8 @@
     .sheet-title { font-family: var(--font-display); font-size: 1.15rem; font-weight: 700; }
 
     .icon-btn {
-      width: 34px;
-      height: 34px;
+      width: 44px;
+      height: 44px;
       border-radius: 50%;
       border: 0;
       background: rgba(255, 255, 255, 0.08);
@@ -685,7 +667,7 @@
 
     .scope button {
       flex: 1;
-      min-height: 36px;
+      min-height: 44px;
       border-radius: 10px;
       border: 1px solid var(--line);
       background: transparent;
@@ -701,7 +683,7 @@
     .url-row input {
       flex: 1;
       min-width: 0;
-      height: 42px;
+      height: 44px;
       border-radius: 12px;
       border: 1px solid var(--line-strong);
       background: #0f0f0f;
@@ -727,7 +709,7 @@
       border: 0;
       background: none;
       color: var(--text-2);
-      font: 500 0.74rem var(--font);
+      font: 500 0.78rem var(--font);
       text-decoration: none;
       cursor: pointer;
       border-radius: 12px;
@@ -826,7 +808,7 @@
       .socials { margin-left: 0; width: 100%; justify-content: center; }
       .actions .btn { flex: 1; }
       .actions .btn-primary { flex-basis: 100%; }
-      .stats { grid-template-columns: repeat(2, 1fr); }
+      .stats { grid-template-columns: repeat(2, 1fr); min-height: 196px; }
       .grid-2 { grid-template-columns: 1fr; }
       .t-top { flex-direction: column; }
       .t-when { text-align: left; display: flex; gap: 8px; align-items: baseline; }
@@ -835,6 +817,25 @@
       .t-item::before { left: -22px; }
       .timeline::before { left: 6px; }
     }
+
+    /* Touch: give every control a 44px hit area without changing the visual size */
+    .social, .section-share, .tab, .link-chip, .t-link, .chip { position: relative; }
+    @media (pointer: coarse) {
+      .social, .section-share { width: 44px; height: 44px; }
+      .tab { padding: 11px 14px; }
+      .chip { min-height: 44px; }
+      .link-chips { gap: 8px; }
+      .link-chip { min-height: 36px; }
+      .link-chip::after { content: ''; position: absolute; inset: -4px 0; }
+      .t-link { padding: 12px 0; margin: -6px 0 -12px; }
+      .highlights li { margin: 8px 0; }
+      .footer a { display: inline-block; padding: 12px 0; margin: -12px 0; }
+    }
+
+    /* Reserve space until resume.json renders, so the page does not jump */
+    .stats:empty { min-height: 84px; }
+    #sections:empty { min-height: 140vh; }
+    .tabs-scroll:empty { min-height: 45px; }
 
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
@@ -847,7 +848,7 @@
       @page { margin: 12mm; }
       :root { --text: #111; --text-2: #333; --text-muted: #555; --line: #ddd; --line-strong: #ccc; --bg-card: #fff; }
       body { background: #fff; color: #111; font-size: 11pt; }
-      body::before, .hero::after, .site-header, .actions, .tabs, .section-share, .to-top, .sheet, .sheet-backdrop, .toast, .status-dot, .footer-share { display: none !important; }
+      body::before, .hero::after, .site-header, .actions, .tabs, .section-share, .to-top, .sheet, .sheet-backdrop, .toast, .footer-share { display: none !important; }
       .page { padding: 0; max-width: none; }
       .hero, .card, .stat { background: #fff !important; border-color: #ddd; box-shadow: none; }
       .hero { padding: 0 0 12px; border: 0; border-bottom: 2px solid var(--accent); border-radius: 0; }
@@ -892,10 +893,8 @@
       <div class="hero-main">
         <div class="avatar-wrap">
           <img id="profile-picture" src="images/profile.png" alt="Palathip Wuttiprayoon" width="128" height="128">
-          <span class="status-dot" aria-hidden="true"></span>
         </div>
         <div>
-          <div class="eyebrow">Resume</div>
           <h1 class="name" id="name">Palathip Wuttiprayoon</h1>
           <p class="label" id="label"></p>
           <div class="current" id="current" hidden></div>
@@ -972,7 +971,7 @@
     <div class="share-grid" id="share-grid"></div>
 
     <div class="qr-box">
-      <div class="qr" id="qr" aria-label="QR code of the link">QR…</div>
+      <div class="qr" id="qr" role="img" aria-label="QR code of the link">QR…</div>
       <div class="qr-text">
         <strong>Scan to open</strong>
         Show this to someone in person — the QR opens the link above.
@@ -1173,7 +1172,7 @@
       var currentJob = jobs.find(function (j) { return !j.endDate; });
       if (currentJob) {
         var cur = document.getElementById('current');
-        cur.textContent = (currentJob.position ? currentJob.position + ' @ ' : '') + currentJob.name.replace(/\s+(Company\s+)?(Limited|Ltd\.?|Public Company Limited\.?)$/i, '');
+        cur.textContent = 'Now at ' + currentJob.name.replace(/\s+(Company\s+)?(Limited|Ltd\.?|Public Company Limited\.?)$/i, '');
         cur.hidden = false;
       }
 
