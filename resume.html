@@ -30,7 +30,7 @@
 
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Syne:wght@700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Syne:wght@800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="site-nav.css">
   <style>
     :root {
@@ -56,7 +56,7 @@
       --radius: 16px;
       --nav-h: 64px;
       --font: 'IBM Plex Sans', 'IBM Plex Sans Thai', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-display: 'Syne', 'IBM Plex Sans', 'IBM Plex Sans Thai', sans-serif;
+      --font-display: 'IBM Plex Sans', 'IBM Plex Sans Thai', sans-serif;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -136,7 +136,7 @@
     .name {
       font-family: var(--font-display);
       font-size: clamp(1.7rem, 4.6vw, 2.5rem);
-      font-weight: 800;
+      font-weight: 700;
       line-height: 1.08;
       letter-spacing: -0.01em;
     }
@@ -288,7 +288,7 @@
     .stat-value {
       font-family: var(--font-display);
       font-size: 1.15rem;
-      font-weight: 800;
+      font-weight: 700;
       line-height: 1.2;
       color: var(--text);
       font-variant-numeric: tabular-nums;
@@ -1242,14 +1242,11 @@
       var pro = jobs.filter(function (j) { return !/intern/i.test(j.position || ''); });
       var firstStart = pro.map(function (j) { return j.startDate; }).filter(Boolean).sort()[0];
       var years = firstStart ? Math.floor(monthsBetween(firstStart) / 12) : 0;
-      var freelanceCount = freelance.reduce(function (n, f) { return n + (f.highlights || []).length; }, 0);
       var skillCount = (data.skills || []).reduce(function (n, s) { return n + (s.keywords || []).length; }, 0);
       var stats = [
         { v: years, plus: true, l: 'years of experience' },
-        { v: pro.length, l: 'companies' },
-        { v: (data.projects || []).length + freelanceCount, plus: true, l: 'projects & sites' },
-        { v: skillCount, l: 'tools & technologies' }
-      ].filter(function (s) { return s.v > 0; });
+        { v: pro.length, l: 'companies' }
+              ].filter(function (s) { return s.v > 0; });
       document.getElementById('stats').innerHTML = stats.map(function (s) {
         return '<li class="stat"><span class="stat-value" data-count="' + s.v + '">' + s.v + (s.plus ? '<small>+</small>' : '') + '</span><span class="stat-label">' + s.l + '</span></li>';
       }).join('');
