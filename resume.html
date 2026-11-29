@@ -75,16 +75,6 @@
       overflow-x: hidden;
     }
 
-    body::before {
-      content: '';
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      background:
-        radial-gradient(600px 400px at 10% -5%, rgba(240, 53, 81, 0.16), transparent 70%),
-        radial-gradient(520px 380px at 100% 20%, rgba(240, 53, 81, 0.07), transparent 70%);
-      z-index: 0;
-    }
 
     a { color: inherit; }
 
@@ -96,7 +86,6 @@
 
     .page {
       position: relative;
-      z-index: 1;
       max-width: 980px;
       margin: 0 auto;
       padding: calc(var(--nav-h) + 20px) 16px 40px;
@@ -105,24 +94,13 @@
     /* ---------- Hero ---------- */
     .hero {
       position: relative;
-      background: linear-gradient(160deg, #1d1d1d 0%, var(--bg-card) 55%);
+      background: var(--bg-card);
       border: 1px solid var(--line);
       border-radius: 22px;
       padding: 26px 22px 20px;
       overflow: hidden;
     }
 
-    .hero::after {
-      content: '';
-      position: absolute;
-      top: -120px;
-      right: -120px;
-      width: 320px;
-      height: 320px;
-      border-radius: 50%;
-      background: radial-gradient(circle, rgba(240, 53, 81, 0.22), transparent 65%);
-      pointer-events: none;
-    }
 
     .hero-main {
       position: relative;
@@ -139,7 +117,7 @@
       height: 128px;
       border-radius: 50%;
       padding: 3px;
-      background: conic-gradient(from 210deg, var(--accent), #ff8a5b, var(--accent) 60%, #4a1520, var(--accent));
+      background: var(--accent);
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
     }
 
@@ -431,7 +409,7 @@
       top: 8px;
       bottom: 8px;
       width: 2px;
-      background: linear-gradient(var(--accent), rgba(240, 53, 81, 0.15) 70%, transparent);
+      background: rgba(240, 53, 81, 0.35);
       border-radius: 2px;
     }
 
@@ -564,7 +542,7 @@
     .skill-name { font-size: 0.95rem; font-weight: 700; }
     .skill-n { font-size: 0.78rem; color: var(--text-muted); }
     .skill-bar { height: 3px; border-radius: 3px; background: rgba(255, 255, 255, 0.06); margin-top: 10px; overflow: hidden; }
-    .skill-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent), #ff8a5b); border-radius: 3px; }
+    .skill-bar i { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
 
     .project { display: flex; flex-direction: column; }
     .project .t-summary { flex: 1; }
@@ -899,7 +877,7 @@
       @page { margin: 12mm; }
       :root { --text: #111; --text-2: #333; --text-muted: #555; --line: #ddd; --line-strong: #ccc; --bg-card: #fff; }
       body { background: #fff; color: #111; font-size: 11pt; }
-      body::before, .hero::after, .site-header, .actions, .tabs, .section-share, .to-top, .sheet, .sheet-backdrop, .toast, .footer-share { display: none !important; }
+      .site-header, .actions, .tabs, .section-share, .to-top, .sheet, .sheet-backdrop, .toast, .footer-share { display: none !important; }
       .page { padding: 0; max-width: none; }
       .hero, .card, .stat { background: #fff !important; border-color: #ddd; box-shadow: none; }
       .hero { padding: 0 0 12px; border: 0; border-bottom: 2px solid var(--accent); border-radius: 0; }

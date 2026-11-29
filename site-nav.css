@@ -14,7 +14,7 @@
   align-items: center;
   gap: 24px;
   padding: 14px 48px;
-  background: linear-gradient(180deg, rgba(22, 22, 22, 0.92), rgba(13, 13, 13, 0.78));
+  background: rgba(16, 16, 16, 0.88);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
   border-bottom: 1px solid rgba(255, 255, 255, 0.08);
@@ -36,7 +36,7 @@
   right: 0;
   bottom: 0;
   height: 1px;
-  background: linear-gradient(90deg, var(--accent), rgba(240, 53, 81, 0.2) 32%, transparent 68%);
+  background: rgba(240, 53, 81, 0.45);
   pointer-events: none;
 }
 
@@ -499,10 +499,7 @@
 }
 
 .qr-picker-label--make {
-  background: linear-gradient(135deg, #69cfff 0%, #00c48c 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: #00c48c;
 }
 
 .qr-channel-badge {
