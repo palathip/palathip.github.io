@@ -1851,3 +1851,80 @@ body.has-lightbox .dock {
   .print-root .skills { grid-template-columns: 1fr 1fr; }
   @page { margin: 14mm; }
 }
+
+/* ---------- Phone: Dynamic-Island-style site version switch ---------- */
+.island { display: none; }
+
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .island {
+    display: block;
+    position: fixed;
+    z-index: 85;
+    top: max(10px, env(safe-area-inset-top));
+    left: 50%;
+    transform: translateX(-50%);
+  }
+
+  body.has-mobile-app .island { display: none; }
+
+  .topbar { padding-top: calc(max(10px, env(safe-area-inset-top)) + 52px); }
+
+  .island-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    padding: 0 16px 0 9px;
+    border: 0;
+    border-radius: 999px;
+    background: #000;
+    color: #fff;
+    font: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+  }
+
+  .island-btn:focus-visible { outline: 2px solid #0a84ff; outline-offset: 3px; }
+  .island-hint { color: rgba(255, 255, 255, 0.6); font-weight: 500; }
+  .island-logo { width: 24px; height: 24px; border-radius: 50%; overflow: hidden; display: block; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); }
+  .island-logo svg { width: 100%; height: 100%; display: block; }
+
+  .island-menu {
+    position: absolute;
+    top: calc(100% + 8px);
+    left: 50%;
+    width: 260px;
+    padding: 8px;
+    border-radius: 18px;
+    color: #1d1d1f;
+    background: rgba(246, 246, 248, 0.94);
+    -webkit-backdrop-filter: blur(40px) saturate(1.8);
+    backdrop-filter: blur(40px) saturate(1.8);
+    box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.18), 0 18px 40px rgba(0, 0, 0, 0.35);
+    transform: translateX(-50%);
+  }
+
+  .island-menu[hidden] { display: none; }
+
+  .island-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 52px;
+    padding: 6px 10px;
+    border-radius: 12px;
+    color: inherit;
+    font-size: 16px;
+    text-decoration: none;
+  }
+
+  .island-item.is-current { background: rgba(0, 0, 0, 0.06); }
+  .island-item:focus-visible { outline: 2px solid #0a84ff; outline-offset: -2px; }
+  .island-text small { display: block; color: #515154; font-size: 13px; }
+  .island-ico { width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center; flex: none; }
+  .island-ico svg { width: 18px; height: 18px; }
+  .island-check { width: 16px; height: 16px; margin-left: auto; color: #0a84ff; flex: none; }
+}

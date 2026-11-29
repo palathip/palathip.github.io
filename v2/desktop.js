@@ -1250,6 +1250,41 @@
     });
   }
 
+  /* Phone home screen: island button that switches between Desktop and the classic site. */
+  var islandBtn = document.getElementById("island-btn");
+  var islandMenu = document.getElementById("island-menu");
+  if (islandBtn && islandMenu) {
+    var setIsland = function (open, returnFocus) {
+      islandMenu.hidden = !open;
+      islandBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open) {
+        var first = islandMenu.querySelector(".island-item");
+        if (first) first.focus({ preventScroll: true });
+      } else if (returnFocus) {
+        islandBtn.focus({ preventScroll: true });
+      }
+    };
+    islandBtn.addEventListener("click", function () { setIsland(islandMenu.hidden); });
+    document.addEventListener("pointerdown", function (event) {
+      if (!islandMenu.hidden && !event.target.closest("#island")) setIsland(false);
+    });
+    document.addEventListener("keydown", function (event) {
+      if (islandMenu.hidden) return;
+      if (event.key === "Escape") {
+        event.preventDefault();
+        event.stopPropagation();
+        setIsland(false, true);
+      } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+        var items = Array.prototype.slice.call(islandMenu.querySelectorAll(".island-item"));
+        var i = items.indexOf(document.activeElement);
+        event.preventDefault();
+        items[(event.key === "ArrowDown" ? i + 1 : i - 1 + items.length) % items.length].focus();
+      } else if (event.key === "Tab") {
+        setIsland(false);
+      }
+    }, true);
+  }
+
   /* /#resume (or any app id) opens that window directly, so the link can be shared. */
   function appFromHash() {
     var id = window.location.hash.replace(/^#/, "");
