@@ -9,6 +9,17 @@
   <meta name="theme-color" content="#07111c">
   <meta name="format-detection" content="telephone=no">
   <title>Boombibu Desktop — Palathip Wuttiprayoon</title>
+  <meta name="description" content="Palathip Wuttiprayoon (Boom), Java backend developer from Hat Yai, Songkhla. Resume, projects and contact.">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="BOOMBIBU">
+  <meta property="og:title" content="Palathip Wuttiprayoon — Java Developer">
+  <meta property="og:description" content="Java backend developer · Spring Boot · Oracle · OpenShift. Resume, projects and contact.">
+  <meta property="og:url" content="https://palathip.github.io/">
+  <meta property="og:image" content="https://palathip.github.io/images/og-resume.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://palathip.github.io/images/og-resume.jpg">
   <link rel="stylesheet" href="v2/desktop.css">
 </head>
 <body>
@@ -47,6 +58,24 @@
     </symbol>
     <symbol id="i-popout" viewBox="0 0 16 16">
       <path d="M9.5 2.5h4v4M13.5 2.5L7.5 8.5M11.5 9.5v3a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1h3" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-share" viewBox="0 0 16 16">
+      <path d="M8 1.8v8.4M5.2 4.4 8 1.6l2.8 2.8M5.5 6.5H4a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-6a1 1 0 0 0-1-1h-1.5" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-print" viewBox="0 0 16 16">
+      <path d="M4.5 5.5V1.8h7v3.7M4.5 12H3a1.2 1.2 0 0 1-1.2-1.2V6.7A1.2 1.2 0 0 1 3 5.5h10a1.2 1.2 0 0 1 1.2 1.2v4.1A1.2 1.2 0 0 1 13 12h-1.5M4.5 9.5h7v4.7h-7z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-link" viewBox="0 0 16 16">
+      <path d="M6.8 9.2a3 3 0 0 0 4.2 0l2-2a3 3 0 0 0-4.2-4.2l-.9.9M9.2 6.8a3 3 0 0 0-4.2 0l-2 2a3 3 0 0 0 4.2 4.2l.9-.9" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
+    </symbol>
+    <symbol id="i-mail" viewBox="0 0 16 16">
+      <rect x="1.8" y="3.3" width="12.4" height="9.4" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="m2.2 4.3 5.8 4.4 5.8-4.4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-qrcode" viewBox="0 0 16 16">
+      <path d="M2 2h4.5v4.5H2zM9.5 2H14v4.5H9.5zM2 9.5h4.5V14H2zM9.5 9.5h2v2h-2zM12 12h2v2h-2zM12 9.5h2M9.5 12.5V14" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/>
+    </symbol>
+    <symbol id="i-more" viewBox="0 0 16 16">
+      <circle cx="3.5" cy="8" r="1.3" fill="currentColor"/><circle cx="8" cy="8" r="1.3" fill="currentColor"/><circle cx="12.5" cy="8" r="1.3" fill="currentColor"/>
     </symbol>
     <symbol id="i-max" viewBox="0 0 12 12">
       <path d="M6 2.6v6.8M2.6 6h6.8" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>
@@ -328,6 +357,10 @@
           </div>
           <h2 class="title" id="title-resume">Resume</h2>
           <button type="button" class="mobile-back" data-action="close">Back</button>
+          <div class="titlebar-actions">
+            <button type="button" class="titlebar-popout" id="resume-print" aria-label="Save Resume as PDF" title="Save as PDF"><svg aria-hidden="true"><use href="#i-print"/></svg></button>
+            <button type="button" class="titlebar-popout" id="resume-share" aria-label="Share Resume" title="Share" aria-haspopup="menu" aria-expanded="false" aria-controls="share-pop"><svg aria-hidden="true"><use href="#i-share"/></svg></button>
+          </div>
         </div>
         <div class="window-body" id="resume-body">
           <p class="loading">Loading…</p>
@@ -570,6 +603,26 @@
   <noscript>
     <p class="noscript">JavaScript is required to open the desktop apps. Resume data still lives in resume.json. <a href="/game-guides/">Game Guides</a> and <a href="/gen-flights/">Gen Flights</a> open as normal pages.</p>
   </noscript>
+  <div class="share-scrim" id="share-scrim" hidden></div>
+  <div class="share-pop" id="share-pop" role="menu" aria-label="Share Resume" hidden>
+    <div class="share-head">
+      <img src="/images/profile-256.webp" alt="" width="36" height="36">
+      <div><p class="share-head-title">Palathip Wuttiprayoon — Resume</p><p class="share-head-url" id="share-url">palathip.github.io/#resume</p></div>
+    </div>
+    <div class="share-sep" role="separator"></div>
+    <button type="button" class="share-item" role="menuitem" data-share="native" hidden><span class="share-ico share-ico-plain"><svg aria-hidden="true"><use href="#i-more"/></svg></span><span>Share via…</span></button>
+    <button type="button" class="share-item" role="menuitem" data-share="copy"><span class="share-ico share-ico-plain"><svg aria-hidden="true"><use href="#i-link"/></svg></span><span class="share-label">Copy Link</span></button>
+    <button type="button" class="share-item" role="menuitem" data-share="qr" aria-expanded="false"><span class="share-ico share-ico-plain"><svg aria-hidden="true"><use href="#i-qrcode"/></svg></span><span>Show QR Code</span></button>
+    <div class="share-qr" id="share-qr" hidden><div class="share-qr-code" id="share-qr-code" role="img" aria-label="QR code that opens the resume"></div><p>Scan with a phone camera to open the resume.</p></div>
+    <div class="share-sep" role="separator"></div>
+    <a class="share-item" role="menuitem" data-share="line" href="#" target="_blank" rel="noopener noreferrer"><span class="share-ico" style="background:#06c755"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg></span><span>LINE</span></a>
+    <a class="share-item" role="menuitem" data-share="facebook" href="#" target="_blank" rel="noopener noreferrer"><span class="share-ico" style="background:#1877f2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15.12 5.32H17V2.14A26.11 26.11 0 0 0 14.26 2c-2.72 0-4.58 1.66-4.58 4.7v2.62H6.61v3.56h3.07V22h3.68v-9.12h3.06l.46-3.56h-3.52V7.05c0-1.03.28-1.73 1.76-1.73z"/></svg></span><span>Facebook</span></a>
+    <a class="share-item" role="menuitem" data-share="linkedin" href="#" target="_blank" rel="noopener noreferrer"><span class="share-ico" style="background:#0a66c2"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.064 2.064 0 1 1 0-4.128 2.064 2.064 0 0 1 0 4.128zm1.782 13.019H3.555V9h3.564v11.452z"/></svg></span><span>LinkedIn</span></a>
+    <a class="share-item" role="menuitem" data-share="x" href="#" target="_blank" rel="noopener noreferrer"><span class="share-ico" style="background:#000"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg></span><span>X</span></a>
+    <a class="share-item" role="menuitem" data-share="email" href="#"><span class="share-ico" style="background:#0a84ff"><svg aria-hidden="true"><use href="#i-mail"/></svg></span><span>Email</span></a>
+  </div>
+  <div class="share-toast" id="share-toast" role="status" aria-live="polite"></div>
+  <div class="print-root" id="print-root" aria-hidden="true"></div>
   <script src="v2/desktop.js"></script>
 </body>
 </html>
