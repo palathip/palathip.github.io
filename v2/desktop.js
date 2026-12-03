@@ -597,9 +597,10 @@
   function pictureSrc(picture) {
     var value = String(picture || "");
     var local = value.match(/^(?:https?:\/\/[^/]+)?\/?(images\/profile\.png)$/);
-    if (local) return new URL("/" + local[1], window.location.href).href;
+    /* Same picture as images/profile.png (kept for resume.json readers), about a tenth of the bytes. */
+    if (local) return new URL("/images/profile-460.webp", window.location.href).href;
     if (value) return value;
-    return new URL("/images/profile.png", window.location.href).href;
+    return new URL("/images/profile-460.webp", window.location.href).href;
   }
 
   function highlightHtml(text) {
