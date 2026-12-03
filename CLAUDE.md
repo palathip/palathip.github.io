@@ -1,0 +1,63 @@
+# palathip.github.io
+
+Personal site of Palathip (Boom), served by GitHub Pages from `master`. Static files only: no build step, no package.json, no bundler. Edit the files and push.
+
+## Layout
+
+| Path | What it is |
+|---|---|
+| `index.html` | Home page (`/`): a macOS-style desktop with windows, a dock and a phone home screen. Window markup and the SVG icon sprite (`<symbol id="i-…">`) live here. |
+| `v2/desktop.js`, `v2/desktop.css` | The desktop shell: open/close/drag windows, deep links, the Resume window, share menu, Save as PDF. |
+| `v2/resume-game.js` | The Resume game mode, loaded only when someone presses Game. |
+| `v2/index.html` | Redirects to `/` and keeps the query and hash. |
+| `v1/index.html` | The older "Classic Site". Linked from the desktop menu and the phone island. |
+| `resume.html` | Standalone resume page, used by `site-nav.js` pages. |
+| `resume.json` | The resume data, in JSON Resume shape. Single source for the desktop About and Resume windows and the game. |
+| `site-nav.css`, `site-nav.js` | Shared top nav for the standalone pages (dashboard, gen-flights, resume.html). |
+| `dashboard/` | Prices and asset converter. Embedded in a desktop window as `dashboard/?embed=1`. |
+| `gen-flights/` | Boarding pass page backed by a private API. Read `gen-flights/README.md` before touching sign-in or tokens. |
+| `vendor/qrcode.min.js` | QR code for the share menu. |
+
+`/game-guides/` is a separate repository served on the same domain. It is not in this repo.
+
+The private API lives in another repo (`palathip/boombibu-api`). Never add `/backend/` or `/personal-api/` here; `.gitignore` blocks them.
+
+## Resume window
+
+- `/#resume` opens the classic view. `/#resume/game` opens the game. `appFromHash()` in `desktop.js` takes the part before `/` as the window id.
+- `renderResume()` builds both the classic HTML and `gameSections`, so the game reads the same data. Experience is split into one terminal per job; a Contact stage is appended at the end.
+- The Game/Classic button is `#resume-mode` in the Resume titlebar. Share links always point at `/#resume`, the classic view.
+
+## Resume game (`v2/resume-game.js`)
+
+- Exposes `window.ResumeGame.mount(host, { sections, isActive, reducedMotion })` and `ResumeGame.focus(host)`.
+- Canvas is 256×144 logical pixels, scaled by an integer factor and letterboxed. Draw sprites with whole-pixel `fillRect` so they stay sharp.
+- Every sprite is a pixel grid of palette letters between `/* sprite:start */` and `/* sprite:end */`. `.` is transparent. `PAL` maps letters to colors. Grids face right; `drawGrid` mirrors them for left.
+- The hero is 32×40, drawn in a 16-bit style with an outline and shading, with Mega Man-style poses: four-frame run, fist-up jump, arm-out shoot, white hurt flash. His hitbox is 14×38.
+- Agreed look for the hero: a salaryman with short black hair, a white shirt, a red tie, a belt and dark slacks, carrying a closed silver laptop. No suit jacket. The head is about a third of his height.
+- Use original pixel art only: no ripped game sprites, and no real brand logos (the laptop lid has a generic mark).
+- Enemies are bugs (18×13). Shots are business cards. There is no game over: running out of energy respawns the hero at the last terminal he read.
+- Keyboard: arrows or A/D to move, Space/Z/W to jump, X/J/K to shoot, E/Enter/Up to read. On touch screens, an on-screen pad replaces the key hints.
+
+## Testing
+
+There is no test runner for the site. Serve the repo root and drive it with Playwright (Chromium is preinstalled in cloud sessions):
+
+```bash
+python3 -m http.server 8123   # from the repo root
+```
+
+Open `http://localhost:8123/#resume/game`, hold ArrowRight, close each panel with Escape, and check that all terminals open with no `pageerror`. For sprite changes, also render the grids to a canvas at 4× to 10× and look at every pose in both facings.
+
+`gen-flights/client.test.mjs` runs with `node --test gen-flights/client.test.mjs`.
+
+## Workflows
+
+- `sync-resume-gist.yml`: on a push to `master` that changes `resume.json`, copies it to a public gist. Needs the `GIST_TOKEN` secret.
+- `cleanup-branches.yml`: deletes merged branches. Runs only when started by hand from the Actions tab, and dry run is on by default.
+
+## Working here
+
+- Start each feature from the latest `master` on its own branch, and open one PR per feature. PRs are often squash-merged, so after a merge start the next branch fresh from `master`, not from the old branch.
+- Keep `resume.json` as the only copy of resume content. Do not hard-code resume text in HTML or JS.
+- Commit messages and PR descriptions are in English. The site UI copy is in English.
