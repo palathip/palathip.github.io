@@ -1,5 +1,5 @@
 /* Resume as a side-scrolling platformer. Loaded on demand by desktop.js.
-   Sprites are hand-drawn pixel grids at double resolution, with 16-bit shading.
+   Every sprite is drawn with rectangles, so there are no image assets.
    Each resume section is a stage; walking into a terminal opens that part of the resume. */
 (function () {
   "use strict";
@@ -7,7 +7,6 @@
   var W = 256;
   var H = 144;
   var GROUND = 120;
-  var ART = 2;
 
   var GRAVITY = 0.26;
   var JUMP_V = -5.3;
@@ -49,295 +48,131 @@
   }
 
 
-  /* ---------- sprites: 16-bit grids, facing right, mirrored to face left ---------- */
-  /* Art pixels are ART times the world grid, so shading can be finer than the old 8-bit blocks. */
+  /* ---------- sprites: pixel grids, drawn facing right and mirrored for left ---------- */
   /* sprite:start */
   var PAL = {
-    K: "#121018",
-    H: "#16161f",
-    h: "#3a3a52",
-    i: "#7a7a96",
-    S: "#ffe6cc",
-    s: "#f3c19a",
-    a: "#d9926c",
-    M: "#e4544c",
-    e: "#aa3a34",
-    W: "#ffffff",
-    F: "#f7f9fc",
-    f: "#d5e0ee",
-    o: "#b4c3d8",
-    R: "#ff5e62",
-    r: "#e10e1c",
-    q: "#9a0c14",
-    B: "#2a334c",
-    b: "#516088",
-    n: "#161b2a",
-    P: "#10131c",
-    p: "#3a4258",
-    V: "#d5dced",
-    Z: "#f4f7fb",
-    z: "#d0dae6",
-    y: "#a7b3c4",
-    J: "#1a1e2a",
-    j: "#465884",
-    N: "#e6edf5",
-    L: "#6e7688",
-    G: "#3ec44e",
-    g: "#c8ff98",
-    d: "#1b7630",
-    u: "#104820",
-    Y: "#fff3b0",
-    X: "#ff5b68",
-    E: "#061108",
-    w: "#edfff6",
-    m: "#8ddeb0",
-    T: "#5ad48a"
+    K: "#0b0b12", H: "#1b1b24", h: "#454556", S: "#ffd2a6", s: "#e7a77c", M: "#d9655a",
+    B: "#262a35", b: "#454c60", W: "#ffffff", w: "#d5deea", R: "#e32b2b", r: "#a8161c",
+    P: "#14141c", p: "#4a4a58", C: "#8b5a2b", c: "#b98049", L: "#d9b34a",
+    G: "#4cbf3f", g: "#8fe86f", d: "#2b7a24", E: "#0b0b12", Y: "#fff3a0", X: "#ff4d4d",
+    Z: "#f3f6fa", z: "#a9b4c4", y: "#6e7c90", J: "#141820"
   };
+  var HURT = { K: "#0b0b12" };
 
-  var HERO_W = 48;
-  var HERO_H = 48;
+  var HERO_W = 24;
+  var HERO_H = 24;
 
   var HERO_HEAD = [
-    "...............KKKKKKKKK........................",
-    "............KKKHHHHHHHHHHKK.....................",
-    "..........KKHHHHHHHHHHHHHHHHK...................",
-    ".........KHHHHHHHiiiHHHHHHHHHHK.................",
-    "........KHHHHHHHHiiiHHHHHHHHHHHHK...............",
-    ".......KHHHHHHHHHHHHHHHHHHHHHHHHHK..............",
-    ".......KHHHHHHHHHHHHsssssssssssssHK.............",
-    "......KHHHHHHhhhhhssssssssssssssssHK............",
-    "......KHHHHHhhhhsssssssssssssssssssK............",
-    "......KHHHHhhhssssssssssssssssssssssK...........",
-    "......KHHHhhhssssssssKsKssssssssssssK...........",
-    "......KKHHhsssssssssKWKssssssssssssaK...........",
-    ".......KHhssssssssssKKsssssssssssssaK...........",
-    ".......KHssssssssssssssssssssssssssaK...........",
-    "........KsssssssssssssssMMsssssssssaK...........",
-    "........KKssssssssssssssMeesssssssssK...........",
-    ".........KssssssssssssssssssssssssssK...........",
-    ".........KKaaaaaaaaaaaaaaaaaaaaasssK............",
-    "..........KKsssssssssssssssssssssKK.............",
-    "...........KKKsssssssssssssssssKKK..............",
-    ".............KKKKKKKKKKKKKKKKKK.................",
-    "...............KKssssssssssKK...................",
-    "................KssssssssssK....................",
-    ".................KKKKKKKKKK....................."
+    "........KKKKKKK.........",
+    "......KKHHHHHHHKK.......",
+    ".....KHHHhhhHHHHHK......",
+    "....KHHHhHHHHHHHHHK.....",
+    "....KHHHHHHHHHHHHHK.....",
+    "....KHHHHHHHSSHSSSSK....",
+    "....KHHHHSSSSSSSSSSK....",
+    "....KHHsSSSSSKSSSKSK....",
+    "....KHHsSSSSSKSSSKSK....",
+    "....KKHSSSSSSSSSSSSK....",
+    ".....KKsSSSSSSMMSSK.....",
+    "......KKSSSSSSSSKK......"
   ];
+  /* Same outline as the suited sprite. Jacket pixels are now a white shirt with a red tie. */
   var HERO_TORSO = [
-    ".............KKKKFFRFFKKKK......................",
-    "...........KKFFFFFFrrFFFFFFKK...................",
-    "..........KFFFooooFrrFooooFFFK..................",
-    ".........KFFooooooFrrFooooooFFK.................",
-    "........KFFoooooooFRrrFooooooFFK................",
-    "........KFooooooooFRrrFoooooooFK................",
-    "........KFooooooooFFrqFoooooooFK................",
-    ".........KFoooooooFFrqFooooooFK.................",
-    ".........KFooooooooooooooooooFK.................",
-    "..........KFooooooooooooooooFK..................",
-    "..........KKKKKKKKKKKKKKKKKKKK..................",
-    "...........KnnnnnnKLLKnnnnnnK..................."
+    ".......KKWWwRwWWKK......",
+    "......KWWWWwRWWWWWK.....",
+    ".....KwWWWWwRRWWWWWK....",
+    ".....KwWWWWwrRWWWWWK....",
+    ".....KwWWWWWWWWWWWWK....",
+    "......KKWWWWWWWWWWKK...."
   ];
   var LEGS = {
     idle: [
-      "..............KbbnnnKK..KbbnnnK.................",
-      "..............KbbnnnKK..KbbnnnK.................",
-      "..............KbbnnnKK..KbbnnnK.................",
-      "..............KbbnnnK....KbbnnK.................",
-      "..............KbnnnK......KbnnK.................",
-      ".............KBnnnK........KbnK.................",
-      ".............KPnnK..........KnK.................",
-      "............KPPpK..........KPpK.................",
-      "............KPPpVK.........KPpVK................",
-      "............KPPPPK.........KPppK................",
-      ".............KKKK...........KKKK................",
-      "................................................"
+      ".......KBBBKKBBBK.......",
+      ".......KBBBKKBBBK.......",
+      ".......KBBBKKBBBK.......",
+      ".......KBBK..KBBK.......",
+      "......KPppK..KPpppK.....",
+      "......KKKKK..KKKKKK....."
     ],
     runA: [
-      "...........KbbnnK......KbbnnK...................",
-      "..........KbbnnnK......KbbnnK...................",
-      ".........KbbnnnK........KbnnK...................",
-      "........KbbnnK..........KPpnK...................",
-      ".......KbbnK.............KPpVK..................",
-      "......KBnnK..............KPPPK..................",
-      ".....KPpnK................KKK...................",
-      ".....KPPpVK.....................................",
-      ".....KPPPPK.....................................",
-      "......KKKKK.....................................",
-      "................................................",
-      "................................................"
+      "......KBBBK.KBBBK.......",
+      ".....KBBBK...KBBBK......",
+      "....KBBBK.....KBBK......",
+      "...KBBBK......KBBK......",
+      "..KPppPK......KPpppK....",
+      "..KKKKK.......KKKKKK...."
     ],
     runB: [
-      "..............KbbnnnnnnbK.......................",
-      ".............KbbbnnnnnbbK.......................",
-      "............KbbnnnK.KbbnK.......................",
-      "............KbnnnK...KbnK.......................",
-      "...........KBnnnK....KPpK.......................",
-      "...........KPnnK.....KPVpK......................",
-      "..........KPPpK.......KKKK......................",
-      "..........KPPVK.................................",
-      "...........KKKK.................................",
-      "................................................",
-      "................................................",
-      "................................................"
+      "........KBBBBBBK........",
+      ".......KBBBK.KBBK.......",
+      ".......KBBK...KBBK......",
+      "......KPppK....KPpK.....",
+      "......KKKKK.....KKK.....",
+      "........................"
     ],
     runC: [
-      "............KbbnnnKKbnnK........................",
-      "...........KbbnnnKKbbnnK........................",
-      "..........KbbnnnK..KbnnK........................",
-      ".........KbbnnK....KbbnK........................",
-      "........KBnnK......KbbnK........................",
-      ".......KPPpK......KPppnK........................",
-      ".......KPPVK.....KPPPpnK........................",
-      "........KKK......KPPPPpK........................",
-      "..................KPPPPK........................",
-      "...................KKKKK........................",
-      "................................................",
-      "................................................"
+      ".......KBBBKBBBK........",
+      "......KBBBK..KBBK.......",
+      ".....KBBBK....KBBK......",
+      "....KPppK......KBBK.....",
+      "....KKKKK......KPpppK...",
+      "...............KKKKKK..."
     ],
     jump: [
-      "............KbbnnK...KbbnnnK....................",
-      "...........KbbnnnK....KbbnnK....................",
-      "..........KbbnnK.......KbbnK....................",
-      ".........KBnnnK.......KPpnK.....................",
-      ".........KPPpK.......KPpVK......................",
-      ".........KPPVK.......KPPPK......................",
-      "..........KKK.........KKKK......................",
-      "................................................",
-      "................................................",
-      "................................................",
-      "................................................",
-      "................................................"
+      ".......KBBBKKBBBBK......",
+      "......KBBBK..KBBBBK.....",
+      ".....KBBBK....KBBK......",
+      ".....KPppK....KPppK.....",
+      ".....KKKKK....KKKKK.....",
+      "........................"
     ]
   };
-  /* front arm overlays: [x, y, grid] in art pixels */
+  /* front arm overlays: [x, y, grid] */
   var ARM = {
-    idle: [28, 26, [
-      "KFFFFK",
-      "KFffFK",
-      "KFffFK",
-      "KFFFFK",
-      "KFooFK",
-      "KFooFK",
-      "KFFFFK",
-      "KKFFKK",
-      ".KWWK.",
-      ".KSsK.",
-      ".KsaK.",
-      "..KK.."
-    ]],
-    shoot: [30, 28, [
-      ".KKKKKKKKKKKKKKKK.",
-      "KFoooooooooooFFFsK",
-      "KFFooooooooooFFSsK",
-      "KFoooooooooooFFFsK",
-      ".KKKKKKKKKKKKKKKK."
-    ]],
-    jump: [30, 6, [
-      "..KKK.",
-      ".KSssK",
-      ".KssaK",
-      ".KsssK",
-      "..KKK.",
-      "..KWK.",
-      ".KFFFK",
-      "KFffFK",
-      "KFFFFK",
-      "KFooFK",
-      "KFooFK",
-      "KFFFFK",
-      "KFFFFK",
-      ".KFFK.",
-      ".KFFK.",
-      "..KK.."
-    ]]
+    idle: [17, 13, ["KWWK", "KwWK", "KWWK", "KwwK", "KSSK", ".KK."]],
+    shoot: [17, 13, ["KKKKKKK..", "KwWWWWWSK", "KWWWWWWSK", "KKKKKKKK."]],
+    jump: [17, 6, [".KK.", "KSSK", "KwwK", "KWWK", "KwWK", "KWWK", "KWWK"]]
   };
-  /* back arm holding a closed aluminum MacBook, apple on the lid */
-  var LAPTOP = [
-    "....................KFFK......",
-    "...................KFffK......",
-    "..................KFFFFK......",
-    ".................KFFFFFK......",
-    "................KFFFssK.......",
-    "................KKKKssssKK....",
-    ".....KKKKKKKKKKKKKKKKssKK.....",
-    "....KzZZZZZZZZZZZZZZZZZZzK....",
-    "....KzzzKKzKzzzzzzzzzzzzzK....",
-    "....KzzKKKzKKzzzzzzzzzzzzK....",
-    "....KzKKKKKKKKzzzzzzzzzzzK....",
-    "....KKKKKKKKKKKzzzzzzzzzzK....",
-    "....KKKKKKKKKKKzzzzzzzzzzK....",
-    "....KKKKKKKKzKKzzzzzzzzzzK....",
-    "....KzKKKKKKKKKzzzzzzzzzzK....",
-    "....KzzKKKKKKKzzzzzzzzzzzK....",
-    "....KzzzKKKKKzzzzzzzzzzzzK....",
-    "....KzzzzKKKzzzzzzzzzzzzzK....",
-    "....KzzzzzKzzzzzzzzzzzzzzK....",
-    ".....KKKKKKKKKKKKKKKKKKKK.....",
-    ".....KKKKKKKKKKKKKKKKKKKK.....",
-    ".....KyyJJyyyyyyyyyyyyyyK.....",
-    ".....KKKKKKKKKKKKKKKKKKKK....."
+  /* Back arm. A closed MacBook is tucked against the side; the narrow silver strip is its thin edge. */
+  var CASE = [
+    "......KWWK",
+    "......KwWK",
+    "......KWWK",
+    "......KwwK",
+    ".....KKSSK",
+    "....KZzZK.",
+    "....KZyJK.",
+    "....KZyJK.",
+    "....KZyJK.",
+    "....KZzZK.",
+    ".....KKK.."
   ];
   var BUG = [
     [
-      ".......K....K.........",
-      "........K..K..........",
-      ".......K.KK.K.........",
-      "......K..KK..K........",
-      ".........KK...........",
-      ".......KKKKKK.........",
-      ".....KKggGGGGKK.......",
-      "....KgGGGGGGGGGgK.....",
-      "...KGGGgGGGGGGGWWK....",
-      "...KGGGGGGGGGGGWEEK...",
-      "...KGGdGGGGGGdGGXK....",
-      "...KGGGGGGGGGGGGGK....",
-      "....KGuuuuuuuuuGK.....",
-      ".....KKKKKKKKKKK......",
-      "....K..K..KK..K..K....",
-      "...K..K....KK....K...."
+      "..K......K..",
+      "...K....K...",
+      "..KKKKKKKK..",
+      ".KGggGGGWWK.",
+      "KGgGGGGGWEK.",
+      "KGGGGGGGddGK",
+      "KGGdGGdGGGXK",
+      ".KKKKKKKKKK.",
+      ".K..K..K..K."
     ],
     [
-      "......K......K........",
-      ".......K....K.........",
-      "......K.K..K.K........",
-      ".....K..KKKK..K.......",
-      ".........KK...........",
-      ".......KKKKKK.........",
-      ".....KKggGGGGKK.......",
-      "....KgGGGGGGGGGgK.....",
-      "...KGGGgGGGGGGGWWK....",
-      "...KGGGGGGGGGGGWEEK...",
-      "...KGGdGGGGGGdGGXK....",
-      "...KGGGGGGGGGGGGGK....",
-      "....KGuuuuuuuuuGK.....",
-      ".....KKKKKKKKKKK......",
-      "...K...K.K..K.K...K...",
-      "..K...K...KK...K...K.."
+      "..K......K..",
+      "...K....K...",
+      "..KKKKKKKK..",
+      ".KGggGGGWWK.",
+      "KGgGGGGGWEK.",
+      "KGGGGGGGddGK",
+      "KGGdGGdGGGXK",
+      ".KKKKKKKKKK.",
+      "..K..K..K.K."
     ]
   ];
-  var WINGS = [
-    [
-      "KK......KK",
-      "KmTT..TTmK",
-      "Kwwm..mwwK",
-      ".KK....KK."
-    ],
-    [
-      ".KK....KK.",
-      "KwwmTTmwwK",
-      "KmTT..TTmK",
-      "KK......KK"
-    ]
-  ];
-  var CARD = [
-    "KKKKKKKKKKKK",
-    "KFFFFFFFFFFK",
-    "KFRrfffffffK",
-    "KFFFFFFFFFFK",
-    "KFffffffffFK",
-    "KFFFFFFFFFFK",
-    "KKKKKKKKKKKK"
-  ];
+  var WINGS = [["KK...KK", "KwK.KwK", ".K...K."], ["...K...", "KwwKwwK", "KKK.KKK"]];
+  var CARD = ["KKKKKK", "KWWWWK", "KWRwwK", "KKKKKK"];
 
   function drawGrid(ctx, grid, x, y, flip, width, pal) {
     for (var r = 0; r < grid.length; r++) {
@@ -354,20 +189,19 @@
   /* pose: idle | runA | runB | runC | jump; shooting swaps the front arm */
   function drawHeroSprite(ctx, x, y, flip, pose, shooting, hurt, swing) {
     var pal = hurt ? { K: PAL.K, "*": "#ffffff" } : null;
-    var lift = pose === "runB" ? -ART : 0;
+    var lift = pose === "runB" ? -1 : 0;
     function part(grid, ox, oy) {
       var len = grid[0].length;
       drawGrid(ctx, grid, flip ? x + HERO_W - ox - len : x + ox, y + oy + lift, flip, len, pal);
     }
-    part(LEGS[pose] || LEGS.idle, 0, 36);
-    part(LAPTOP, -8 + (swing || 0) * ART, pose === "jump" ? 16 : 22);
-    part(HERO_TORSO, 0, 24);
+    part(LEGS[pose] || LEGS.idle, 0, 18);
+    part(CASE, -1 + (swing || 0), pose === "jump" ? 9 : 11);
+    part(HERO_TORSO, 0, 12);
     part(HERO_HEAD, 0, 0);
     var arm = shooting ? ARM.shoot : (pose === "jump" ? ARM.jump : ARM.idle);
     part(arm[2], arm[0], arm[1]);
   }
   /* sprite:end */
-
 
   /* ---------- level ---------- */
   function buildLevel(sections) {
@@ -747,61 +581,34 @@
     }
 
     /* ---------- drawing ---------- */
-    function tone(rgbArr, t) {
-      return "rgb(" + rgbArr.map(function (v) {
-        var x = t >= 0 ? v + (255 - v) * t : v * (1 + t);
-        return Math.max(0, Math.min(255, Math.round(x)));
-      }).join(",") + ")";
+    function rect(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), w, h);
     }
 
-    function drawBuildings(speed, color, base, seed, minH, maxH, near) {
-      var cell = 26 * ART;
-      var gap = 4 * ART;
-      var off = Math.round(camX * speed * ART);
+    function drawSkyline(speed, color, base, seed, minH, maxH) {
+      var cell = 26;
+      var off = Math.round(camX * speed);
       var first = Math.floor(off / cell);
-      var ground = base * ART;
-      var span = W * ART;
-      for (var i = first; i <= first + Math.ceil(span / cell) + 1; i++) {
-        var h = (minH + Math.floor(hash(i + seed) * (maxH - minH))) * ART;
+      ctx.fillStyle = color;
+      for (var i = first; i <= first + Math.ceil(W / cell) + 1; i++) {
+        var h = minH + Math.floor(hash(i + seed) * (maxH - minH));
         var x = i * cell - off;
-        var bw = cell - gap;
-        ctx.fillStyle = tone(color, near ? 0.06 : -0.08);
-        ctx.fillRect(x, ground - h, bw, h);
-        ctx.fillStyle = tone(color, near ? 0.32 : 0.14);
-        ctx.fillRect(x, ground - h, 1, h);
-        ctx.fillStyle = tone(color, -0.38);
-        ctx.fillRect(x + bw - 2, ground - h, 2, h);
-        ctx.fillStyle = tone(color, 0.24);
-        ctx.fillRect(x - 1, ground - h, bw + 1, 2);
-        ctx.fillStyle = tone(color, -0.28);
-        ctx.fillRect(x - 1, ground - h + 2, bw + 2, 1);
-        if (hash(i + seed * 5) > 0.7) {
-          var axn = x + 4 + Math.floor(hash(i + 4) * (bw - 10));
-          ctx.fillStyle = tone(color, 0.4);
-          ctx.fillRect(axn, ground - h - 8, 1, 8);
-          ctx.fillRect(axn - 3, ground - h - 8, 7, 1);
-        }
-        var winW = near ? 5 : 3;
-        var winH = near ? 7 : 4;
-        var stepX = near ? 8 : 8;
-        var stepY = near ? 10 : 9;
-        for (var wy = ground - h + (near ? 8 : 6); wy < ground - 6; wy += stepY) {
-          for (var wx = 4; wx < bw - winW - 2; wx += stepX) {
-            if (hash(i * 31 + wy * 7 + wx + seed) < (near ? 0.42 : 0.62)) continue;
-            var lit = hash(i * 13 + wy * 3 + wx) > 0.4;
-            ctx.fillStyle = tone(color, -0.5);
-            ctx.fillRect(x + wx, wy, winW, winH);
-            if (lit) {
-              ctx.fillStyle = hash(i + wy) > 0.55 ? "rgba(255,206,120,0.92)" : "rgba(176,214,255,0.72)";
-              ctx.fillRect(x + wx + 1, wy + 1, winW - 2, winH - 2);
-              ctx.fillStyle = "rgba(255,255,255,0.85)";
-              ctx.fillRect(x + wx + 1, wy + 1, 1, 1);
-            } else {
-              ctx.fillStyle = "rgba(0,0,0,0.38)";
-              ctx.fillRect(x + wx + 1, wy + 1, winW - 2, winH - 2);
-              ctx.fillStyle = "rgba(190,220,255,0.22)";
-              ctx.fillRect(x + wx + 1, wy + 1, winW - 2, 1);
-            }
+        ctx.fillRect(x, base - h, cell - 4, h);
+      }
+    }
+
+    function drawWindows(speed, color, base, seed, minH, maxH) {
+      var cell = 26;
+      var off = Math.round(camX * speed);
+      var first = Math.floor(off / cell);
+      ctx.fillStyle = color;
+      for (var i = first; i <= first + Math.ceil(W / cell) + 1; i++) {
+        var h = minH + Math.floor(hash(i + seed) * (maxH - minH));
+        var x = i * cell - off;
+        for (var wy = base - h + 6; wy < base - 6; wy += 9) {
+          for (var wx = 4; wx < cell - 8; wx += 8) {
+            if (hash(i * 31 + wy * 7 + wx) > 0.55) ctx.fillRect(x + wx, wy, 3, 3);
           }
         }
       }
@@ -817,257 +624,177 @@
         pose = ["runA", "runB", "runC", "runB"][cyc];
         swing = cyc === 0 ? -1 : (cyc === 2 ? 1 : 0);
       }
-      if (hero.ground) {
-        ctx.fillStyle = "rgba(0,0,0,0.28)";
-        ctx.fillRect(Math.round((hero.x - 1 - camX) * ART), GROUND * ART - 2, 16 * ART, 2);
-      }
-      var x = Math.round((hero.x - 6 - camX) * ART);
-      var y = Math.round((hero.y + hero.h - 24) * ART);
+      var x = Math.round(hero.x - 6 - camX);
+      var y = Math.round(hero.y + hero.h - HERO_H);
       drawHeroSprite(ctx, x, y, hero.face < 0, pose, hero.shoot > 0, hero.hurt > 0, swing);
     }
 
     function drawBug(b) {
       if (!b.alive) return;
-      var x = Math.round((b.x - camX) * ART) - 1;
-      var y = Math.round(b.y * ART) + 2;
+      var x = Math.round(b.x - camX);
+      var y = Math.round(b.y) - 1;
       var f = Math.floor(b.t * 6) % 2;
-      if (b.fly) drawGrid(ctx, WINGS[Math.floor(b.t * 10) % 2], x + 5, y + 1, b.dir < 0, WINGS[0][0].length);
-      drawGrid(ctx, BUG[f], x, y, b.dir < 0, BUG[f][0].length);
+      if (b.fly) drawGrid(ctx, WINGS[Math.floor(b.t * 10) % 2], x + 2, y - 2, b.dir < 0, 7);
+      drawGrid(ctx, BUG[f], x, y, b.dir < 0, 12);
     }
 
     function drawStation(st, accent) {
-      var x = Math.round((st.x - camX) * ART);
-      var y = (GROUND - 24) * ART;
-      var s = ART;
-      ctx.fillStyle = "rgba(0,0,0,0.35)";
-      ctx.fillRect(x + 3, y + 6 * s, 18 * s, 18 * s);
-      ctx.fillStyle = "#1c2c52";
-      ctx.fillRect(x, y + 2 * s, 18 * s, 20 * s);
-      ctx.fillStyle = "#6d86b8";
-      ctx.fillRect(x, y + 2 * s, 18 * s, 1);
-      ctx.fillRect(x, y + 2 * s, 1, 14 * s);
-      ctx.fillStyle = "#10182e";
-      ctx.fillRect(x + 1, y + 16 * s, 17 * s, 6 * s);
-      ctx.fillStyle = st.visited ? "#102818" : "#050c16";
-      ctx.fillRect(x + 2 * s, y + 4 * s, 14 * s, 11 * s);
-      ctx.fillStyle = "rgba(0,0,0,0.28)";
-      for (var sy = y + 5 * s; sy < y + 14 * s; sy += 2) ctx.fillRect(x + 2 * s, sy, 14 * s, 1);
+      var x = Math.round(st.x - camX);
+      var y = GROUND - 22;
+      ctx.fillStyle = "#0e1630";
+      ctx.fillRect(x - 1, y + 2, 18, 20);
+      ctx.fillStyle = "#2a3a6a";
+      ctx.fillRect(x, y + 3, 16, 18);
+      ctx.fillStyle = "#1a2548";
+      ctx.fillRect(x, y + 17, 16, 4);
+      ctx.fillStyle = st.visited ? "#17381f" : "#06121f";
+      ctx.fillRect(x + 2, y + 5, 12, 9);
       var glow = st.visited ? "#5be37a" : accent;
       ctx.fillStyle = glow;
       if (st.visited) {
-        ctx.fillRect(x + 4 * s, y + 8 * s, 2 * s, 1);
-        ctx.fillRect(x + 5 * s, y + 9 * s, 2 * s, 1);
-        ctx.fillRect(x + 6 * s, y + 10 * s, 2 * s, 1);
-        ctx.fillRect(x + 8 * s, y + 8 * s, 2 * s, 1);
-        ctx.fillRect(x + 9 * s, y + 7 * s, 2 * s, 1);
+        ctx.fillRect(x + 4, y + 9, 2, 2); ctx.fillRect(x + 6, y + 11, 2, 2); ctx.fillRect(x + 8, y + 9, 2, 2); ctx.fillRect(x + 10, y + 7, 2, 2);
       } else {
         var blink = Math.floor(frame / 20) % 2;
-        ctx.fillRect(x + 4 * s, y + 6 * s, 8 * s, 1);
-        ctx.fillRect(x + 4 * s, y + 8 * s, 6 * s, 1);
-        ctx.fillRect(x + 4 * s, y + 10 * s, (blink ? 3 : 7) * s, 1);
-        ctx.fillStyle = "#9fd8ff";
-        ctx.fillRect(x + 4 * s + (blink ? 6 * s : 8 * s), y + 10 * s, 1, 1);
+        ctx.fillRect(x + 4, y + 7, 8, 1);
+        ctx.fillRect(x + 4, y + 9, 6, 1);
+        ctx.fillRect(x + 4, y + 11, blink ? 4 : 7, 1);
       }
-      ctx.fillStyle = "#8ea0c0";
-      ctx.fillRect(x + 3 * s, y + 16 * s, 12 * s, 2 * s);
       ctx.fillStyle = "#ffcf5a";
-      ctx.fillRect(x + 4 * s, y + 17 * s, 2 * s, 1);
+      ctx.fillRect(x + 3, y + 18, 2, 2);
       ctx.fillStyle = "#ff6f6f";
-      ctx.fillRect(x + 8 * s, y + 17 * s, 2 * s, 1);
-      ctx.fillStyle = "#24345c";
-      ctx.fillRect(x + 7 * s, y + 20 * s, 4 * s, 2 * s);
-      ctx.fillRect(x + 4 * s, y + 22 * s, 10 * s, 2 * s);
-      ctx.fillStyle = "#4d6494";
-      ctx.fillRect(x + 4 * s, y + 22 * s, 10 * s, 1);
-      var bob = Math.round(Math.sin(frame / 10) * 2 * s);
+      ctx.fillRect(x + 7, y + 18, 2, 2);
+      /* bobbing marker */
+      var bob = Math.round(Math.sin(frame / 10) * 2);
       var marker = st === near ? "#ffffff" : (st.visited ? "#5be37a" : "#ffd24a");
-      ctx.fillStyle = "#121018";
-      ctx.fillRect(x + 7 * s - 1, y - 8 * s + bob - 1, 4 * s + 2, 4 * s + 2);
       ctx.fillStyle = marker;
-      ctx.fillRect(x + 7 * s, y - 8 * s + bob, 4 * s, 4 * s);
-      ctx.fillRect(x + 8 * s, y - 4 * s + bob, 2 * s, 2 * s);
+      ctx.fillRect(x + 6, y - 10 + bob, 4, 4);
+      ctx.fillRect(x + 7, y - 5 + bob, 2, 2);
     }
 
     function drawGate(zone, accent) {
-      var wx = Math.round(zone.x0 - camX);
-      if (wx < -48 || wx > W + 48) return;
-      var x = wx * ART;
-      var base = GROUND * ART;
-      ctx.fillStyle = "#0b1224";
-      ctx.fillRect(x - 2 * ART, base - 70 * ART, 6 * ART, 70 * ART);
-      ctx.fillRect(x + 40 * ART, base - 70 * ART, 6 * ART, 70 * ART);
-      ctx.fillRect(x - 2 * ART, base - 74 * ART, 48 * ART, 6 * ART);
+      var x = Math.round(zone.x0 - camX);
+      if (x < -40 || x > W + 40) return;
+      ctx.fillStyle = "#0e1630";
+      ctx.fillRect(x - 2, GROUND - 70, 6, 70);
+      ctx.fillRect(x + 40, GROUND - 70, 6, 70);
+      ctx.fillRect(x - 2, GROUND - 72, 48, 6);
       ctx.fillStyle = accent;
-      ctx.fillRect(x - 2 * ART, base - 70 * ART, 2, 70 * ART);
-      ctx.fillRect(x + 40 * ART, base - 70 * ART, 2, 70 * ART);
-      ctx.fillRect(x - 2 * ART, base - 74 * ART, 48 * ART, 2);
-      ctx.fillStyle = "rgba(0,0,0,0.45)";
-      ctx.fillRect(x + 3 * ART, base - 70 * ART, 2, 70 * ART);
-      ctx.fillRect(x + 44 * ART, base - 70 * ART, 2, 70 * ART);
-      ctx.fillStyle = "rgba(255,255,255,0.55)";
-      for (var ry = base - 64 * ART; ry < base - 6; ry += 14 * ART) {
-        ctx.fillRect(x * 1 + 1, ry, 2, 2);
-        ctx.fillRect(x + 42 * ART, ry, 2, 2);
-      }
-      ctx.fillStyle = "#07101c";
-      ctx.fillRect(x + 6 * ART, base - 64 * ART, 32 * ART, 16 * ART);
+      ctx.fillRect(x - 2, GROUND - 66, 48, 1);
+      ctx.fillRect(x, GROUND - 70, 2, 70);
+      ctx.fillRect(x + 42, GROUND - 70, 2, 70);
+      ctx.fillStyle = "#06121f";
+      ctx.fillRect(x + 6, GROUND - 62, 32, 14);
       ctx.fillStyle = accent;
-      ctx.fillRect(x + 6 * ART, base - 64 * ART, 32 * ART, 1);
-      ctx.fillRect(x + 6 * ART, base - 49 * ART, 32 * ART, 1);
-      ctx.font = "bold " + (7 * ART) + "px 'Courier New', monospace";
+      ctx.font = "bold 7px 'Courier New', monospace";
       ctx.textAlign = "center";
-      ctx.fillText("STAGE " + (zone.index + 1), x + 22 * ART, base - 56 * ART);
-      ctx.fillStyle = "#ffffff";
-      ctx.fillText(zone.title.toUpperCase().slice(0, 12), x + 22 * ART, base - 48 * ART);
+      ctx.fillText("STAGE " + (zone.index + 1), x + 22, GROUND - 56);
+      ctx.fillText(zone.title.toUpperCase().slice(0, 12), x + 22, GROUND - 49);
     }
 
     function draw() {
       var pal = tint;
-      var viewW = W * ART;
-      var viewH = H * ART;
-      var ground = GROUND * ART;
-      var grad = ctx.createLinearGradient(0, 0, 0, ground);
+      var grad = ctx.createLinearGradient(0, 0, 0, GROUND);
       grad.addColorStop(0, rgb(pal[0]));
       grad.addColorStop(1, rgb(pal[1]));
       ctx.fillStyle = grad;
-      ctx.fillRect(0, 0, viewW, viewH);
+      ctx.fillRect(0, 0, W, H);
 
-      for (var s = 0; s < 32; s++) {
-        var sx = Math.floor(((hash(s) * 900) - camX * 0.08 * ART) % viewW);
-        if (sx < 0) sx += viewW;
-        var sy = Math.floor(hash(s + 40) * 78 * ART);
-        var bright = hash(s + 7) > 0.78;
-        ctx.fillStyle = bright ? "rgba(255,255,255,0.95)" : "rgba(255,255,255,0.45)";
-        ctx.fillRect(sx, sy, 1, 1);
-        if (bright) {
-          ctx.fillStyle = "rgba(255,255,255,0.4)";
-          ctx.fillRect(sx - 1, sy, 1, 1);
-          ctx.fillRect(sx + 1, sy, 1, 1);
-          ctx.fillRect(sx, sy - 1, 1, 1);
-          ctx.fillRect(sx, sy + 1, 1, 1);
-        }
+      /* stars */
+      ctx.fillStyle = "rgba(255,255,255,0.55)";
+      for (var s = 0; s < 22; s++) {
+        var sx = Math.floor(((hash(s) * 640) - camX * 0.08) % W);
+        if (sx < 0) sx += W;
+        ctx.fillRect(sx, Math.floor(hash(s + 40) * 70), 1, 1);
       }
 
-      drawBuildings(0.2, pal[2], GROUND, 3, 30, 78, false);
-      drawBuildings(0.45, pal[3], GROUND, 11, 20, 54, true);
+      drawSkyline(0.2, rgb(pal[2]), GROUND, 3, 30, 78);
+      drawSkyline(0.45, rgb(pal[3]), GROUND, 11, 20, 54);
+      drawWindows(0.45, "rgba(255,255,255,0.14)", GROUND, 11, 20, 54);
 
       var accent = rgb(pal[5]);
 
+      /* floor */
       ctx.fillStyle = rgb(pal[4]);
-      ctx.fillRect(0, ground, viewW, viewH - ground);
+      ctx.fillRect(0, GROUND, W, H - GROUND);
       ctx.fillStyle = accent;
-      ctx.fillRect(0, ground, viewW, 2);
-      ctx.fillStyle = "rgba(255,255,255,0.4)";
-      ctx.fillRect(0, ground, viewW, 1);
-      var tile = 16 * ART;
-      var scroll = ((Math.round(camX * ART) % tile) + tile) % tile;
-      for (var fx = -scroll; fx < viewW; fx += tile) {
-        ctx.fillStyle = "rgba(255,255,255,0.05)";
-        ctx.fillRect(fx + 1, ground + 3, Math.floor(tile / 2), 8);
-        ctx.fillStyle = "rgba(0,0,0,0.28)";
-        ctx.fillRect(fx, ground + 3, 1, viewH - ground - 3);
-      }
-      ctx.fillStyle = "rgba(0,0,0,0.3)";
-      ctx.fillRect(0, ground + 16, viewW, 1);
-      ctx.fillRect(0, ground + 32, viewW, 1);
-      ctx.fillStyle = "rgba(0,0,0,0.16)";
-      ctx.fillRect(0, ground + 34, viewW, viewH - ground);
+      ctx.fillRect(0, GROUND, W, 1);
+      ctx.fillStyle = "rgba(0,0,0,0.25)";
+      for (var fx = -((Math.round(camX)) % 16); fx < W; fx += 16) ctx.fillRect(fx, GROUND + 1, 1, H - GROUND);
+      ctx.fillRect(0, GROUND + 12, W, 1);
 
+      /* platforms */
       level.platforms.forEach(function (p) {
-        var px = Math.round((p.x - camX) * ART);
-        var pw = p.w * ART;
-        if (px > viewW || px + pw < 0) return;
-        var py = Math.round(p.y * ART);
-        var ph = 7 * ART;
-        ctx.fillStyle = "#070d18";
-        ctx.fillRect(px, py + 3, pw, ph);
+        var px = Math.round(p.x - camX);
+        if (px > W || px + p.w < 0) return;
+        ctx.fillStyle = "#0e1630";
+        ctx.fillRect(px, p.y, p.w, 7);
         ctx.fillStyle = rgb(pal[4]);
-        ctx.fillRect(px, py, pw, ph - 2);
+        ctx.fillRect(px, p.y, p.w, 5);
         ctx.fillStyle = accent;
-        ctx.fillRect(px, py, pw, 2);
-        ctx.fillStyle = "rgba(255,255,255,0.42)";
-        ctx.fillRect(px, py, pw, 1);
-        ctx.fillStyle = "rgba(0,0,0,0.4)";
-        ctx.fillRect(px, py + ph - 3, pw, 3);
-        for (var t = 8 * ART; t < pw - 2; t += 8 * ART) {
-          ctx.fillStyle = "rgba(0,0,0,0.35)";
-          ctx.fillRect(px + t, py + 3, 1, ph - 6);
-          ctx.fillStyle = "rgba(255,255,255,0.4)";
-          ctx.fillRect(px + t - 3, py + 4, 2, 2);
-        }
+        ctx.fillRect(px, p.y, p.w, 1);
+        ctx.fillStyle = "rgba(0,0,0,0.3)";
+        for (var t = 8; t < p.w; t += 8) ctx.fillRect(px + t, p.y + 1, 1, 4);
       });
 
       level.zones.forEach(function (z) { drawGate(z, accent); });
       level.stations.forEach(function (st) {
         var sx = st.x - camX;
-        if (sx > -40 && sx < W + 40) drawStation(st, accent);
+        if (sx > -30 && sx < W + 30) drawStation(st, accent);
       });
       level.bugs.forEach(function (b) {
-        if (b.x - camX > -30 && b.x - camX < W + 30) drawBug(b);
+        if (b.x - camX > -20 && b.x - camX < W + 20) drawBug(b);
       });
 
       drawHero();
 
       shots.forEach(function (sh) {
-        drawGrid(ctx, CARD, Math.round((sh.x - camX) * ART), Math.round(sh.y * ART), sh.vx < 0, CARD[0].length);
+        drawGrid(ctx, CARD, Math.round(sh.x - camX), Math.round(sh.y), sh.vx < 0, 6);
       });
       particles.forEach(function (p) {
-        var px = Math.round((p.x - camX) * ART);
-        var py = Math.round(p.y * ART);
         ctx.fillStyle = p.color;
-        ctx.fillRect(px, py, 3, 3);
-        ctx.fillStyle = "rgba(255,255,255,0.7)";
-        ctx.fillRect(px, py, 1, 1);
+        ctx.fillRect(Math.round(p.x - camX), Math.round(p.y), 2, 2);
       });
 
-      ctx.fillStyle = "#071018";
-      ctx.fillRect(6 * ART, 8 * ART, 10 * ART, 64 * ART);
-      ctx.fillStyle = "#8ea4c4";
-      ctx.fillRect(6 * ART, 8 * ART, 10 * ART, 1);
-      ctx.fillRect(6 * ART, 8 * ART, 1, 64 * ART);
-      ctx.fillStyle = "#121018";
-      ctx.fillRect(7 * ART, 9 * ART, 8 * ART, 62 * ART);
+      /* energy bar */
+      ctx.fillStyle = "#06121f";
+      ctx.fillRect(6, 10, 8, 62);
       for (var e = 0; e < 28; e++) {
-        var ey = (10 + (27 - e) * 2) * ART;
-        var full = e < hero.hp;
-        ctx.fillStyle = full ? "#f4f7fb" : "#1b2a45";
-        ctx.fillRect(8 * ART, ey, 6 * ART, 3);
-        if (full) {
-          ctx.fillStyle = "#ffffff";
-          ctx.fillRect(8 * ART, ey, 2, 1);
-        }
+        ctx.fillStyle = e < hero.hp ? "#f4f4f4" : "#1b2a45";
+        ctx.fillRect(8, 12 + (27 - e) * 2, 4, 1);
       }
 
+      /* stage banner */
       if (bannerT > 0 && zoneIdx >= 0) {
         var a = Math.min(1, bannerT / 30, (150 - bannerT) / 20);
         ctx.globalAlpha = a;
-        ctx.fillStyle = "rgba(6,18,31,0.78)";
-        ctx.fillRect(viewW / 2 - 74 * ART, 28 * ART, 148 * ART, 30 * ART);
+        ctx.fillStyle = "rgba(6,18,31,0.72)";
+        ctx.fillRect(W / 2 - 74, 28, 148, 30);
         ctx.fillStyle = accent;
         ctx.textAlign = "center";
-        ctx.font = "bold " + (9 * ART) + "px 'Courier New', monospace";
-        ctx.fillText("STAGE " + (level.zones[zoneIdx].index + 1), viewW / 2, 41 * ART);
+        ctx.font = "bold 9px 'Courier New', monospace";
+        ctx.fillText("STAGE " + (level.zones[zoneIdx].index + 1), W / 2, 41);
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold " + (11 * ART) + "px 'Courier New', monospace";
-        ctx.fillText(level.zones[zoneIdx].title.toUpperCase(), viewW / 2, 53 * ART);
+        ctx.font = "bold 11px 'Courier New', monospace";
+        ctx.fillText(level.zones[zoneIdx].title.toUpperCase(), W / 2, 53);
         ctx.globalAlpha = 1;
       }
 
+      /* first-time prompt */
       if (frame < 360 && !readCount) {
-        ctx.fillStyle = "rgba(6,18,31,0.78)";
-        ctx.fillRect(viewW / 2 - 86 * ART, viewH - 24 * ART, 172 * ART, 14 * ART);
+        ctx.fillStyle = "rgba(6,18,31,0.7)";
+        ctx.fillRect(W / 2 - 78, H - 22, 156, 12);
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold " + (7 * ART) + "px 'Courier New', monospace";
+        ctx.font = "bold 7px 'Courier New', monospace";
         ctx.textAlign = "center";
-        ctx.fillText("RUN RIGHT TO THE FIRST TERMINAL", viewW / 2, viewH - 14 * ART);
+        ctx.fillText("RUN RIGHT TO THE FIRST TERMINAL", W / 2, H - 13);
       }
       if (near && near.visited) {
-        ctx.fillStyle = "rgba(6,18,31,0.78)";
-        ctx.fillRect(viewW / 2 - 58 * ART, viewH - 24 * ART, 116 * ART, 14 * ART);
+        ctx.fillStyle = "rgba(6,18,31,0.75)";
+        ctx.fillRect(W / 2 - 52, H - 22, 104, 12);
         ctx.fillStyle = "#ffffff";
-        ctx.font = "bold " + (7 * ART) + "px 'Courier New', monospace";
+        ctx.font = "bold 7px 'Courier New', monospace";
         ctx.textAlign = "center";
-        ctx.fillText("PRESS E TO READ AGAIN", viewW / 2, viewH - 14 * ART);
+        ctx.fillText("PRESS E TO READ AGAIN", W / 2, H - 13);
       }
     }
 
@@ -1077,9 +804,9 @@
       if (!box.width) return;
       var dpr = window.devicePixelRatio || 1;
       var cssW = Math.min(box.width, box.height * (W / H));
-      scale = Math.max(1, Math.floor((cssW * dpr) / (W * ART)));
-      canvas.width = W * ART * scale;
-      canvas.height = H * ART * scale;
+      scale = Math.max(1, Math.floor((cssW * dpr) / W));
+      canvas.width = W * scale;
+      canvas.height = H * scale;
       ctx.setTransform(scale, 0, 0, scale, 0, 0);
       ctx.imageSmoothingEnabled = false;
     }
