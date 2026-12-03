@@ -158,7 +158,7 @@
 
   function closeApp(win) {
     var id = win.dataset.app;
-    if (window.location.hash === "#" + id && window.history.replaceState) {
+    if ((window.location.hash === "#" + id || window.location.hash.indexOf("#" + id + "/") === 0) && window.history.replaceState) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
     win.dataset.minToken = "";
@@ -761,6 +761,8 @@
       "</div>";
   }
 
+  var gameSections = [];
+
   function renderResume(data) {
     var basics = data.basics || {};
     var jobs = (data.work || []).filter(function (item) { return item.name !== "Freelance"; })
@@ -773,8 +775,8 @@
       return href ? '<a class="entry-url" href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(label || hostOf(href)) + "</a>" : "";
     }
 
-    var work = jobs.concat(freelance).map(function (item) {
-      return '' +
+    var workItems = jobs.concat(freelance).map(function (item) {
+      return { title: item.name, html: '' +
         '<article class="entry">' +
           '<div class="entry-top"><div>' +
             '<h4 class="entry-title">' + escapeHtml(item.name) + (item === current ? '<span class="entry-badge">Current</span>' : "") + "</h4>" +
@@ -783,8 +785,9 @@
           "</div>" + dateBlock(item.startDate, item.endDate, true) + "</div>" +
           (item.summary ? '<p class="entry-summary">' + escapeHtml(item.summary) + "</p>" : "") +
           highlightsBlock(item.highlights) +
-        "</article>";
-    }).join("");
+        "</article>" };
+    });
+    var work = workItems.map(function (item) { return item.html; }).join("");
 
     var education = (data.education || []).map(function (item) {
       return '' +
@@ -843,13 +846,19 @@
 
     var sections = [
       ["about", "About", basics.summary ? '<p class="about-summary">' + escapeHtml(basics.summary) + "</p>" : ""],
-      ["work", "Experience", work],
+      ["work", "Experience", work, workItems],
       ["skills", "Skills", skills ? '<div class="skills">' + skills + "</div>" : ""],
       ["projects", "Projects", projects],
       ["education", "Education", education],
       ["volunteer", "Volunteer", volunteer],
       ["publications", "Publications", publications]
     ].filter(function (sec) { return sec[2]; });
+
+    /* The game mode walks the same sections; the last stage is the contact card. */
+    gameSections = sections.map(function (sec) {
+      return { id: sec[0], title: sec[1], html: sec[2], items: sec[3] || null };
+    });
+    gameSections.push({ id: "contact", title: "Contact", html: '<div class="resume-contact">' + chipsHtml(basics) + profilesHtml(basics.profiles) + "</div>", items: null });
 
     return '' +
       '<div class="resume-layout">' +
@@ -1285,13 +1294,89 @@
     }, true);
   }
 
+  /* ---------- Resume: classic page or a side-scrolling game (/#resume/game) ---------- */
+  var resumeWin = document.getElementById("window-resume");
+  var modeBtn = document.getElementById("resume-mode");
+  var gameHost = null;
+  var pendingMode = "";
+  var gameState = "idle"; /* idle | loading | ready | failed */
+
+  function resumeGameActive() {
+    return resumeWin.classList.contains("is-game") && resumeWin.classList.contains("is-open") &&
+      !resumeWin.classList.contains("is-min") && frontWindow() === resumeWin;
+  }
+
+  function mountGame() {
+    if (gameState !== "idle" || !gameSections.length) return;
+    gameState = "loading";
+    gameHost = document.createElement("div");
+    gameHost.className = "rg-host";
+    gameHost.innerHTML = '<p class="loading">Loading game…</p>';
+    resumeBody.appendChild(gameHost);
+    var script = document.createElement("script");
+    script.src = "/v2/resume-game.js";
+    script.onload = function () {
+      try {
+        gameHost.textContent = "";
+        window.ResumeGame.mount(gameHost, {
+          sections: gameSections,
+          isActive: resumeGameActive,
+          reducedMotion: function () { return motionQuery.matches; }
+        });
+        gameState = "ready";
+        if (resumeWin.classList.contains("is-game")) window.ResumeGame.focus(gameHost);
+      } catch (error) {
+        gameHost.innerHTML = '<p class="loading">The game could not start. Use Classic.</p>';
+        gameState = "failed";
+      }
+    };
+    script.onerror = function () {
+      gameHost.innerHTML = '<p class="loading">The game could not be loaded. Use Classic.</p>';
+      gameState = "failed";
+    };
+    document.head.appendChild(script);
+  }
+
+  function setResumeMode(mode, updateHash) {
+    var game = mode === "game";
+    resumeWin.classList.toggle("is-game", game);
+    if (modeBtn) {
+      modeBtn.setAttribute("aria-pressed", game ? "true" : "false");
+      modeBtn.setAttribute("aria-label", game ? "Back to the classic resume" : "Play the resume as a game");
+      modeBtn.title = game ? "Back to classic" : "Play as game";
+      modeBtn.querySelector(".mode-label").textContent = game ? "Classic" : "Game";
+      modeBtn.querySelector("use").setAttribute("href", game ? "#i-doc" : "#i-game");
+    }
+    if (updateHash && window.history.replaceState && /^#resume(\/|$)/.test(window.location.hash)) {
+      window.history.replaceState(null, "", window.location.pathname + window.location.search + (game ? "#resume/game" : "#resume"));
+    }
+    if (game) {
+      mountGame();
+      if (gameState === "ready") window.ResumeGame.focus(gameHost);
+    } else {
+      resumeBody.scrollTop = 0;
+    }
+  }
+
+  if (modeBtn) {
+    modeBtn.addEventListener("click", function () {
+      setResumeMode(resumeWin.classList.contains("is-game") ? "classic" : "game", true);
+      modeBtn.blur();
+    });
+  }
+
+  function modeFromHash() {
+    return /^#resume\/game$/.test(window.location.hash) ? "game" : "";
+  }
+
   /* /#resume (or any app id) opens that window directly, so the link can be shared. */
   function appFromHash() {
-    var id = window.location.hash.replace(/^#/, "");
+    var id = window.location.hash.replace(/^#/, "").split("/")[0];
     return id && document.getElementById("window-" + id) ? id : "";
   }
 
   var startApp = appFromHash();
+  if (modeFromHash()) pendingMode = "game";
   if (startApp) openApp(startApp);
   else if (isDesktop()) openApp("about");
   else syncChrome();
@@ -1299,6 +1384,7 @@
   window.addEventListener("hashchange", function () {
     var id = appFromHash();
     if (id) openApp(id);
+    if (id === "resume") setResumeMode(modeFromHash() || "classic", false);
   });
 
   fetch(new URL("/resume.json", window.location.href).href)
@@ -1310,6 +1396,7 @@
       document.getElementById("about-body").innerHTML = renderAbout(data);
       document.getElementById("resume-body").innerHTML = renderResume(data);
       setupResumeNav();
+      if (pendingMode) setResumeMode(pendingMode, false);
       var about = document.getElementById("window-about");
       if (isDesktop() && about.classList.contains("is-open") && !about.classList.contains("is-max") && about.dataset.moved !== "1") {
         placeWindow(about);
