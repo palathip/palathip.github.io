@@ -241,7 +241,7 @@ test("sign-in and sign-out copy is English", async () => {
   assert.match(html, />Sign in to continue</);
   const headingRule = html.match(/\.auth-card h1 \{[\s\S]*?\n    \}/);
   assert.ok(headingRule);
-  assert.match(headingRule[0], /Plus Jakarta Sans/);
+  assert.match(headingRule[0], /IBM Plex Sans/);
   assert.equal(headingRule[0].includes("Syne"), false);
   assert.match(client, /message: "GitHub account required\."/);
   assert.match(client, /"logged-out": "Sign in to continue"/);
