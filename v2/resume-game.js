@@ -52,9 +52,10 @@
   /* sprite:start */
   var PAL = {
     K: "#0b0b12", H: "#1b1b24", h: "#454556", S: "#ffd2a6", s: "#e7a77c", M: "#d9655a",
-    B: "#262a35", b: "#454c60", W: "#ffffff", w: "#c9d3e3", R: "#e32b2b", r: "#a8161c",
+    B: "#262a35", b: "#454c60", W: "#ffffff", w: "#d5deea", R: "#e32b2b", r: "#a8161c",
     P: "#14141c", p: "#4a4a58", C: "#8b5a2b", c: "#b98049", L: "#d9b34a",
-    G: "#4cbf3f", g: "#8fe86f", d: "#2b7a24", E: "#0b0b12", Y: "#fff3a0", X: "#ff4d4d"
+    G: "#4cbf3f", g: "#8fe86f", d: "#2b7a24", E: "#0b0b12", Y: "#fff3a0", X: "#ff4d4d",
+    Z: "#f3f6fa", z: "#a9b4c4", y: "#6e7c90", J: "#141820"
   };
   var HURT = { K: "#0b0b12" };
 
@@ -75,13 +76,14 @@
     ".....KKsSSSSSSMMSSK.....",
     "......KKSSSSSSSSKK......"
   ];
+  /* Same outline as the suited sprite. Jacket pixels are now a white shirt with a red tie. */
   var HERO_TORSO = [
-    ".......KKBBWRWBBKK......",
-    "......KBBBBWRWBBBBK.....",
-    ".....KbBBBBBRRBBBBBK....",
-    ".....KbBBBBBrRBBBBBK....",
-    ".....KbBBBBBBBBBBBBK....",
-    "......KKBBBBBBBBBBKK...."
+    ".......KKWWwRwWWKK......",
+    "......KWWWWwRWWWWWK.....",
+    ".....KwWWWWwRRWWWWWK....",
+    ".....KwWWWWwrRWWWWWK....",
+    ".....KwWWWWWWWWWWWWK....",
+    "......KKWWWWWWWWWWKK...."
   ];
   var LEGS = {
     idle: [
@@ -127,32 +129,32 @@
   };
   /* front arm overlays: [x, y, grid] */
   var ARM = {
-    idle: [17, 13, ["KBBK", "KbBK", "KBBK", "KWWK", "KSSK", ".KK."]],
-    shoot: [17, 13, ["KKKKKKK..", "KbBBBBWSK", "KBBBBBWSK", "KKKKKKKK."]],
-    jump: [17, 6, [".KK.", "KSSK", "KWWK", "KBBK", "KbBK", "KBBK", "KBBK"]]
+    idle: [17, 13, ["KWWK", "KwWK", "KWWK", "KwwK", "KSSK", ".KK."]],
+    shoot: [17, 13, ["KKKKKKK..", "KwWWWWWSK", "KWWWWWWSK", "KKKKKKKK."]],
+    jump: [17, 6, [".KK.", "KSSK", "KwwK", "KWWK", "KwWK", "KWWK", "KWWK"]]
   };
-  /* back arm holding the briefcase */
+  /* Back arm. A closed MacBook is tucked against the side; the narrow silver strip is its thin edge. */
   var CASE = [
-    "......KBBK",
-    "......KbBK",
-    "......KBBK",
     "......KWWK",
+    "......KwWK",
+    "......KWWK",
+    "......KwwK",
     ".....KKSSK",
-    "...KK..KK.",
-    "KKKKKKKKK.",
-    "KcccccccK.",
-    "KCCCLCCCK.",
-    "KCCCCCCCK.",
-    "KKKKKKKKK."
+    "....KZzZK.",
+    "....KZyJK.",
+    "....KZyJK.",
+    "....KZyJK.",
+    "....KZzZK.",
+    ".....KKK.."
   ];
   var BUG = [
     [
       "..K......K..",
       "...K....K...",
       "..KKKKKKKK..",
-      ".KGgGGGGWWK.",
+      ".KGggGGGWWK.",
       "KGgGGGGGWEK.",
-      "KGGGGGGGGGGK",
+      "KGGGGGGGddGK",
       "KGGdGGdGGGXK",
       ".KKKKKKKKKK.",
       ".K..K..K..K."
@@ -161,9 +163,9 @@
       "..K......K..",
       "...K....K...",
       "..KKKKKKKK..",
-      ".KGgGGGGWWK.",
+      ".KGggGGGWWK.",
       "KGgGGGGGWEK.",
-      "KGGGGGGGGGGK",
+      "KGGGGGGGddGK",
       "KGGdGGdGGGXK",
       ".KKKKKKKKKK.",
       "..K..K..K.K."
@@ -193,7 +195,7 @@
       drawGrid(ctx, grid, flip ? x + HERO_W - ox - len : x + ox, y + oy + lift, flip, len, pal);
     }
     part(LEGS[pose] || LEGS.idle, 0, 18);
-    part(CASE, -1 + (swing || 0), pose === "jump" ? 11 : 13);
+    part(CASE, -1 + (swing || 0), pose === "jump" ? 9 : 11);
     part(HERO_TORSO, 0, 12);
     part(HERO_HEAD, 0, 0);
     var arm = shooting ? ARM.shoot : (pose === "jump" ? ARM.jump : ARM.idle);
