@@ -47,6 +47,160 @@
     return x - Math.floor(x);
   }
 
+
+  /* ---------- sprites: pixel grids, drawn facing right and mirrored for left ---------- */
+  /* sprite:start */
+  var PAL = {
+    K: "#0b0b12", H: "#1b1b24", h: "#454556", S: "#ffd2a6", s: "#e7a77c", M: "#d9655a",
+    B: "#262a35", b: "#454c60", W: "#ffffff", w: "#c9d3e3", R: "#e32b2b", r: "#a8161c",
+    P: "#14141c", p: "#4a4a58", C: "#8b5a2b", c: "#b98049", L: "#d9b34a",
+    G: "#4cbf3f", g: "#8fe86f", d: "#2b7a24", E: "#0b0b12", Y: "#fff3a0", X: "#ff4d4d"
+  };
+  var HURT = { K: "#0b0b12" };
+
+  var HERO_W = 24;
+  var HERO_H = 24;
+
+  var HERO_HEAD = [
+    "........KKKKKKK.........",
+    "......KKHHHHHHHKK.......",
+    ".....KHHHhhhHHHHHK......",
+    "....KHHHhHHHHHHHHHK.....",
+    "....KHHHHHHHHHHHHHK.....",
+    "....KHHHHHHHSSHSSSSK....",
+    "....KHHHHSSSSSSSSSSK....",
+    "....KHHsSSSSSKSSSKSK....",
+    "....KHHsSSSSSKSSSKSK....",
+    "....KKHSSSSSSSSSSSSK....",
+    ".....KKsSSSSSSMMSSK.....",
+    "......KKSSSSSSSSKK......"
+  ];
+  var HERO_TORSO = [
+    ".......KKBBWRWBBKK......",
+    "......KBBBBWRWBBBBK.....",
+    ".....KbBBBBBRRBBBBBK....",
+    ".....KbBBBBBrRBBBBBK....",
+    ".....KbBBBBBBBBBBBBK....",
+    "......KKBBBBBBBBBBKK...."
+  ];
+  var LEGS = {
+    idle: [
+      ".......KBBBKKBBBK.......",
+      ".......KBBBKKBBBK.......",
+      ".......KBBBKKBBBK.......",
+      ".......KBBK..KBBK.......",
+      "......KPppK..KPpppK.....",
+      "......KKKKK..KKKKKK....."
+    ],
+    runA: [
+      "......KBBBK.KBBBK.......",
+      ".....KBBBK...KBBBK......",
+      "....KBBBK.....KBBK......",
+      "...KBBBK......KBBK......",
+      "..KPppPK......KPpppK....",
+      "..KKKKK.......KKKKKK...."
+    ],
+    runB: [
+      "........KBBBBBBK........",
+      ".......KBBBK.KBBK.......",
+      ".......KBBK...KBBK......",
+      "......KPppK....KPpK.....",
+      "......KKKKK.....KKK.....",
+      "........................"
+    ],
+    runC: [
+      ".......KBBBKBBBK........",
+      "......KBBBK..KBBK.......",
+      ".....KBBBK....KBBK......",
+      "....KPppK......KBBK.....",
+      "....KKKKK......KPpppK...",
+      "...............KKKKKK..."
+    ],
+    jump: [
+      ".......KBBBKKBBBBK......",
+      "......KBBBK..KBBBBK.....",
+      ".....KBBBK....KBBK......",
+      ".....KPppK....KPppK.....",
+      ".....KKKKK....KKKKK.....",
+      "........................"
+    ]
+  };
+  /* front arm overlays: [x, y, grid] */
+  var ARM = {
+    idle: [17, 13, ["KBBK", "KbBK", "KBBK", "KWWK", "KSSK", ".KK."]],
+    shoot: [17, 13, ["KKKKKKK..", "KbBBBBWSK", "KBBBBBWSK", "KKKKKKKK."]],
+    jump: [17, 6, [".KK.", "KSSK", "KWWK", "KBBK", "KbBK", "KBBK", "KBBK"]]
+  };
+  /* back arm holding the briefcase */
+  var CASE = [
+    "......KBBK",
+    "......KbBK",
+    "......KBBK",
+    "......KWWK",
+    ".....KKSSK",
+    "...KK..KK.",
+    "KKKKKKKKK.",
+    "KcccccccK.",
+    "KCCCLCCCK.",
+    "KCCCCCCCK.",
+    "KKKKKKKKK."
+  ];
+  var BUG = [
+    [
+      "..K......K..",
+      "...K....K...",
+      "..KKKKKKKK..",
+      ".KGgGGGGWWK.",
+      "KGgGGGGGWEK.",
+      "KGGGGGGGGGGK",
+      "KGGdGGdGGGXK",
+      ".KKKKKKKKKK.",
+      ".K..K..K..K."
+    ],
+    [
+      "..K......K..",
+      "...K....K...",
+      "..KKKKKKKK..",
+      ".KGgGGGGWWK.",
+      "KGgGGGGGWEK.",
+      "KGGGGGGGGGGK",
+      "KGGdGGdGGGXK",
+      ".KKKKKKKKKK.",
+      "..K..K..K.K."
+    ]
+  ];
+  var WINGS = [["KK...KK", "KwK.KwK", ".K...K."], ["...K...", "KwwKwwK", "KKK.KKK"]];
+  var CARD = ["KKKKKK", "KWWWWK", "KWRwwK", "KKKKKK"];
+
+  function drawGrid(ctx, grid, x, y, flip, width, pal) {
+    for (var r = 0; r < grid.length; r++) {
+      var row = grid[r];
+      for (var c = 0; c < row.length; c++) {
+        var ch = row.charAt(c);
+        if (ch === ".") continue;
+        ctx.fillStyle = (pal && pal[ch]) || (pal && pal["*"]) || PAL[ch] || "#f0f";
+        ctx.fillRect(flip ? x + width - 1 - c : x + c, y + r, 1, 1);
+      }
+    }
+  }
+
+  /* pose: idle | runA | runB | runC | jump; shooting swaps the front arm */
+  function drawHeroSprite(ctx, x, y, flip, pose, shooting, hurt, swing) {
+    var pal = hurt ? { K: PAL.K, "*": "#ffffff" } : null;
+    var lift = pose === "runB" ? -1 : 0;
+    function part(grid, ox, oy) {
+      var len = grid[0].length;
+      drawGrid(ctx, grid, flip ? x + HERO_W - ox - len : x + ox, y + oy + lift, flip, len, pal);
+    }
+    part(LEGS[pose] || LEGS.idle, 0, 18);
+    part(CASE, -1 + (swing || 0), pose === "jump" ? 11 : 13);
+    part(HERO_TORSO, 0, 12);
+    part(HERO_HEAD, 0, 0);
+    var arm = shooting ? ARM.shoot : (pose === "jump" ? ARM.jump : ARM.idle);
+    part(arm[2], arm[0], arm[1]);
+  }
+  /* sprite:end */
+
   /* ---------- level ---------- */
   function buildLevel(sections) {
     var rand = seeded(20260);
@@ -160,7 +314,7 @@
     var tint = level.zones[0].pal.map(function (c) { return c.slice(); });
 
     function reset() {
-      hero = { x: 70, y: GROUND - 18, vx: 0, vy: 0, w: 12, h: 18, face: 1, ground: true, coyote: 0, hp: 28, inv: 0, shoot: 0, run: 0, hurt: 0 };
+      hero = { x: 70, y: GROUND - 22, vx: 0, vy: 0, w: 12, h: 22, face: 1, ground: true, coyote: 0, hp: 28, inv: 0, shoot: 0, run: 0, hurt: 0 };
       shots = [];
       particles = [];
       camX = 0;
@@ -347,7 +501,7 @@
 
       /* shooting */
       if (keys.shoot && !shootHeld && shots.length < 3) {
-        shots.push({ x: hero.x + (hero.face > 0 ? hero.w : -4), y: hero.y + 8, vx: hero.face * 4.2, life: 70 });
+        shots.push({ x: hero.face > 0 ? hero.x + 18 : hero.x - 12, y: hero.y + 12, vx: hero.face * 4.2, life: 70, w: 6, h: 4 });
         hero.shoot = 14;
       }
       shootHeld = keys.shoot;
@@ -358,7 +512,7 @@
         s.life--;
         level.bugs.forEach(function (b) {
           if (!b.alive || s.life <= 0) return;
-          if (s.x < b.x + b.w && s.x + 4 > b.x && s.y < b.y + b.h && s.y + 3 > b.y) {
+          if (s.x < b.x + b.w && s.x + s.w > b.x && s.y < b.y + b.h && s.y + s.h > b.y) {
             b.alive = false;
             b.dead = 20;
             s.life = 0;
@@ -459,80 +613,27 @@
     }
 
     function drawHero() {
-      var f = hero.face;
-      var x = Math.round(hero.x) - 2 - camX;
-      x = Math.round(x);
-      var y = Math.round(hero.y);
       if (hero.inv > 0 && Math.floor(hero.inv / 3) % 2 === 0) return;
-      var main = hero.hurt > 0 ? "#ffffff" : "#2f7bff";
-      var dark = "#1c4fb5";
-      var light = "#7fc0ff";
-      var skin = "#ffd6b0";
-      function px(ox, oy, w, h, color) {
-        var rx = f > 0 ? x + ox : x + 16 - ox - w;
-        ctx.fillStyle = color;
-        ctx.fillRect(rx, y + oy, w, h);
+      var pose = "idle";
+      var swing = 0;
+      if (!hero.ground) pose = "jump";
+      else if (hero.run) {
+        var cyc = Math.floor(hero.run / 7) % 4;
+        pose = ["runA", "runB", "runC", "runB"][cyc];
+        swing = cyc === 0 ? -1 : (cyc === 2 ? 1 : 0);
       }
-      var step = hero.ground ? (Math.floor(hero.run / 6) % 2) : 2;
-      var bob = hero.ground && hero.run && step === 1 ? 1 : 0;
-      /* legs */
-      if (!hero.ground) {
-        px(4, 14, 3, 4, dark); px(9, 13, 3, 4, dark);
-      } else if (hero.run) {
-        if (step === 0) { px(3, 14, 4, 4, dark); px(9, 14, 4, 4, dark); }
-        else { px(5, 14, 4, 4, dark); px(7, 14, 4, 4, dark); }
-        px(2 + step * 2, 17, 5, 1, "#0f2f73"); px(9 - step, 17, 5, 1, "#0f2f73");
-      } else {
-        px(3, 14, 4, 4, dark); px(9, 14, 4, 4, dark);
-        px(2, 17, 5, 1, "#0f2f73"); px(9, 17, 5, 1, "#0f2f73");
-      }
-      /* body */
-      px(3, 8 + bob, 10, 7, main);
-      px(3, 8 + bob, 10, 1, light);
-      px(6, 10 + bob, 4, 2, "#12e0f0");
-      /* arm cannon */
-      if (hero.shoot > 0) {
-        px(11, 9 + bob, 6, 3, dark); px(15, 9 + bob, 2, 3, "#12e0f0");
-      } else {
-        px(11, 9 + bob, 3, 5, dark);
-      }
-      px(0, 9 + bob, 3, 5, dark);
-      /* helmet */
-      px(2, 0 + bob, 12, 8, main);
-      px(3, 0 + bob, 8, 1, light);
-      px(6, -2 + bob, 4, 2, "#12e0f0");
-      px(5, 3 + bob, 8, 4, skin);
-      px(9, 4 + bob, 2, 2, "#1d1d1f");
-      px(12, 3 + bob, 2, 1, dark);
+      var x = Math.round(hero.x - 6 - camX);
+      var y = Math.round(hero.y + hero.h - HERO_H);
+      drawHeroSprite(ctx, x, y, hero.face < 0, pose, hero.shoot > 0, hero.hurt > 0, swing);
     }
 
     function drawBug(b) {
-      var x = Math.round(b.x - camX);
-      var y = Math.round(b.y);
       if (!b.alive) return;
-      var leg = Math.floor(b.t * 6) % 2;
-      ctx.fillStyle = "#1f5f2a";
-      ctx.fillRect(x + 1 + leg, y + 7, 2, 2);
-      ctx.fillRect(x + 5, y + 7, 2, 2);
-      ctx.fillRect(x + 9 - leg, y + 7, 2, 2);
-      ctx.fillStyle = "#59c24a";
-      ctx.fillRect(x + 1, y + 2, 10, 6);
-      ctx.fillRect(x + 3, y + 1, 6, 1);
-      ctx.fillStyle = "#8be874";
-      ctx.fillRect(x + 3, y + 2, 4, 1);
-      ctx.fillStyle = "#1d1d1f";
-      ctx.fillRect(b.dir > 0 ? x + 8 : x + 2, y + 3, 2, 2);
-      ctx.fillStyle = "#ff4d4d";
-      ctx.fillRect(b.dir > 0 ? x + 9 : x + 3, y + 3, 1, 1);
-      ctx.fillStyle = "#1f5f2a";
-      ctx.fillRect(x + 3, y, 1, 2);
-      ctx.fillRect(x + 8, y, 1, 2);
-      if (b.fly) {
-        ctx.fillStyle = "rgba(255,255,255,0.7)";
-        var wing = Math.floor(b.t * 10) % 2 ? 2 : 4;
-        ctx.fillRect(x + 1, y - wing + 1, 4, wing);
-        ctx.fillRect(x + 7, y - wing + 1, 4, wing);
-      }
+      var x = Math.round(b.x - camX);
+      var y = Math.round(b.y) - 1;
+      var f = Math.floor(b.t * 6) % 2;
+      if (b.fly) drawGrid(ctx, WINGS[Math.floor(b.t * 10) % 2], x + 2, y - 2, b.dir < 0, 7);
+      drawGrid(ctx, BUG[f], x, y, b.dir < 0, 12);
     }
 
     function drawStation(st, accent) {
@@ -644,9 +745,8 @@
 
       drawHero();
 
-      ctx.fillStyle = "#fff6a8";
       shots.forEach(function (sh) {
-        ctx.fillRect(Math.round(sh.x - camX), Math.round(sh.y), 4, 3);
+        drawGrid(ctx, CARD, Math.round(sh.x - camX), Math.round(sh.y), sh.vx < 0, 6);
       });
       particles.forEach(function (p) {
         ctx.fillStyle = p.color;
