@@ -56,7 +56,7 @@
     S: "#ffd7b3", s: "#f0b48c", t: "#d98d6a", F: "#fff1e0", m: "#ffa8a0", M: "#c8605a",
     e: "#ffffff", E: "#1a1a28", i: "#3d6aa8",
     B: "#2a2f3e", b: "#414a60", v: "#5d6884", n: "#1a1e29",
-    W: "#ffffff", w: "#cfd8e6",
+    W: "#ffffff", w: "#d6deea", x: "#a3afc2",
     R: "#e8323a", r: "#a91d28", q: "#ff7b7b", o: "#8a93a8",
     P: "#1b1b24", p: "#3b3b4b", O: "#ffffff",
     A: "#b6bdc9", a: "#e6eaf1", Z: "#8a91a0", z: "#5d6474", L: "#ffffff",
@@ -89,17 +89,17 @@
   ], HERO_W);
   var HERO_TORSO = pad([
     "............KWWRWWK",
-    ".........KKBBWWRWWBBKK",
-    "........KbBBBnWRRWnBBBK",
-    "........KbvBBBnRqRnBBBK",
-    "........KbvBBBBnRRnBBBK",
-    "........KbvBBBBBRRBBBBK",
-    "........KbvBBBBBRrBBBnK",
-    "........KbBBBBBBrRBBBnK",
-    "........KbBBBBBBBRKBBnK",
-    "........KnBBBBBBBoBBBnK",
-    "........KnBBBBBBBBBBBnK",
-    ".........KKnnnnnnnnnKK"
+    ".........KKWWxWRWxWWKK",
+    "........KWWWWxWRRWxWWwK",
+    "........KWWWWWWRqRWWWwK",
+    "........KWWWWWWWRRWWWwK",
+    "........KWWWWWWWRRWWWwK",
+    "........KWWWWWWWRrWWWwK",
+    "........KWWWWWWWrRWWWwK",
+    "........KWWWWWWWWRKWWwK",
+    "........KwWWWWWWWoWWwwK",
+    "........KPPPPPPPPOPPPPK",
+    ".........KKBBBBBBBBBKK"
   ], HERO_W);
   /* longer legs: repeat the thigh rows of each pose */
   function stretch(grid, rows) {
@@ -178,30 +178,30 @@
   /* front arm overlays: [x, y, grid] in sprite space */
   var ARM = {
     idle: [21, 15, pad([
-      "KBBBK", "KbBBK", "KbBnK", "KbBnK", "KBBnK", "KbBnK", "KbBnK", "KBBnK", "KWwwK", "KSSsK", "KSSsK", ".KKK."
+      "KWWWK", "KWWwK", "KWWwK", "KWWwK", "KWWwK", "KWWwK", "KWWwK", "KwwxK", "KxxxK", "KSSsK", "KSSsK", ".KKK."
     ])],
     shoot: [20, 15, pad([
       "KKKKKKKKKK.....",
-      "KbbbbbbBWwKKKK.",
-      "KBBBBBBBWwSSSsK",
-      "KnnnnnnnWwSSSsK",
+      "KWWWWWWWxwKKKK.",
+      "KWWWWWWWxwSSSsK",
+      "KwwwwwwwxwSSSsK",
       "KKKKKKKKKKKKKK."
     ])],
     jump: [21, 2, pad([
-      ".KKK.", "KSSsK", "KSSsK", "KWwwK", "KbBBK", "KbBBK", "KbBnK", "KBBnK",
-      "KbBnK", "KBBnK", "KBBnK", "KBBnK", "KBBnK", "KBBK."
+      ".KKK.", "KSSsK", "KSSsK", "KxxxK", "KwwxK", "KWWwK", "KWWwK", "KWWwK",
+      "KWWwK", "KWWwK", "KWWwK", "KWWwK", "KWWwK", "KWWK."
     ])]
   };
   /* back arm carrying a closed laptop, lid facing out */
   var LAPTOP = pad([
-    "......KBBBK...",
-    "......KbBBK...",
-    "......KbBnK...",
-    "......KBBnK...",
-    "......KbBnK...",
-    "......KBBnK...",
-    "......KbBnK...",
-    "......KWwwK...",
+    "......KWWWK...",
+    "......KWWwK...",
+    "......KWWwK...",
+    "......KWWwK...",
+    "......KWWwK...",
+    "......KWWwK...",
+    "......KwwxK...",
+    "......KxxxK...",
     "KKKKKKKSSsKKKK",
     "KaaaaaaSSsaazK",
     "KaAAAAAAAAAAZK",
