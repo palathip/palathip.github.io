@@ -51,128 +51,205 @@
   /* ---------- sprites: pixel grids, drawn facing right and mirrored for left ---------- */
   /* sprite:start */
   var PAL = {
-    K: "#0b0b12", H: "#1b1b24", h: "#454556", S: "#ffd2a6", s: "#e7a77c", M: "#d9655a",
-    B: "#262a35", b: "#454c60", W: "#ffffff", w: "#d5deea", R: "#e32b2b", r: "#a8161c",
-    P: "#14141c", p: "#4a4a58", C: "#8b5a2b", c: "#b98049", L: "#d9b34a",
-    G: "#4cbf3f", g: "#8fe86f", d: "#2b7a24", E: "#0b0b12", Y: "#fff3a0", X: "#ff4d4d",
-    Z: "#f3f6fa", z: "#a9b4c4", y: "#6e7c90", J: "#141820"
+    K: "#14121c",
+    H: "#22202c", h: "#3a3850", j: "#62608a",
+    S: "#ffd7b3", s: "#f0b48c", t: "#d98d6a", F: "#fff1e0", m: "#ffa8a0", M: "#c8605a",
+    e: "#ffffff", E: "#1a1a28", i: "#3d6aa8",
+    B: "#2a2f3e", b: "#414a60", v: "#5d6884", n: "#1a1e29",
+    W: "#ffffff", w: "#d6deea", x: "#a3afc2",
+    R: "#e8323a", r: "#a91d28", q: "#ff7b7b", o: "#8a93a8",
+    P: "#1b1b24", p: "#3b3b4b", O: "#ffffff",
+    A: "#b6bdc9", a: "#e6eaf1", Z: "#8a91a0", z: "#5d6474", L: "#ffffff",
+    G: "#4cbf3f", g: "#9cf07a", d: "#2d8a26", D: "#1d5c19", X: "#ff5a5a", y: "#e8f6ff"
   };
-  var HURT = { K: "#0b0b12" };
 
-  var HERO_W = 24;
-  var HERO_H = 24;
+  function pad(rows, width) {
+    var w = width || rows.reduce(function (n, r) { return Math.max(n, r.length); }, 0);
+    return rows.map(function (r) { return (r + new Array(w + 1).join(".")).slice(0, w); });
+  }
 
-  var HERO_HEAD = [
-    "........KKKKKKK.........",
-    "......KKHHHHHHHKK.......",
-    ".....KHHHhhhHHHHHK......",
-    "....KHHHhHHHHHHHHHK.....",
-    "....KHHHHHHHHHHHHHK.....",
-    "....KHHHHHHHSSHSSSSK....",
-    "....KHHHHSSSSSSSSSSK....",
-    "....KHHsSSSSSKSSSKSK....",
-    "....KHHsSSSSSKSSSKSK....",
-    "....KKHSSSSSSSSSSSSK....",
-    ".....KKsSSSSSSMMSSK.....",
-    "......KKSSSSSSSSKK......"
-  ];
-  /* Same outline as the suited sprite. Jacket pixels are now a white shirt with a red tie. */
-  var HERO_TORSO = [
-    ".......KKWWwRwWWKK......",
-    "......KWWWWwRWWWWWK.....",
-    ".....KwWWWWwRRWWWWWK....",
-    ".....KwWWWWwrRWWWWWK....",
-    ".....KwWWWWWWWWWWWWK....",
-    "......KKWWWWWWWWWWKK...."
-  ];
+  var HERO_W = 32;
+  var HERO_H = 40;
+
+  var HERO_HEAD = pad([
+    "............KKKKKK",
+    "..........KKHHHHHHKK",
+    ".........KHHhjjhHHHHK",
+    "........KHHhjjhhHHHHHK",
+    "........KHHhhHHHHHHHHK",
+    "........KHHHHHHHSHHSHK",
+    "........KHHHHSSSFSSSSK",
+    "........KHHtsSSHHSSHHK",
+    "........KHtsSSSeESSSEK",
+    "........KHtsSSSeESSSEK",
+    "........KKHsSmSSSSSSsK",
+    ".........KHssSSSSMMSsK",
+    "..........KKtsSSSSssK",
+    "............KKKKKKKK"
+  ], HERO_W);
+  var HERO_TORSO = pad([
+    "............KWWRWWK",
+    ".........KKWWxWRWxWWKK",
+    "........KWWWWxWRRWxWWwK",
+    "........KWWWWWWRqRWWWwK",
+    "........KWWWWWWWRRWWWwK",
+    "........KWWWWWWWRRWWWwK",
+    "........KWWWWWWWRrWWWwK",
+    "........KWWWWWWWrRWWWwK",
+    "........KWWWWWWWWRKWWwK",
+    "........KwWWWWWWWoWWwwK",
+    "........KPPPPPPPPOPPPPK",
+    ".........KKBBBBBBBBBKK"
+  ], HERO_W);
+  /* longer legs: repeat the thigh rows of each pose */
+  function stretch(grid, rows) {
+    var out = [];
+    grid.forEach(function (row, r) {
+      out.push(row);
+      for (var k = 0; k < (rows[r] || 0); k++) out.push(row);
+    });
+    return out;
+  }
   var LEGS = {
-    idle: [
-      ".......KBBBKKBBBK.......",
-      ".......KBBBKKBBBK.......",
-      ".......KBBBKKBBBK.......",
-      ".......KBBK..KBBK.......",
-      "......KPppK..KPpppK.....",
-      "......KKKKK..KKKKKK....."
-    ],
-    runA: [
-      "......KBBBK.KBBBK.......",
-      ".....KBBBK...KBBBK......",
-      "....KBBBK.....KBBK......",
-      "...KBBBK......KBBK......",
-      "..KPppPK......KPpppK....",
-      "..KKKKK.......KKKKKK...."
-    ],
-    runB: [
-      "........KBBBBBBK........",
-      ".......KBBBK.KBBK.......",
-      ".......KBBK...KBBK......",
-      "......KPppK....KPpK.....",
-      "......KKKKK.....KKK.....",
-      "........................"
-    ],
-    runC: [
-      ".......KBBBKBBBK........",
-      "......KBBBK..KBBK.......",
-      ".....KBBBK....KBBK......",
-      "....KPppK......KBBK.....",
-      "....KKKKK......KPpppK...",
-      "...............KKKKKK..."
-    ],
-    jump: [
-      ".......KBBBKKBBBBK......",
-      "......KBBBK..KBBBBK.....",
-      ".....KBBBK....KBBK......",
-      ".....KPppK....KPppK.....",
-      ".....KKKKK....KKKKK.....",
-      "........................"
-    ]
+    idle: pad([
+      ".........KBBBBBKKBBBBBK",
+      ".........KBbBBBKKBbBBBK",
+      ".........KBbBBBKKBbBBBK",
+      ".........KBbBBnKKBbBBnK",
+      ".........KBBBBnKKBBBBnK",
+      ".........KBBBnK..KBBBnK",
+      "........KKnnnKK..KnnnKKK",
+      ".......KPppOPK..KPppOpPK",
+      ".......KPPPPPPK.KPPPPPPPK",
+      ".......KKKKKKKK.KKKKKKKKK"
+    ], HERO_W),
+    runA: pad([
+      "........KBBBBBKKBBBBBK",
+      ".......KBbBBBK..KBbBBBK",
+      "......KBbBBBK....KBbBBK",
+      ".....KBbBBnK.....KBbBBK",
+      "....KBBBBnK.......KBBBK",
+      "...KBBBnKK........KBBnK",
+      "..KKnnKK..........KnnnKK",
+      ".KPpOPK..........KPppOpPK",
+      ".KPPPPK..........KPPPPPPPK",
+      ".KKKKKK..........KKKKKKKKK"
+    ], HERO_W),
+    runB: pad([
+      "..........KBBBBBBBBK",
+      ".........KBbBBBBBBBK",
+      ".........KBbBBKKBBBBK",
+      ".........KBbBnK.KBBBBK",
+      "..........KBBnK..KBBnK",
+      "..........KBBnK.KnnnK",
+      ".........KKnnnKKPpOpK",
+      "........KPppOPKKPPPPK",
+      "........KPPPPPPKKKKK",
+      "........KKKKKKKK"
+    ], HERO_W),
+    runC: pad([
+      ".........KBBBBBKBBBBK",
+      "........KBbBBBK.KBbBBK",
+      ".......KBbBBBK...KBbBBK",
+      "......KBbBBnK.....KBbBK",
+      ".....KBBBBnK......KBBBK",
+      "....KKnnnKK........KBBnK",
+      "...KPppOPK.........KBBnK",
+      "...KPPPPPK.........KnnnKK",
+      "...KKKKKK.........KPppOpPK",
+      "..................KKKKKKKKK"
+    ], HERO_W),
+    jump: pad([
+      ".........KBBBBBKKBBBBBBK",
+      "........KBbBBBK.KBbBBBBK",
+      ".......KBbBBBK...KBbBBK",
+      ".......KBbBBnK...KBBBnK",
+      "......KKnnnnK...KKnnnK",
+      ".....KPppOPK....KPpOpK",
+      ".....KPPPPPK....KPPPPPK",
+      ".....KKKKKKK....KKKKKKK"
+    ], HERO_W)
   };
-  /* front arm overlays: [x, y, grid] */
+  LEGS.idle = stretch(LEGS.idle, { 1: 2, 3: 2 });
+  LEGS.runA = stretch(LEGS.runA, { 0: 2, 1: 1, 2: 1 });
+  LEGS.runB = stretch(LEGS.runB, { 0: 2, 1: 1, 3: 1 });
+  LEGS.runC = stretch(LEGS.runC, { 0: 2, 1: 1, 2: 1 });
+  LEGS.jump = stretch(LEGS.jump, { 0: 2, 1: 2 });
+  /* front arm overlays: [x, y, grid] in sprite space */
   var ARM = {
-    idle: [17, 13, ["KWWK", "KwWK", "KWWK", "KwwK", "KSSK", ".KK."]],
-    shoot: [17, 13, ["KKKKKKK..", "KwWWWWWSK", "KWWWWWWSK", "KKKKKKKK."]],
-    jump: [17, 6, [".KK.", "KSSK", "KwwK", "KWWK", "KwWK", "KWWK", "KWWK"]]
+    idle: [21, 15, pad([
+      "KWWWK", "KWWwK", "KWWwK", "KWWwK", "KWWwK", "KWWwK", "KWWwK", "KwwxK", "KxxxK", "KSSsK", "KSSsK", ".KKK."
+    ])],
+    shoot: [20, 15, pad([
+      "KKKKKKKKKK.....",
+      "KWWWWWWWxwKKKK.",
+      "KWWWWWWWxwSSSsK",
+      "KwwwwwwwxwSSSsK",
+      "KKKKKKKKKKKKKK."
+    ])],
+    jump: [21, 2, pad([
+      ".KKK.", "KSSsK", "KSSsK", "KxxxK", "KwwxK", "KWWwK", "KWWwK", "KWWwK",
+      "KWWwK", "KWWwK", "KWWwK", "KWWwK", "KWWwK", "KWWK."
+    ])]
   };
-  /* Back arm. A closed MacBook is tucked against the side; the narrow silver strip is its thin edge. */
-  var CASE = [
-    "......KWWK",
-    "......KwWK",
-    "......KWWK",
-    "......KwwK",
-    ".....KKSSK",
-    "....KZzZK.",
-    "....KZyJK.",
-    "....KZyJK.",
-    "....KZyJK.",
-    "....KZzZK.",
-    ".....KKK.."
-  ];
+  /* back arm carrying a closed laptop, lid facing out */
+  var LAPTOP = pad([
+    "......KWWWK...",
+    "......KWWwK...",
+    "......KWWwK...",
+    "......KWWwK...",
+    "......KWWwK...",
+    "......KWWwK...",
+    "......KwwxK...",
+    "......KxxxK...",
+    "KKKKKKKSSsKKKK",
+    "KaaaaaaSSsaazK",
+    "KaAAAAAAAAAAZK",
+    "KaAAAAAAAAAAZK",
+    "KaAAAAALLAAAZK",
+    "KaAAAAALLAAAZK",
+    "KaAAAAAAAAAAZK",
+    "KaAAAAAAAAAAZK",
+    "KZZZZZZZZZZZzK",
+    "KKKKKKKKKKKKKK"
+  ]);
   var BUG = [
-    [
-      "..K......K..",
-      "...K....K...",
-      "..KKKKKKKK..",
-      ".KGggGGGWWK.",
-      "KGgGGGGGWEK.",
-      "KGGGGGGGddGK",
-      "KGGdGGdGGGXK",
-      ".KKKKKKKKKK.",
-      ".K..K..K..K."
-    ],
-    [
-      "..K......K..",
-      "...K....K...",
-      "..KKKKKKKK..",
-      ".KGggGGGWWK.",
-      "KGgGGGGGWEK.",
-      "KGGGGGGGddGK",
-      "KGGdGGdGGGXK",
-      ".KKKKKKKKKK.",
-      "..K..K..K.K."
-    ]
+    pad([
+      "....K........K....",
+      ".....K......K.....",
+      "......K....K......",
+      "....KKKKKKKKKK....",
+      "...KgggGGGGGGeeK..",
+      "..KgggGGGGGGeeEEK.",
+      ".KggGGGGGGGGeeEEK.",
+      ".KgGGGGdGGGGGGGGGK",
+      "KGGGGGdGGGGdGGGGXK",
+      "KdGGGGGGGGGGGGGGGK",
+      ".KdddDDDDDDDDDddK.",
+      "..KKKKKKKKKKKKKK..",
+      "..K.K...K...K.K..."
+    ], 18),
+    pad([
+      "....K........K....",
+      ".....K......K.....",
+      "......K....K......",
+      "....KKKKKKKKKK....",
+      "...KgggGGGGGGeeK..",
+      "..KgggGGGGGGeeEEK.",
+      ".KggGGGGGGGGeeEEK.",
+      ".KgGGGGdGGGGGGGGGK",
+      "KGGGGGdGGGGdGGGGXK",
+      "KdGGGGGGGGGGGGGGGK",
+      ".KdddDDDDDDDDDddK.",
+      "..KKKKKKKKKKKKKK..",
+      "...K.K...K...K.K.."
+    ], 18)
   ];
-  var WINGS = [["KK...KK", "KwK.KwK", ".K...K."], ["...K...", "KwwKwwK", "KKK.KKK"]];
-  var CARD = ["KKKKKK", "KWWWWK", "KWRwwK", "KKKKKK"];
+  var WINGS = [
+    pad(["KK.....KK", "KyyK.KyyK", "KyyyKyyyK", ".KKK.KKK."]),
+    pad([".........", "KKKK.KKKK", "KyyyKyyyK", ".KKK.KKK."])
+  ];
+  var CARD = pad(["KKKKKKK", "KWWWWWK", "KWRwwwK", "KWwwwwK", "KKKKKKK"]);
 
   function drawGrid(ctx, grid, x, y, flip, width, pal) {
     for (var r = 0; r < grid.length; r++) {
@@ -180,7 +257,7 @@
       for (var c = 0; c < row.length; c++) {
         var ch = row.charAt(c);
         if (ch === ".") continue;
-        ctx.fillStyle = (pal && pal[ch]) || (pal && pal["*"]) || PAL[ch] || "#f0f";
+        ctx.fillStyle = (pal && (pal[ch] || pal["*"])) || PAL[ch] || "#f0f";
         ctx.fillRect(flip ? x + width - 1 - c : x + c, y + r, 1, 1);
       }
     }
@@ -194,9 +271,9 @@
       var len = grid[0].length;
       drawGrid(ctx, grid, flip ? x + HERO_W - ox - len : x + ox, y + oy + lift, flip, len, pal);
     }
-    part(LEGS[pose] || LEGS.idle, 0, 18);
-    part(CASE, -1 + (swing || 0), pose === "jump" ? 9 : 11);
-    part(HERO_TORSO, 0, 12);
+    part(LEGS[pose] || LEGS.idle, -1, 26);
+    part(LAPTOP, 0 + (swing || 0), pose === "jump" ? 12 : 15);
+    part(HERO_TORSO, 0, 14);
     part(HERO_HEAD, 0, 0);
     var arm = shooting ? ARM.shoot : (pose === "jump" ? ARM.jump : ARM.idle);
     part(arm[2], arm[0], arm[1]);
@@ -244,10 +321,11 @@
         if (!close) {
           var fly = rand() < 0.35;
           bugs.push({
-            x: bx, y: fly ? GROUND - 54 - rand() * 14 : GROUND - 9, baseY: fly ? GROUND - 54 - rand() * 14 : 0,
-            w: 12, h: 9, fly: fly, dir: rand() < 0.5 ? -1 : 1, range: 34 + rand() * 24, home: bx,
+            x: bx, y: 0, baseY: fly ? GROUND - 58 - rand() * 12 : GROUND - 13,
+            w: 18, h: 13, fly: fly, dir: rand() < 0.5 ? -1 : 1, range: 34 + rand() * 24, home: bx,
             alive: true, t: rand() * 6, dead: 0
           });
+          bugs[bugs.length - 1].y = bugs[bugs.length - 1].baseY;
         }
         bx += 120 + rand() * 60;
       }
@@ -316,7 +394,7 @@
     var tint = level.zones[0].pal.map(function (c) { return c.slice(); });
 
     function reset() {
-      hero = { x: 70, y: GROUND - 22, vx: 0, vy: 0, w: 12, h: 22, face: 1, ground: true, coyote: 0, hp: 28, inv: 0, shoot: 0, run: 0, hurt: 0 };
+      hero = { x: 70, y: GROUND - 38, vx: 0, vy: 0, w: 14, h: 38, face: 1, ground: true, coyote: 0, hp: 28, inv: 0, shoot: 0, run: 0, hurt: 0 };
       shots = [];
       particles = [];
       camX = 0;
@@ -503,7 +581,7 @@
 
       /* shooting */
       if (keys.shoot && !shootHeld && shots.length < 3) {
-        shots.push({ x: hero.face > 0 ? hero.x + 18 : hero.x - 12, y: hero.y + 12, vx: hero.face * 4.2, life: 70, w: 6, h: 4 });
+        shots.push({ x: hero.face > 0 ? hero.x + 25 : hero.x - 18, y: hero.y + 15, vx: hero.face * 4.2, life: 70, w: 7, h: 5 });
         hero.shoot = 14;
       }
       shootHeld = keys.shoot;
@@ -514,7 +592,7 @@
         s.life--;
         level.bugs.forEach(function (b) {
           if (!b.alive || s.life <= 0) return;
-          if (s.x < b.x + b.w && s.x + s.w > b.x && s.y < b.y + b.h && s.y + s.h > b.y) {
+          if (s.x < b.x + b.w && s.x + s.w > b.x && s.y < b.y + b.h && s.y + s.h > b.y - 10) {
             b.alive = false;
             b.dead = 20;
             s.life = 0;
@@ -624,7 +702,7 @@
         pose = ["runA", "runB", "runC", "runB"][cyc];
         swing = cyc === 0 ? -1 : (cyc === 2 ? 1 : 0);
       }
-      var x = Math.round(hero.x - 6 - camX);
+      var x = Math.round(hero.x - 8 - camX);
       var y = Math.round(hero.y + hero.h - HERO_H);
       drawHeroSprite(ctx, x, y, hero.face < 0, pose, hero.shoot > 0, hero.hurt > 0, swing);
     }
@@ -632,10 +710,9 @@
     function drawBug(b) {
       if (!b.alive) return;
       var x = Math.round(b.x - camX);
-      var y = Math.round(b.y) - 1;
-      var f = Math.floor(b.t * 6) % 2;
-      if (b.fly) drawGrid(ctx, WINGS[Math.floor(b.t * 10) % 2], x + 2, y - 2, b.dir < 0, 7);
-      drawGrid(ctx, BUG[f], x, y, b.dir < 0, 12);
+      var y = Math.round(b.y);
+      if (b.fly) drawGrid(ctx, WINGS[Math.floor(b.t * 10) % 2], x + 4, y - 2, b.dir < 0, 9);
+      drawGrid(ctx, BUG[Math.floor(b.t * 6) % 2], x, y, b.dir < 0, 18);
     }
 
     function drawStation(st, accent) {
@@ -748,7 +825,7 @@
       drawHero();
 
       shots.forEach(function (sh) {
-        drawGrid(ctx, CARD, Math.round(sh.x - camX), Math.round(sh.y), sh.vx < 0, 6);
+        drawGrid(ctx, CARD, Math.round(sh.x - camX), Math.round(sh.y), sh.vx < 0, 7);
       });
       particles.forEach(function (p) {
         ctx.fillStyle = p.color;
