@@ -1158,6 +1158,60 @@ a.chip:hover, .entry-url:hover, .highlights a:hover, .entry-site a:hover { text-
 
 .entry-tags { margin-top: 8px; }
 
+/* Freelance and similar link lists: an even grid of site tiles. */
+.site-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.site {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 34px;
+  padding: 0 6px 0 12px;
+  border-radius: 8px;
+  background: #fff;
+  border: 1px solid var(--line);
+  color: #3a3a3c;
+  font-size: 13px;
+  text-decoration: none;
+}
+
+.site-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.site-go { width: 22px; text-align: center; color: #8e8e93; }
+
+a.site:hover { border-color: rgba(192, 16, 48, 0.4); color: var(--red); }
+a.site:hover .site-go { color: var(--red); }
+
+.site-parts { display: flex; gap: 4px; }
+
+.site-parts a {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  background: #f2f2f7;
+  color: #3a3a3c;
+  font-size: 12px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.site-parts a:hover { background: var(--red); color: #fff; }
+.site:focus-visible, .site-parts a:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; }
+
 /* Projects listed inside the job they were built at. */
 .entry-projects {
   display: grid;
@@ -1846,6 +1900,8 @@ body.has-lightbox .dock {
   .entry-dur::before { content: "· "; }
   .link-pill { min-height: 32px; }
   .link-pills { gap: 8px; }
+  .site { min-height: 40px; }
+  .site-parts a { width: 30px; height: 30px; }
 
   .share-pop {
     left: 8px !important;

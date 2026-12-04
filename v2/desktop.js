@@ -659,17 +659,36 @@
       (dur ? '<span class="entry-dur">' + escapeHtml(dur) + "</span>" : "") + "</p>";
   }
 
-  /* "website: https://..." lines become compact link pills; anything else stays a bullet list. */
+  /* When every highlight is "website: https://..." (or "linebot: ..."), they become an
+     even grid of site tiles. Links on the same host share one tile with numbered links. */
   function highlightsBlock(items) {
     if (!items || !items.length) return "";
-    var pills = items.map(function (text) {
+    var links = items.map(function (text) {
       var m = String(text).match(/^(website|linebot):\s+(https?:\/\/\S+)$/i);
-      if (!m || !safeUrl(m[2])) return null;
-      var label = m[1].toLowerCase() === "linebot" ? "LINE Bot" : hostOf(m[2]);
-      return '<a class="link-pill" href="' + escapeHtml(m[2]) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(label) + "</a>";
+      return m && safeUrl(m[2]) ? { kind: m[1].toLowerCase(), url: m[2] } : null;
     });
-    if (pills.every(Boolean)) return '<div class="link-pills">' + pills.join("") + "</div>";
-    return bulletList(items, highlightHtml);
+    if (!links.every(Boolean)) return bulletList(items, highlightHtml);
+    var groups = [];
+    links.forEach(function (link) {
+      var key = link.kind === "linebot" ? link.url : siteKey(link.url);
+      var group = groups.filter(function (g) { return g.key === key; })[0];
+      if (group) group.urls.push(link.url);
+      else groups.push({ key: key, label: link.kind === "linebot" ? "LINE Bot" : key, urls: [link.url] });
+    });
+    return '<div class="site-grid">' + groups.map(function (g) {
+      if (g.urls.length === 1) {
+        return '<a class="site" href="' + escapeHtml(g.urls[0]) + '" target="_blank" rel="noopener noreferrer" title="' + escapeHtml(g.urls[0]) + '">' +
+          '<span class="site-name">' + escapeHtml(g.label) + '</span><span class="site-go" aria-hidden="true">↗</span></a>';
+      }
+      return '<div class="site site-multi"><span class="site-name">' + escapeHtml(g.label) + '</span><span class="site-parts">' +
+        g.urls.map(function (url, i) {
+          return '<a href="' + escapeHtml(url) + '" target="_blank" rel="noopener noreferrer" title="' + escapeHtml(url) + '" aria-label="' + escapeHtml(g.label + " site " + (i + 1)) + '">' + (i + 1) + "</a>";
+        }).join("") + "</span></div>";
+    }).join("") + "</div>";
+  }
+
+  function siteKey(url) {
+    try { return new URL(url).hostname.replace(/^www\./, ""); } catch (e) { return String(url); }
   }
 
   function bulletList(items, renderItem) {

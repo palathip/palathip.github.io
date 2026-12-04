@@ -519,6 +519,29 @@
     .link-chip:hover { border-color: rgba(240, 53, 81, 0.5); color: #fff; }
     .link-chip:hover .icon { color: var(--accent); }
 
+    /* Freelance and similar link lists: an even grid of site tiles */
+    .site-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 8px; margin-top: 12px; }
+    .site {
+      display: flex; align-items: center; gap: 8px; min-width: 0; min-height: 38px;
+      padding: 0 8px 0 12px; border-radius: 10px;
+      background: rgba(255, 255, 255, 0.04); border: 1px solid var(--line);
+      color: var(--text-2); font-size: 0.82rem; text-decoration: none;
+      transition: border-color 0.2s, color 0.2s;
+    }
+    .site > .icon { width: 14px; height: 14px; flex: none; color: var(--text-muted); }
+    .site-name { flex: 1; min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .site .site-go { width: 12px; height: 12px; flex: none; color: var(--text-muted); opacity: 0.6; }
+    a.site:hover { border-color: rgba(240, 53, 81, 0.5); color: #fff; }
+    a.site:hover .icon { color: var(--accent); opacity: 1; }
+    .site-parts { display: flex; gap: 4px; flex: none; }
+    .site-parts a {
+      display: grid; place-items: center; width: 26px; height: 26px; border-radius: 7px;
+      background: rgba(255, 255, 255, 0.07); color: var(--text-2);
+      font-size: 0.75rem; font-weight: 700; text-decoration: none;
+      transition: background 0.2s, color 0.2s;
+    }
+    .site-parts a:hover { background: var(--accent); color: #fff; }
+
     .tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
 
     .tag {
@@ -856,6 +879,8 @@
       .chip { min-height: 44px; }
       .link-chips { gap: 8px; }
       .link-chip { min-height: 36px; }
+      .site { min-height: 44px; }
+      .site-parts a { width: 34px; height: 34px; }
       .link-chip::after { content: ''; position: absolute; inset: -4px 0; }
       .t-link { padding: 12px 0; margin: -6px 0 -12px; }
       .highlights li { margin: 8px 0; }
@@ -891,7 +916,7 @@
       .hero { padding: 0 0 12px; border: 0; border-bottom: 2px solid var(--accent); border-radius: 0; }
       .avatar-wrap { box-shadow: none; width: 96px; height: 96px; }
       .avatar-wrap img { border-color: #fff; }
-      .chip, .tag, .link-chip, .badge, .current { background: #fff !important; color: #333 !important; border-color: #ccc !important; }
+      .chip, .tag, .link-chip, .site, .site-parts a, .badge, .current { background: #fff !important; color: #333 !important; border-color: #ccc !important; }
       .current::before { animation: none; }
       .social { border-color: #ccc; color: #333; }
       .reveal { opacity: 1 !important; transform: none !important; }
@@ -1148,20 +1173,37 @@
       return html + esc(source.slice(last));
     };
 
-    // Highlights that are all "label: url" become compact link chips.
-    var linkChip = function (text) {
-      var m = String(text).match(/^(website|linebot):\s+(https?:\/\/\S+)$/i);
-      if (!m) return null;
-      var label = m[1].toLowerCase() === 'linebot' ? 'LINE Bot' : hostOf(m[2]);
-      return '<a class="link-chip" href="' + esc(m[2]) + '" target="_blank" rel="noopener">' +
-        icon(m[1].toLowerCase() === 'linebot' ? 'link' : 'globe') + esc(label) + '</a>';
-    };
-
+    // Highlights that are all "website: url" (or "linebot: url") become an even grid of
+    // site tiles. Links on the same host share one tile with numbered links.
     var highlightsBlock = function (list) {
       if (!list || !list.length) return '';
-      var chips = list.map(linkChip);
-      if (chips.every(Boolean)) return '<div class="link-chips">' + chips.join('') + '</div>';
-      return '<ul class="highlights">' + list.map(function (h) { return '<li>' + highlightHtml(h) + '</li>'; }).join('') + '</ul>';
+      var links = list.map(function (text) {
+        var m = String(text).match(/^(website|linebot):\s+(https?:\/\/\S+)$/i);
+        return m ? { kind: m[1].toLowerCase(), url: m[2] } : null;
+      });
+      if (!links.every(Boolean)) return '<ul class="highlights">' + list.map(function (h) { return '<li>' + highlightHtml(h) + '</li>'; }).join('') + '</ul>';
+      var groups = [];
+      links.forEach(function (link) {
+        var key = link.kind === 'linebot' ? link.url : siteKey(link.url);
+        var group = groups.filter(function (g) { return g.key === key; })[0];
+        if (group) group.urls.push(link.url);
+        else groups.push({ key: key, label: link.kind === 'linebot' ? 'LINE Bot' : key, bot: link.kind === 'linebot', urls: [link.url] });
+      });
+      return '<div class="site-grid">' + groups.map(function (g) {
+        var mark = icon(g.bot ? 'link' : 'globe');
+        if (g.urls.length === 1) {
+          return '<a class="site" href="' + esc(g.urls[0]) + '" target="_blank" rel="noopener" title="' + esc(g.urls[0]) + '">' + mark +
+            '<span class="site-name">' + esc(g.label) + '</span>' + icon('ext', 'site-go') + '</a>';
+        }
+        return '<div class="site site-multi">' + mark + '<span class="site-name">' + esc(g.label) + '</span><span class="site-parts">' +
+          g.urls.map(function (url, i) {
+            return '<a href="' + esc(url) + '" target="_blank" rel="noopener" title="' + esc(url) + '" aria-label="' + esc(g.label + ' site ' + (i + 1)) + '">' + (i + 1) + '</a>';
+          }).join('') + '</span></div>';
+      }).join('') + '</div>';
+    };
+
+    var siteKey = function (url) {
+      try { return new URL(url).hostname.replace(/^www\./, ''); } catch (e) { return String(url); }
     };
 
     var socialIcons = {
