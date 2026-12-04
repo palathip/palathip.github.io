@@ -2159,7 +2159,7 @@ body.has-lightbox .dock {
 }
 .rg-panel-head { flex: none; padding: 14px 20px 10px; border-bottom: 1px solid var(--line); }
 .rg-panel-kicker { margin: 0 0 2px; font: 700 11px "Courier New", monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #0062cc; }
-.rg-panel-title { margin: 0; font-size: 18px; }
+.rg-panel-title { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 0; font-size: 18px; }
 .rg-panel-body { flex: 1; min-height: 0; overflow: auto; padding: 14px 20px; }
 .rg-panel-body .entry:first-child { margin-top: 0; }
 .rg-panel-body .entry { border-top: 0; padding-top: 0; }
