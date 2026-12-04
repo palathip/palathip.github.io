@@ -431,6 +431,14 @@
       panelKicker.textContent = "Stage " + (st.zone + 1) + " · " + st.section;
       panelTitle.textContent = st.title;
       panelBody.innerHTML = st.html;
+      /* A one-entry stage repeats its name as the entry heading: keep it only in
+         the panel title, and carry the "Current" badge up with it. */
+      var dup = panelBody.querySelector(":scope > .entry:only-child > .entry-top .entry-title");
+      if (dup && dup.firstChild && dup.firstChild.nodeValue === st.title) {
+        var badge = dup.querySelector(".entry-badge");
+        if (badge) panelTitle.appendChild(badge);
+        dup.parentNode.removeChild(dup);
+      }
       panelBody.scrollTop = 0;
       panel.hidden = false;
       root.classList.add("has-panel");
