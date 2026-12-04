@@ -8,8 +8,6 @@
     "website": "https://palathip.github.io",
     "summary": "I'm Palathip (Boom), a Java backend developer from Hat Yai, Songkhla, and I currently build backend services for the CardX app.\n\nBefore CardX I spent more than four years at Krungsri (AYCAP) on Spring Boot and Oracle systems that sell insurance online and at point of sale, then reconcile and invoice each sale.",
     "location": {
-      "address": " 2, 1 Banwarakorn Lane, Khorhong",
-      "postalCode": "90110",
       "city": "Hat-yai",
       "countryCode": "Thailand",
       "region": "Songkhla"
@@ -51,56 +49,44 @@
   ],
   "skills": [
     {
-      "name": "Operating Systems",
+      "name": "Languages & Frameworks",
       "keywords": [
-        "Windows",
-        "macOS",
-        "iOS",
-        "Android",
-        "Linux"
-      ]
-    },
-    {
-      "name": "Programming Languages",
-      "keywords": [
-        "Java(SpringBoot)",
-        "Python(FastAPI,Flask)",
+        "Java (Spring Boot)",
+        "Python (FastAPI, Flask)",
         "PHP",
-        "HTML",
-        "C",
-        "C#",
-        "Matlab",
         "JavaScript",
-        "Vue.js"
-      ]
-    },
-    {
-      "name": "Database",
-      "keywords": [
-        "MySQL",
-        "Oracle"
-      ]
-    },
-    {
-      "name": "Applications & Tools",
-      "keywords": [
-        "MS Office",
-        "Photoshop",
-        "Lightroom",
-        "VSCode",
-        "Cursor",
-        "Jetbrains",
-        "Atom",
-        "Git",
-        "Docker",
-        "OpenShift",
-        "Deta",
-        "K6",
-        "Postman",
-        "TensorFlow",
+        "Vue.js",
+        "HTML",
         "Strapi",
+        "TensorFlow"
+      ]
+    },
+    {
+      "name": "Databases",
+      "keywords": [
+        "Oracle",
+        "MySQL"
+      ]
+    },
+    {
+      "name": "DevOps & Platform",
+      "keywords": [
+        "OpenShift",
+        "Docker",
         "Jenkins",
-        "Kibana"
+        "Vault",
+        "Kibana",
+        "K6"
+      ]
+    },
+    {
+      "name": "Tools",
+      "keywords": [
+        "Git",
+        "Postman",
+        "VS Code",
+        "JetBrains",
+        "Cursor"
       ]
     }
   ],
@@ -118,10 +104,7 @@
       "url": "https://www.krungsri.com",
       "startDate": "2022-03-01",
       "endDate": "2026-08-14",
-      "summary": "Krungsri General Insurance Broker (KGIB) Developer",
-      "highlights": [
-        "Insurance - Krungsri Broker Backend Developer"
-      ]
+      "summary": "Krungsri General Insurance Broker (KGIB) Developer"
     },
     {
       "name": "Internet Thailand Public Company Limited. (INET)",
@@ -153,7 +136,7 @@
       "url": "https://www.aerothai.co.th",
       "startDate": "2013-03-15",
       "endDate": "2013-06-30",
-      "summary": "Practice developing a web application and PHP programming by simulating the functionality of an aircraft landing assistance system for commercial airplanes."
+      "summary": "Built NAVAID Status, a PHP and MySQL web app that shows the status of aircraft landing aids, as practice in web development."
     },
     {
       "name": "Freelance",
@@ -164,10 +147,7 @@
       "highlights": [
         "website: https://register.thaihealth.or.th",
         "website: https://transliteration.orst.go.th",
-        "website: http://stock.maldives-drinkwater.com",
-        "linebot: https://lin.ee/3iXZDN3fq",
         "website: https://centralretailcareers.com",
-        "website: http://www.socialtrendsthailand.com",
         "website: http://fbthsurvey.com:81",
         "website: http://fbthsurvey.com:82",
         "website: http://fbthsurvey.com:83",
@@ -188,7 +168,8 @@
       "website": "https://kcc.gg/n06h",
       "name": "UCASH PPI(Payment Protection Insurance)",
       "startDate": "2023-12-01",
-      "endDate": "2026-08-14"
+      "endDate": "2026-08-14",
+      "entity": "Ayudhya Capital Services (AYCAP)"
     },
     {
       "highlights": [
@@ -201,19 +182,8 @@
       "website": "internal site",
       "name": "Krungsri Broker Backend (KBB)",
       "startDate": "2022-03-01",
-      "endDate": "2026-08-14"
-    },
-    {
-      "highlights": [
-        "PHP",
-        "MySQL",
-        "HTML5"
-      ],
-      "description": "web application for showing landing device status on webpage.",
-      "website": "internal site",
-      "name": "NAVAID Status",
-      "startDate": "2013-03-15",
-      "endDate": "2013-06-30"
+      "endDate": "2026-08-14",
+      "entity": "Ayudhya Capital Services (AYCAP)"
     }
   ],
   "volunteer": [
