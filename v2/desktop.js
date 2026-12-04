@@ -1120,13 +1120,6 @@
   var shareQr = document.getElementById("share-qr");
   var qrReady = null;
   var toastTimer = null;
-  var shareTargets = {
-    line: "https://social-plugins.line.me/lineit/share?url={u}",
-    facebook: "https://www.facebook.com/sharer/sharer.php?u={u}",
-    linkedin: "https://www.linkedin.com/sharing/share-offsite/?url={u}",
-    x: "https://twitter.com/intent/tweet?url={u}&text={t}",
-    email: "mailto:?subject={t}&body={t}%0A{u}"
-  };
 
   function showToast(text) {
     shareToast.textContent = text;
@@ -1169,9 +1162,6 @@
 
   function openShare() {
     sharePop.querySelector('[data-share="native"]').hidden = !navigator.share;
-    Array.prototype.forEach.call(sharePop.querySelectorAll("a[data-share]"), function (a) {
-      a.href = shareTargets[a.dataset.share].replace(/\{u\}/g, encodeURIComponent(SHARE_URL)).replace(/\{t\}/g, encodeURIComponent(SHARE_TITLE));
-    });
     sharePop.hidden = false;
     shareScrim.hidden = isDesktop();
     placeSharePop();
@@ -1242,12 +1232,6 @@
         event.preventDefault();
         closeShare(false);
         navigator.share({ title: SHARE_TITLE, url: SHARE_URL }).catch(function () { /* cancelled */ });
-      } else if (kind !== "email" && isDesktop()) {
-        event.preventDefault();
-        window.open(item.href, "share", "width=620,height=640,noopener");
-        closeShare(false);
-      } else {
-        window.setTimeout(function () { closeShare(false); }, 0);
       }
     });
     document.addEventListener("pointerdown", function (event) {
