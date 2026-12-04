@@ -776,7 +776,22 @@
       return href ? '<a class="entry-url" href="' + escapeHtml(href) + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(label || hostOf(href)) + "</a>" : "";
     }
 
+    /* A project whose "entity" names a job is shown inside that job's entry. */
+    var allProjects = data.projects || [];
+    var jobNames = (data.work || []).map(function (item) { return item.name; });
+    function projectHtml(project, nested) {
+      return '' +
+        '<article class="' + (nested ? "entry-project" : "entry") + '"><div class="entry-top"><div>' +
+          (nested ? '<h5 class="entry-project-title">' : '<h4 class="entry-title">') + escapeHtml(project.name) + (nested ? "</h5>" : "</h4>") +
+          projectSiteHtml(project) +
+        "</div>" + dateBlock(project.startDate, project.endDate, !nested) + "</div>" +
+        (project.description ? '<p class="entry-summary">' + escapeHtml(project.description) + "</p>" : "") +
+        (project.highlights && project.highlights.length ? '<div class="tags entry-tags">' + project.highlights.map(function (h) { return '<span class="tag">' + escapeHtml(h) + "</span>"; }).join("") + "</div>" : "") +
+        "</article>";
+    }
+
     var workItems = jobs.concat(freelance).map(function (item) {
+      var own = allProjects.filter(function (project) { return project.entity === item.name; });
       return { title: item.name, html: '' +
         '<article class="entry">' +
           '<div class="entry-top"><div>' +
@@ -786,6 +801,7 @@
           "</div>" + dateBlock(item.startDate, item.endDate, true) + "</div>" +
           (item.summary ? '<p class="entry-summary">' + escapeHtml(item.summary) + "</p>" : "") +
           highlightsBlock(item.highlights) +
+          (own.length ? '<div class="entry-projects">' + own.map(function (project) { return projectHtml(project, true); }).join("") + "</div>" : "") +
         "</article>" };
     });
     var work = workItems.map(function (item) { return item.html; }).join("");
@@ -807,16 +823,8 @@
         "</div></section>";
     }).join("");
 
-    var projects = (data.projects || []).map(function (project) {
-      return '' +
-        '<article class="entry"><div class="entry-top"><div>' +
-          '<h4 class="entry-title">' + escapeHtml(project.name) + "</h4>" +
-          projectSiteHtml(project) +
-        "</div>" + dateBlock(project.startDate, project.endDate, true) + "</div>" +
-        (project.description ? '<p class="entry-summary">' + escapeHtml(project.description) + "</p>" : "") +
-        (project.highlights && project.highlights.length ? '<div class="tags entry-tags">' + project.highlights.map(function (h) { return '<span class="tag">' + escapeHtml(h) + "</span>"; }).join("") + "</div>" : "") +
-        "</article>";
-    }).join("");
+    var projects = allProjects.filter(function (project) { return jobNames.indexOf(project.entity) < 0; })
+      .map(function (project) { return projectHtml(project, false); }).join("");
 
     var volunteer = (data.volunteer || []).map(function (item) {
       var links = (item.highlights || []).filter(function (h) { return safeUrl(h); });
@@ -845,14 +853,17 @@
         "</article>";
     }).join("");
 
+    /* Education, publications and volunteering share one Background section. */
+    var background = [["Education", education], ["Publications", publications], ["Volunteer", volunteer]]
+      .filter(function (part) { return part[1]; })
+      .map(function (part) { return '<h4 class="sub-title">' + part[0] + "</h4>" + part[1]; }).join("");
+
     var sections = [
       ["about", "About", basics.summary ? '<p class="about-summary">' + escapeHtml(basics.summary) + "</p>" : ""],
       ["work", "Experience", work, workItems],
       ["skills", "Skills", skills ? '<div class="skills">' + skills + "</div>" : ""],
       ["projects", "Projects", projects],
-      ["education", "Education", education],
-      ["volunteer", "Volunteer", volunteer],
-      ["publications", "Publications", publications]
+      ["background", "Background", background]
     ].filter(function (sec) { return sec[2]; });
 
     /* The game mode walks the same sections; the last stage is the contact card. */

@@ -546,6 +546,16 @@
     .project .t-summary { flex: 1; }
     .project > .t-plain, .project > .t-link { align-self: flex-start; }
 
+    /* A project shown inside the job it was built at */
+    .sub-project { margin-top: 12px; padding: 10px 14px 12px; border-left: 3px solid rgba(240, 53, 81, 0.5); border-radius: 0 10px 10px 0; background: rgba(255, 255, 255, 0.03); }
+    .sub-project .t-title { font-size: 0.95rem; }
+    .sub-project > .t-plain, .sub-project > .t-link { display: inline-block; margin-top: 6px; }
+    .sub-project .tags { margin-top: 10px; }
+
+    /* Education, Publications and Volunteer inside Background */
+    .sub-title { margin: 22px 0 12px; font-size: 0.82rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--text-muted); }
+    .sub-title:first-of-type { margin-top: 4px; }
+
     /* Footer */
     .footer {
       margin-top: 36px;
@@ -888,7 +898,8 @@
       .t-item::before { background: #fff; }
       .t-item.is-current::before { background: var(--accent); box-shadow: none; }
       .section { margin-top: 16px; }
-      .card, .t-item, .stat { break-inside: avoid; }
+      .card, .t-item, .stat, .sub-project { break-inside: avoid; }
+      .sub-title { break-after: avoid; }
       .section-head { break-after: avoid; }
       .grid-2 { grid-template-columns: 1fr 1fr; }
       .stats { display: flex; }
@@ -1252,6 +1263,23 @@
       // About
       if (b.summary) sections.push(sectionShell('about', 'About', '', '<div class="card"><p class="summary">' + esc(b.summary) + '</p></div>'));
 
+      // Projects: one whose "entity" names a job is shown inside that job's card.
+      var allProjects = data.projects || [];
+      var jobNames = work.map(function (w) { return w.name; });
+      function projectCard(p, nested) {
+        var site = p.website || p.url || '';
+        var internal = /internal/i.test(site) || /internal/i.test(p.name || '');
+        var label = p.websiteLabel || (site === 'https://kcc.gg/n06h' ? 'UCHOOSE APP' : '');
+        var link = internal ? '<span class="t-plain">INTERNAL</span>' : (site ? urlLink(site, label) : '');
+        return '<div class="' + (nested ? 'sub-project' : 'card project') + '">' +
+          '<div class="t-top"><div class="t-title">' + esc(p.name) + '</div></div>' +
+          '<div class="t-when" style="text-align:left;margin-top:4px"><div class="t-date">' + formatRange(p.startDate, p.endDate) + '</div></div>' +
+          link +
+          (p.description ? '<div class="t-summary">' + esc(p.description) + '</div>' : '') +
+          (p.highlights ? '<div class="tags">' + p.highlights.map(function (h) { return '<span class="tag hot">' + esc(h) + '</span>'; }).join('') + '</div>' : '') +
+        '</div>';
+      }
+
       // Experience
       if (jobs.length || freelance.length) {
         var items = jobs.concat(freelance).map(function (w) {
@@ -1263,7 +1291,8 @@
             date: formatRange(w.startDate, w.endDate),
             dur: formatDuration(w.startDate, w.endDate),
             summary: w.summary,
-            after: highlightsBlock(w.highlights)
+            after: highlightsBlock(w.highlights) + allProjects.filter(function (p) { return p.entity === w.name; })
+              .map(function (p) { return projectCard(p, true); }).join('')
           });
         }).join('');
         sections.push(sectionShell('experience', 'Experience', jobs.length + freelance.length, '<div class="timeline">' + items + '</div>'));
@@ -1279,39 +1308,41 @@
         sections.push(sectionShell('skills', 'Skills', skillCount, '<div class="grid-2">' + skillHtml + '</div>'));
       }
 
-      // Projects
-      if (data.projects && data.projects.length) {
-        var projHtml = data.projects.map(function (p) {
-          var site = p.website || p.url || '';
-          var internal = /internal/i.test(site) || /internal/i.test(p.name || '');
-          var label = p.websiteLabel || (site === 'https://kcc.gg/n06h' ? 'UCHOOSE APP' : '');
-          var link = internal ? '<span class="t-plain">INTERNAL</span>' : (site ? urlLink(site, label) : '');
-          return '<div class="card project">' +
-            '<div class="t-top"><div class="t-title">' + esc(p.name) + '</div></div>' +
-            '<div class="t-when" style="text-align:left;margin-top:4px"><div class="t-date">' + formatRange(p.startDate, p.endDate) + '</div></div>' +
-            link +
-            (p.description ? '<div class="t-summary">' + esc(p.description) + '</div>' : '') +
-            (p.highlights ? '<div class="tags">' + p.highlights.map(function (h) { return '<span class="tag hot">' + esc(h) + '</span>'; }).join('') + '</div>' : '') +
-          '</div>';
-        }).join('');
-        sections.push(sectionShell('projects', 'Projects', data.projects.length, '<div class="grid-2">' + projHtml + '</div>'));
+      // Projects not tied to a job
+      var looseProjects = allProjects.filter(function (p) { return jobNames.indexOf(p.entity) < 0; });
+      if (looseProjects.length) {
+        sections.push(sectionShell('projects', 'Projects', looseProjects.length, '<div class="grid-2">' + looseProjects.map(function (p) { return projectCard(p, false); }).join('') + '</div>'));
       }
 
+      // Background: education, publications and volunteering in one section
+      var background = [];
       // Education
       if (data.education && data.education.length) {
-        sections.push(sectionShell('education', 'Education', '', '<div class="timeline">' + data.education.map(function (e) {
+        background.push('<h3 class="sub-title">Education</h3><div class="timeline">' + data.education.map(function (e) {
           return timelineItem({
             title: e.institution,
             sub: [e.studyType, e.area].filter(Boolean).join(' · '),
             date: formatRange(e.startDate, e.endDate),
             after: e.courses ? '<ul class="highlights">' + e.courses.map(function (c) { return '<li>' + esc(c) + '</li>'; }).join('') + '</ul>' : ''
           });
-        }).join('') + '</div>'));
+        }).join('') + '</div>');
+      }
+
+      // Publications
+      if (data.publications && data.publications.length) {
+        background.push('<h3 class="sub-title">Publications</h3>' + data.publications.map(function (p) {
+          return '<div class="card">' +
+            '<div class="t-top"><div><div class="t-title">' + esc(p.name) + '</div><div class="t-sub">' + esc(p.publisher || '') + '</div>' +
+            (p.url ? urlLink(p.url, 'Read paper') : '') + '</div>' +
+            (p.releaseDate ? '<div class="t-when"><div class="t-date">' + formatDate(p.releaseDate) + '</div></div>' : '') + '</div>' +
+            (p.summary && p.summary !== p.name ? '<div class="t-summary">' + esc(p.summary) + '</div>' : '') +
+          '</div>';
+        }).join(''));
       }
 
       // Volunteer
       if (data.volunteer && data.volunteer.length) {
-        sections.push(sectionShell('volunteer', 'Volunteer', data.volunteer.length, '<div class="timeline">' + data.volunteer.map(function (v) {
+        background.push('<h3 class="sub-title">Volunteer</h3><div class="timeline">' + data.volunteer.map(function (v) {
           var links = (v.highlights || []).filter(function (h) { return /^https?:\/\//i.test(h); });
           return timelineItem({
             title: v.organization,
@@ -1323,20 +1354,10 @@
               return '<a class="link-chip" href="' + esc(h) + '" target="_blank" rel="noopener">' + icon(/youtu/i.test(h) ? 'ext' : 'globe') + esc(/youtu/i.test(h) ? 'Watch video' : hostOf(h)) + '</a>';
             }).join('') + '</div>' : ''
           });
-        }).join('') + '</div>'));
+        }).join('') + '</div>');
       }
 
-      // Publications
-      if (data.publications && data.publications.length) {
-        sections.push(sectionShell('publications', 'Publications', '', data.publications.map(function (p) {
-          return '<div class="card">' +
-            '<div class="t-top"><div><div class="t-title">' + esc(p.name) + '</div><div class="t-sub">' + esc(p.publisher || '') + '</div>' +
-            (p.url ? urlLink(p.url, 'Read paper') : '') + '</div>' +
-            (p.releaseDate ? '<div class="t-when"><div class="t-date">' + formatDate(p.releaseDate) + '</div></div>' : '') + '</div>' +
-            (p.summary && p.summary !== p.name ? '<div class="t-summary">' + esc(p.summary) + '</div>' : '') +
-          '</div>';
-        }).join('')));
-      }
+      if (background.length) sections.push(sectionShell('background', 'Background', '', background.join('')));
 
       document.getElementById('sections').innerHTML = sections.join('');
 
