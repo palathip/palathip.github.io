@@ -258,7 +258,7 @@
     .btn:active { transform: scale(0.97); }
     .btn-primary { background: var(--accent-fill); border-color: var(--accent-fill); color: #fff; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35); }
     .btn-primary:hover { background: var(--accent-fill-hover); border-color: var(--accent-fill-hover); }
-    .btn:focus-visible, .chip:focus-visible, .social:focus-visible, .tab:focus-visible, .share-target:focus-visible, .section-share:focus-visible {
+    .btn:focus-visible, .chip:focus-visible, .social:focus-visible, .tab:focus-visible, .section-share:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
@@ -741,43 +741,6 @@
 
     .native-share { width: 100%; margin-top: 12px; }
 
-    .share-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px 6px;
-      margin-top: 16px;
-    }
-
-    .share-target {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 6px;
-      border: 0;
-      background: none;
-      color: var(--text-2);
-      font: 500 0.78rem var(--font);
-      text-decoration: none;
-      cursor: pointer;
-      border-radius: 12px;
-      padding: 4px 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    .share-target .bubble {
-      width: 52px;
-      height: 52px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      color: #fff;
-      transition: transform 0.15s;
-    }
-
-    .share-target:hover .bubble { transform: translateY(-2px); }
-    .share-target:active .bubble { transform: scale(0.94); }
-    .share-target svg { width: 24px; height: 24px; }
-
     .qr-box {
       margin-top: 18px;
       display: flex;
@@ -848,7 +811,6 @@
       }
       .sheet-open .sheet { transform: translate(-50%, -50%); opacity: 1; }
       .sheet-grip { display: none; }
-      .share-grid { grid-template-columns: repeat(8, 1fr); }
     }
 
     @media (max-width: 720px) {
@@ -896,7 +858,7 @@
       html { scroll-behavior: auto; }
       .current::before { animation: none; }
       .reveal { opacity: 1; transform: none; transition: none; }
-      .social:hover, .share-target:hover .bubble, .share-target:active .bubble, .btn:active { transform: none; }
+      .social:hover, .btn:active { transform: none; }
       /* keep state changes visible as short fades instead of movement */
       .sheet, .sheet-open .sheet { transform: translate(-50%, 0); }
       .sheet { opacity: 0; transition: opacity 0.15s linear; }
@@ -1030,8 +992,6 @@
     <button type="button" class="btn btn-primary native-share" id="native-share" hidden>
       <svg class="icon"><use href="#i-share"/></svg>Share via apps…
     </button>
-
-    <div class="share-grid" id="share-grid"></div>
 
     <div class="qr-box">
       <div class="qr" id="qr" role="img" aria-label="QR code of the link">QR…</div>
@@ -1501,24 +1461,6 @@
     var lastFocus = null;
     var qrLoader = null;
 
-    var targets = [
-      { id: 'copy', label: 'Copy link', bg: '#3a3a3a', svg: '<svg class="icon" style="width:22px;height:22px"><use href="#i-link"/></svg>' },
-      { id: 'line', label: 'LINE', bg: '#06C755', url: 'https://social-plugins.line.me/lineit/share?url={u}', svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.365 9.863c.349 0 .63.285.63.631 0 .345-.281.63-.63.63H17.61v1.125h1.755c.349 0 .63.283.63.63 0 .344-.281.629-.63.629h-2.386c-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63h2.386c.346 0 .627.285.627.63 0 .349-.281.63-.63.63H17.61v1.125h1.755zm-3.855 3.016c0 .27-.174.51-.432.596-.064.021-.133.031-.199.031-.211 0-.391-.09-.51-.25l-2.443-3.317v2.94c0 .344-.279.629-.631.629-.346 0-.626-.285-.626-.629V8.108c0-.27.173-.51.43-.595.06-.023.136-.033.194-.033.195 0 .375.104.495.254l2.462 3.33V8.108c0-.345.282-.63.63-.63.345 0 .63.285.63.63v4.771zm-5.741 0c0 .344-.282.629-.631.629-.345 0-.627-.285-.627-.629V8.108c0-.345.282-.63.63-.63.346 0 .628.285.628.63v4.771zm-2.466.629H4.917c-.345 0-.63-.285-.63-.629V8.108c0-.345.285-.63.63-.63.348 0 .63.285.63.63v4.141h1.756c.348 0 .629.283.629.63 0 .344-.282.629-.629.629M24 10.314C24 4.943 18.615.572 12 .572S0 4.943 0 10.314c0 4.811 4.27 8.842 10.035 9.608.391.082.923.258 1.058.59.12.301.079.766.038 1.08l-.164 1.02c-.045.301-.24 1.186 1.049.645 1.291-.539 6.916-4.078 9.436-6.975C23.176 14.393 24 12.458 24 10.314"/></svg>' },
-      { id: 'facebook', label: 'Facebook', bg: '#1877F2', url: 'https://www.facebook.com/sharer/sharer.php?u={u}', svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>' },
-      { id: 'linkedin', label: 'LinkedIn', bg: '#0A66C2', url: 'https://www.linkedin.com/sharing/share-offsite/?url={u}', svg: socialIcons.linkedin.replace('<svg ', '<svg fill="currentColor" ') },
-      { id: 'x', label: 'X', bg: '#000', border: true, url: 'https://twitter.com/intent/tweet?url={u}&text={t}', svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M14.234 10.162 22.977 0h-2.072l-7.591 8.824L7.251 0H.258l9.168 13.343L.258 24H2.33l8.016-9.318L16.749 24h6.993zm-2.837 3.299-.929-1.329L3.076 1.56h3.182l5.965 8.532.929 1.329 7.754 11.09h-3.182z"/></svg>' },
-      { id: 'whatsapp', label: 'WhatsApp', bg: '#25D366', url: 'https://wa.me/?text={t}%20{u}', svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>' },
-      { id: 'telegram', label: 'Telegram', bg: '#26A5E4', url: 'https://t.me/share/url?url={u}&text={t}', svg: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z"/></svg>' },
-      { id: 'email', label: 'Email', bg: '#d02a44', url: 'mailto:?subject={t}&body={t}%0A{u}', svg: '<svg class="icon" style="width:22px;height:22px"><use href="#i-mail"/></svg>' }
-    ];
-
-    document.getElementById('share-grid').innerHTML = targets.map(function (t) {
-      var bubble = '<span class="bubble" style="background:' + t.bg + (t.border ? ';border:1px solid #444' : '') + '">' + t.svg + '</span>' + esc(t.label);
-      return t.url
-        ? '<a class="share-target" data-target="' + t.id + '" href="#" target="_blank" rel="noopener">' + bubble + (t.id === 'email' ? '' : '<span class="vh"> (opens in a new tab)</span>') + '</a>'
-        : '<button type="button" class="share-target" data-target="' + t.id + '">' + bubble + '</button>';
-    }).join('');
-
     function shareTitle() {
       var name = document.getElementById('name').textContent || 'Palathip Wuttiprayoon';
       var label = document.getElementById('label').textContent;
@@ -1539,11 +1481,6 @@
       var t = shareTitle();
       urlInput.value = u;
       document.getElementById('share-sub').textContent = u.replace(/^https?:\/\//, '');
-      Array.prototype.forEach.call(document.querySelectorAll('#share-grid a[data-target]'), function (a) {
-        var tgt = targets.find(function (x) { return x.id === a.getAttribute('data-target'); });
-        a.href = tgt.url.replace(/\{u\}/g, encodeURIComponent(u)).replace(/\{t\}/g, encodeURIComponent(t));
-        if (tgt.id === 'email') a.removeAttribute('target');
-      });
       Array.prototype.forEach.call(document.querySelectorAll('#share-scope button'), function (btn) {
         btn.setAttribute('aria-pressed', String(btn.getAttribute('data-scope') === shareState.scope));
       });
@@ -1632,15 +1569,6 @@
       if (e.target.closest('[data-close]') || e.target === backdrop) { closeSheet(); return; }
       var scopeBtn = e.target.closest('#share-scope button');
       if (scopeBtn) { shareState.scope = scopeBtn.getAttribute('data-scope'); refreshShare(); return; }
-      var tgt = e.target.closest('.share-target');
-      if (tgt) {
-        var id = tgt.getAttribute('data-target');
-        if (id === 'copy') { copyText(shareUrl(), 'Link copied'); return; }
-        if (id !== 'email' && window.innerWidth > 640 && !/Mobi|Android/i.test(navigator.userAgent)) {
-          e.preventDefault();
-          window.open(tgt.href, 'share', 'width=620,height=640,noopener');
-        }
-      }
     });
 
     document.getElementById('copy-link').addEventListener('click', function () { copyText(shareUrl(), 'Link copied'); });
