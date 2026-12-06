@@ -271,6 +271,23 @@
       <circle cx="56" cy="17" r="3.6" fill="#fff"/>
       <circle cx="56" cy="17" r="2" fill="#3DDC84"/>
     </symbol>
+
+    <!-- Glyph only. The slate squircle is a CSS background: gradients inside this 0×0 sprite may not paint. -->
+    <symbol id="art-miner" viewBox="0 0 64 64">
+      <ellipse cx="32" cy="6" rx="36" ry="16" fill="#fff" opacity=".16"/>
+      <g transform="translate(32 32) rotate(-38)">
+        <g transform="translate(0.9 1.5)" fill="#1a120c" opacity=".3">
+          <rect x="-3.3" y="-1" width="6.6" height="27" rx="3.3"/>
+          <path d="M-2-6h4l1.2-2.2 12.4-4.2 2.6 4.4-8.6 3.2-1.4 2.2H2.2L1 6.2H-1L-2.2 2.2h-6.2L-16.6-2.2-19.4-6.8-8.2-4.2z"/>
+        </g>
+        <rect x="-3.3" y="-1" width="6.6" height="27" rx="3.3" fill="#D4924E"/>
+        <rect x="-3.3" y="16" width="6.6" height="10" rx="3.2" fill="#A86B34"/>
+        <path fill="#F3C48C" d="M-2-6-16.6-9.4-19.4-5-10.2-2.6-2-4.2z"/>
+        <path fill="#E2A15C" d="M2-6 15.6-10.4 18.4-5.6 9.2-2.6 2-4.2z"/>
+        <rect x="-4.8" y="-7.2" width="9.6" height="5.4" rx="1.6" fill="#C47B3E"/>
+      </g>
+      <path d="M11 52h8.2l3.5-7.4 4.6 11.4 3.6-6.5H53" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+    </symbol>
   </svg>
 
   <div class="desktop">
@@ -310,6 +327,7 @@
             <div class="menu-sep" role="separator"></div>
             <button type="button" role="menuitemradio" aria-checked="false" class="menu-item go-item" data-open-app="dashboard"><span class="menu-mark" aria-hidden="true"></span><svg class="menu-icon" aria-hidden="true"><use href="#art-dashboard"/></svg>Dashboard</button>
             <button type="button" role="menuitemradio" aria-checked="false" class="menu-item go-item" data-open-app="guides"><span class="menu-mark" aria-hidden="true"></span><svg class="menu-icon" aria-hidden="true"><use href="#art-guides"/></svg>Game Guides</button>
+            <button type="button" role="menuitemradio" aria-checked="false" class="menu-item go-item" data-open-app="miner"><span class="menu-mark" aria-hidden="true"></span><svg class="menu-icon menu-icon-miner" aria-hidden="true"><use href="#art-miner"/></svg>Miner</button>
             <div class="menu-sep" role="separator"></div>
             <button type="button" role="menuitemradio" aria-checked="false" class="menu-item go-item" data-open-app="flights"><span class="menu-mark" aria-hidden="true"></span><svg class="menu-icon" aria-hidden="true"><use href="#art-flights"/></svg>Gen Flights</button>
           </div>
@@ -334,7 +352,25 @@
             <span class="sr-only" data-state></span>
           </button>
         </li>
+        <li>
+          <button type="button" class="desktop-icon" data-app="miner" aria-controls="window-miner" aria-expanded="false" data-miner-launcher aria-label="Miner, loading">
+            <span class="app-icon icon-miner" aria-hidden="true"><svg><use href="#art-miner"/></svg>
+              <span class="miner-badge" data-miner-badge hidden><span class="miner-dot" data-miner-dot data-status="offline"></span><span data-miner-badge-num></span></span>
+            </span>
+            <span class="desktop-label">Miner</span>
+            <span class="sr-only" data-state></span>
+          </button>
+        </li>
       </ul>
+
+      <button type="button" class="miner-widget" id="miner-widget" data-open-app="miner" data-miner-launcher aria-label="Miner, loading">
+        <span class="miner-widget-main">
+          <span class="miner-widget-rate" id="miner-widget-rate">—</span>
+          <svg class="miner-spark" id="miner-spark" aria-hidden="true"></svg>
+        </span>
+        <span class="miner-widget-sub" id="miner-widget-sub">Loading…</span>
+        <span class="miner-widget-status"><span class="miner-dot" id="miner-widget-dot" data-miner-dot data-status="offline"></span><span id="miner-widget-state">…</span></span>
+      </button>
 
       <section class="window" id="window-about" data-app="about" data-cascade="0" role="dialog" aria-modal="false" aria-hidden="true" aria-labelledby="title-about" tabindex="-1" inert>
         <div class="titlebar">
@@ -506,6 +542,65 @@
         </div>
       </section>
 
+      <section class="window has-popout" id="window-miner" data-app="miner" data-cascade="44" role="dialog" aria-modal="false" aria-hidden="true" aria-labelledby="title-miner" tabindex="-1" inert>
+        <div class="titlebar">
+          <div class="traffic" role="group" aria-label="Miner window controls">
+            <button type="button" class="light light-close" data-action="close" aria-label="Close Miner"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+            <button type="button" class="light light-min" data-action="minimize" aria-label="Minimize Miner"><svg aria-hidden="true"><use href="#i-min"/></svg></button>
+            <button type="button" class="light light-max" data-action="maximize" aria-label="Maximize Miner"><svg aria-hidden="true"><use href="#i-max"/></svg></button>
+          </div>
+          <h2 class="title" id="title-miner">Miner</h2>
+          <button type="button" class="mobile-back" data-action="close">Back</button>
+          <a class="titlebar-popout" id="miner-popout" href="https://pool.bitronics.store/stats/bc1qh4z460g6nsh630s9wyfh8zlweuykc5f97rtrr2" target="_blank" rel="noopener" aria-label="Open Miner pool page in new tab" title="Open in new tab"><svg aria-hidden="true"><use href="#i-popout"/></svg></a>
+        </div>
+        <div class="window-body miner-body">
+          <div class="miner-head">
+            <span class="miner-pill" id="miner-pill" data-status="offline" hidden><span class="miner-dot" data-miner-dot data-status="offline"></span><span id="miner-pill-text">Offline</span></span>
+            <span class="miner-updated" id="miner-updated"></span>
+          </div>
+          <div class="miner-panel">
+            <p class="miner-state loading" id="miner-loading">Loading…</p>
+            <div class="miner-state miner-error" id="miner-error" hidden>
+              <p>Can't reach pool</p>
+              <button type="button" class="miner-retry" id="miner-retry">Retry</button>
+            </div>
+            <div id="miner-data" hidden>
+              <div class="miner-metrics">
+                <div class="miner-stat miner-stat-rate">
+                  <p class="miner-k">Hashrate · 1 min</p>
+                  <p class="miner-rate" id="miner-m1">—</p>
+                  <p class="miner-rate-sub"><span id="miner-m5">5 min —</span><span id="miner-h1">1 h —</span></p>
+                </div>
+                <div class="miner-stat miner-stat-last">
+                  <p class="miner-k">Last share</p>
+                  <p class="miner-v" id="miner-last">—</p>
+                </div>
+                <div class="miner-stat miner-stat-best">
+                  <p class="miner-k">Best share</p>
+                  <p class="miner-v" id="miner-best">—</p>
+                </div>
+                <div class="miner-stat miner-stat-workers">
+                  <p class="miner-k">Workers</p>
+                  <p class="miner-v" id="miner-workers">—</p>
+                  <p class="miner-sub" id="miner-worker">CYD · NerdMinerV2</p>
+                </div>
+              </div>
+              <div class="miner-chart-block">
+                <div class="miner-chart-y" aria-hidden="true"><span id="miner-chart-max">0</span><span>0</span></div>
+                <svg class="miner-chart" id="miner-chart" aria-hidden="true"></svg>
+                <p class="sr-only" id="miner-chart-summary"></p>
+              </div>
+              <p class="miner-odds" id="miner-odds">— / 24 h</p>
+            </div>
+          </div>
+          <div class="miner-foot">
+            <p class="miner-address" id="miner-address" title="bc1qh4z460g6nsh630s9wyfh8zlweuykc5f97rtrr2">bc1qh4z4…7rtrr2</p>
+            <button type="button" class="copy-btn" id="miner-copy" data-copy="bc1qh4z460g6nsh630s9wyfh8zlweuykc5f97rtrr2">Copy</button>
+            <a class="miner-pool" id="miner-pool" href="https://pool.bitronics.store/stats/bc1qh4z460g6nsh630s9wyfh8zlweuykc5f97rtrr2" target="_blank" rel="noopener">Open pool page</a>
+          </div>
+        </div>
+      </section>
+
       <section class="window has-popout" id="window-flights" data-app="flights" data-cascade="80" role="dialog" aria-modal="false" aria-hidden="true" aria-labelledby="title-flights" tabindex="-1" inert>
         <div class="titlebar">
           <div class="traffic" role="group" aria-label="Gen Flights window controls">
@@ -579,6 +674,12 @@
         <button type="button" class="home-item" data-app="dashboard" aria-controls="window-dashboard" aria-expanded="false">
           <span class="app-icon icon-dashboard" aria-hidden="true"><svg><use href="#art-dashboard"/></svg></span>
           <span class="home-label">Dashboard</span>
+        </button>
+        <button type="button" class="home-item" data-app="miner" aria-controls="window-miner" aria-expanded="false" data-miner-launcher aria-label="Miner, loading">
+          <span class="app-icon icon-miner" aria-hidden="true"><svg><use href="#art-miner"/></svg>
+            <span class="miner-badge" data-miner-badge hidden><span class="miner-dot" data-miner-dot data-status="offline"></span><span data-miner-badge-num></span></span>
+          </span>
+          <span class="home-label">Miner</span>
         </button>
       </div>
       <div class="home-indicator" aria-hidden="true"></div>
