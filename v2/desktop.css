@@ -2231,3 +2231,389 @@ body.has-lightbox .dock {
   .titlebar-actions .titlebar-popout.mode-btn svg { width: 20px; height: 20px; }
   .titlebar-actions .titlebar-popout.mode-btn .mode-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
+
+/* ---------- Miner: wallpaper widget, icon badge, pool window ---------- */
+.icon-miner,
+.menu-icon-miner {
+  background: linear-gradient(180deg, #8b95a4 0%, #4d5766 54%, #2a313b 100%);
+}
+
+/* The badge sits on the corner of the squircle, so the glyph box cannot clip it. */
+.icon-miner { overflow: visible; }
+
+.miner-badge {
+  position: absolute;
+  z-index: 2;
+  top: -5px;
+  right: -8px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 5px 1px 4px;
+  border-radius: 999px;
+  background: rgba(18, 20, 24, 0.92);
+  color: #fff;
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.35;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
+}
+
+.miner-badge[hidden] { display: none; }
+
+/* The wallpaper widget already shows the figure, so the desktop icon does not repeat it. */
+.desktop-icon[data-app="miner"] .miner-badge { display: none; }
+
+.miner-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #8e8e93;
+  flex: none;
+}
+
+.miner-dot[data-status="online"] { background: #30d158; }
+.miner-dot[data-status="idle"] { background: #ff9f0a; }
+.miner-dot[data-status="offline"] { background: #8e8e93; }
+
+.miner-widget {
+  position: absolute;
+  top: 18px;
+  left: 18px;
+  width: 248px;
+  margin: 0;
+  padding: 12px 14px 11px;
+  border: 0.5px solid rgba(255, 255, 255, 0.36);
+  border-radius: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  text-align: left;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  user-select: none;
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow:
+    inset 0 0.5px 0 rgba(255, 255, 255, 0.45),
+    0 0 0 0.5px rgba(0, 0, 0, 0.25),
+    0 10px 30px rgba(0, 0, 0, 0.3);
+  -webkit-backdrop-filter: blur(30px) saturate(1.8);
+  backdrop-filter: blur(30px) saturate(1.8);
+  text-shadow: 0 0.5px 1px rgba(0, 0, 0, 0.28);
+}
+
+.miner-widget:hover { background: rgba(255, 255, 255, 0.22); }
+
+.miner-widget:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.miner-widget-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.miner-widget-rate {
+  font-size: 22px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.miner-spark { width: 72px; height: 28px; flex: none; display: block; }
+
+.miner-widget-sub {
+  margin-top: 4px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
+  color: rgba(255, 255, 255, 0.84);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.miner-widget-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 8px;
+  font-size: 12px;
+  font-weight: 650;
+}
+
+.window[data-app="miner"] {
+  width: min(460px, calc(100% - 40px));
+  height: auto;
+  max-height: calc(100% - 28px - var(--dock-space));
+}
+
+.window[data-app="miner"] .window-body {
+  display: flex;
+  flex-direction: column;
+  padding: 14px 16px 14px;
+  background: #f5f5f7;
+}
+
+.miner-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 26px;
+  margin-bottom: 10px;
+}
+
+.miner-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 9px 3px 7px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.miner-pill[hidden] { display: none; }
+.miner-pill[data-status="online"] { background: #e7f6ec; color: #1b7f3b; }
+.miner-pill[data-status="idle"] { background: #fff3dd; color: #9a6200; }
+.miner-pill[data-status="offline"] { background: #ececef; color: #636366; }
+.miner-pill .miner-dot { width: 7px; height: 7px; }
+
+.miner-updated {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.miner-updated.is-stale { color: #9a6200; }
+
+.miner-panel {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+}
+
+.miner-state {
+  margin: 0;
+  padding: 36px 16px;
+  text-align: center;
+  color: var(--ink);
+  font-weight: 600;
+}
+
+.miner-error p { margin: 0 0 12px; }
+
+.miner-retry {
+  border: 1px solid var(--line);
+  background: #fff;
+  border-radius: 999px;
+  padding: 6px 16px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.miner-retry:hover { border-color: #0a84ff; color: #0a84ff; }
+.miner-retry:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; }
+
+#miner-data {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+#miner-data[hidden] { display: none; }
+
+.miner-metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+  grid-template-areas:
+    "rate last"
+    "rate best"
+    "workers workers";
+}
+
+.miner-stat { padding: 12px 14px 13px; min-width: 0; }
+.miner-stat-rate {
+  grid-area: rate;
+  box-shadow: inset -0.5px 0 0 rgba(0, 0, 0, 0.1), inset 0 -0.5px 0 rgba(0, 0, 0, 0.1);
+}
+.miner-stat-last { grid-area: last; box-shadow: inset 0 -0.5px 0 rgba(0, 0, 0, 0.1); }
+.miner-stat-best { grid-area: best; box-shadow: inset 0 -0.5px 0 rgba(0, 0, 0, 0.1); }
+.miner-stat-workers { grid-area: workers; box-shadow: inset 0 -0.5px 0 rgba(0, 0, 0, 0.1); }
+
+.miner-k {
+  margin: 0 0 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.miner-rate {
+  margin: 0;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  font-variant-numeric: tabular-nums;
+}
+
+.miner-rate-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin: 6px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.miner-v {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+
+.miner-sub {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+
+.miner-chart-block {
+  position: relative;
+  flex: none;
+  display: flex;
+  align-items: stretch;
+  height: 132px;
+  padding: 8px 12px 8px 10px;
+  box-shadow: inset 0 -0.5px 0 rgba(0, 0, 0, 0.1);
+}
+
+.miner-chart-y {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 36px;
+  flex: none;
+  font-size: 10px;
+  line-height: 1;
+  color: #8e8e93;
+  font-variant-numeric: tabular-nums;
+}
+
+.miner-chart {
+  position: absolute;
+  top: 8px;
+  right: 12px;
+  bottom: 8px;
+  left: 48px;
+  width: calc(100% - 60px);
+  height: calc(100% - 16px);
+  display: block;
+}
+
+.miner-odds {
+  margin: 0;
+  padding: 8px 14px 11px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.miner-foot {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  min-height: 32px;
+}
+
+.miner-address {
+  margin: 0;
+  flex: 1;
+  min-width: 0;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.miner-pool {
+  flex: none;
+  color: #0062cc;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.miner-pool:hover { text-decoration: underline; }
+
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .miner-widget { display: none; }
+
+  .window[data-app="miner"] .window-body {
+    padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+  }
+
+  .miner-panel { flex: none; }
+  #miner-data { flex: none; }
+
+  .miner-metrics {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "rate rate"
+      "last best"
+      "workers workers";
+  }
+
+  .miner-stat-rate { box-shadow: inset 0 -0.5px 0 rgba(0, 0, 0, 0.1); }
+  .miner-stat-last {
+    box-shadow: inset -0.5px 0 0 rgba(0, 0, 0, 0.1), inset 0 -0.5px 0 rgba(0, 0, 0, 0.1);
+  }
+
+  .miner-rate { font-size: 36px; }
+
+  .miner-chart-block { flex: none; height: 84px; min-height: 0; }
+  .miner-chart { top: 6px; bottom: 6px; }
+
+  .miner-foot { flex-wrap: wrap; }
+  .miner-pool {
+    order: 3;
+    flex: 1 0 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: 4px;
+    border-radius: 12px;
+    background: #0a84ff;
+    color: #fff;
+    text-decoration: none;
+  }
+  .miner-pool:hover { text-decoration: none; background: #0070db; }
+}

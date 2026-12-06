@@ -149,6 +149,8 @@
     window.requestAnimationFrame(function () {
       win.focus({ preventScroll: true });
     });
+    /* Opening Miner pulls a fresh snapshot; the wallpaper widget polls on its own. */
+    if (id === "miner") minerRefresh(true);
   }
 
   function labelFor(id) {
@@ -1380,6 +1382,522 @@
     });
   }
 
+  /* Same host as GEN_FLIGHTS_API_BASE in gen-flights/api-config.js.
+     GET /v1/miner. Timestamps are epoch milliseconds. 502 {"error":"upstream"} means the pool is unreachable. */
+  var MINER_API = "https://boombibu-api.vercel.app/v1/miner";
+  var MINER_ADDR = "bc1qh4z460g6nsh630s9wyfh8zlweuykc5f97rtrr2";
+  var MINER_POOL = "https://pool.bitronics.store/stats/";
+  var MINER_UNITS = [
+    { div: 1e18, suffix: "EH/s", short: "E", name: "exahashes" },
+    { div: 1e15, suffix: "PH/s", short: "P", name: "petahashes" },
+    { div: 1e12, suffix: "TH/s", short: "T", name: "terahashes" },
+    { div: 1e9, suffix: "GH/s", short: "G", name: "gigahashes" },
+    { div: 1e6, suffix: "MH/s", short: "M", name: "megahashes" },
+    { div: 1e3, suffix: "KH/s", short: "K", name: "kilohashes" },
+    { div: 1, suffix: "H/s", short: "", name: "hashes" }
+  ];
+  var MINER_STATUS_LABEL = { online: "Online", idle: "Idle", offline: "Offline" };
+  var miner = {
+    data: null,
+    got: false,
+    loading: true,
+    failed: false,
+    stale: false,
+    shownAt: null,
+    busy: false,
+    seq: 0
+  };
+  var minerPoll = 0;
+  var minerTick = 0;
+  var minerChartKey = "";
+
+  function minerTrim(n) {
+    var rounded = Math.round(n * 10) / 10;
+    if (Math.abs(rounded - Math.round(rounded)) < 0.001) return String(Math.round(rounded));
+    return rounded.toFixed(1);
+  }
+
+  function minerRate(value) {
+    var n = Number(value);
+    if (!isFinite(n)) return null;
+    var abs = Math.abs(n);
+    var unit = MINER_UNITS[MINER_UNITS.length - 1];
+    var i;
+    for (i = 0; i < MINER_UNITS.length; i++) {
+      if (abs >= MINER_UNITS[i].div) {
+        unit = MINER_UNITS[i];
+        break;
+      }
+    }
+    var scaled = n / unit.div;
+    var compactNum = (unit.div === 1 || Math.abs(scaled) >= 100) ? String(Math.round(scaled)) : minerTrim(scaled);
+    return {
+      text: minerTrim(scaled) + " " + unit.suffix,
+      compact: compactNum + unit.short,
+      words: compactNum + " " + unit.name + " per second"
+    };
+  }
+
+  function minerTime(value) {
+    if (value == null || value === "") return null;
+    if (typeof value === "number" || (typeof value === "string" && /^[+-]?[0-9.]+$/.test(String(value).trim()))) {
+      var n = Number(value);
+      if (!isFinite(n)) return null;
+      if (Math.abs(n) < 1e11) n *= 1000;
+      var fromNumber = new Date(n);
+      return isNaN(fromNumber.getTime()) ? null : fromNumber;
+    }
+    var parsed = new Date(value);
+    return isNaN(parsed.getTime()) ? null : parsed;
+  }
+
+  function minerAgo(date) {
+    if (!date) return "\u2014";
+    var sec = Math.round((Date.now() - date.getTime()) / 1000);
+    if (sec < 0) sec = 0;
+    if (sec < 60) return sec + "s ago";
+    var min = Math.floor(sec / 60);
+    if (min < 60) return min + "m ago";
+    var hr = Math.floor(min / 60);
+    if (hr < 48) return hr + "h ago";
+    return Math.floor(hr / 24) + "d ago";
+  }
+
+  function minerClock(date) {
+    if (!date) return "";
+    var h = date.getHours();
+    var m = date.getMinutes();
+    return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m;
+  }
+
+  function minerStatus(date) {
+    if (!date) return "offline";
+    var age = Date.now() - date.getTime();
+    if (age < 0) age = 0;
+    if (age < 10 * 60 * 1000) return "online";
+    if (age < 60 * 60 * 1000) return "idle";
+    return "offline";
+  }
+
+  function minerHistory(list) {
+    if (!Array.isArray(list)) return [];
+    var out = [];
+    var anyTime = false;
+    list.forEach(function (pt, index) {
+      if (!pt || typeof pt !== "object") return;
+      var h = Number(pt.h);
+      if (!isFinite(h)) return;
+      var t = minerTime(pt.t);
+      if (t) anyTime = true;
+      out.push({ h: h, ordered: t ? t.getTime() : null, index: index });
+    });
+    if (anyTime) {
+      out.sort(function (a, b) {
+        var at = a.ordered == null ? a.index : a.ordered;
+        var bt = b.ordered == null ? b.index : b.ordered;
+        return at - bt;
+      });
+    }
+    return out;
+  }
+
+  function minerWorkerLabel(worker) {
+    var fallback = "CYD \u00b7 NerdMinerV2";
+    if (!worker || typeof worker !== "object") return fallback;
+    var name = worker.name == null ? "" : String(worker.name).trim();
+    var type = worker.type == null ? "" : String(worker.type).trim();
+    if (!name && !type) return fallback;
+    if (name && type) return name + " \u00b7 " + type;
+    return name || type;
+  }
+
+  function minerCount(workers) {
+    if (Array.isArray(workers)) return workers.length;
+    if (workers == null || workers === "") return null;
+    var n = Number(workers);
+    return isFinite(n) ? n : null;
+  }
+
+  function minerSafeAddr(addr) {
+    if (typeof addr === "string" && /^[A-Za-z0-9]+$/.test(addr)) return addr;
+    return MINER_ADDR;
+  }
+
+  function minerShortAddr(addr) {
+    if (!addr) return "\u2014";
+    if (addr.length <= 18) return addr;
+    return addr.slice(0, 8) + "\u2026" + addr.slice(-6);
+  }
+
+  /* 0–1 is a probability; anything larger is already a percent. Tiny values stay "<0.01%". */
+  function minerOdds(value) {
+    if (value == null || value === "") return "\u2014";
+    var n = Number(value);
+    if (!isFinite(n)) return "\u2014";
+    if (n < 0) n = 0;
+    var pct = n <= 1 ? n * 100 : n;
+    var hundredths;
+    var tenths;
+    if (pct > 0 && pct < 0.01) return "<0.01%";
+    if (pct === 0) return "0%";
+    if (pct < 1) {
+      hundredths = (Math.round(pct * 100) / 100).toFixed(2).replace(/0$/, "");
+      if (hundredths.charAt(hundredths.length - 1) === ".") hundredths = hundredths.slice(0, -1);
+      return hundredths + "%";
+    }
+    if (pct < 100) {
+      tenths = Math.round(pct * 10) / 10;
+      if (Math.abs(tenths - Math.round(tenths)) < 0.001) return String(Math.round(tenths)) + "%";
+      return tenths.toFixed(1) + "%";
+    }
+    return String(Math.round(pct)) + "%";
+  }
+
+  function minerOddsLine(data) {
+    var line = minerOdds(data ? data.odds24h : null) + " / 24 h";
+    var net = data && data.network ? minerRate(data.network.hashrate) : null;
+    if (net) line += " \u00b7 network " + net.text;
+    return line;
+  }
+
+  function minerBest(value) {
+    var raw;
+    var n;
+    var abs;
+    var digits;
+    var rate;
+    if (value == null || value === "") return "\u2014";
+    raw = typeof value === "string" ? value.trim() : value;
+    if (typeof raw !== "number" && (typeof raw !== "string" || !/^[+-]?(?:[0-9]+(?:\.[0-9]+)?|\.[0-9]+)(?:e[+-]?[0-9]+)?$/i.test(raw))) {
+      return String(value);
+    }
+    n = Number(raw);
+    if (!isFinite(n)) return "\u2014";
+    abs = Math.abs(n);
+    if (abs === 0) return "0";
+    /* Difficulties below 1000 stay decimal (0.2657). Larger ones use K/M/G. */
+    if (abs >= 1000) {
+      rate = minerRate(n);
+      return rate ? rate.compact : "\u2014";
+    }
+    if (abs >= 10) return minerTrim(n);
+    if (abs >= 1) return String(Math.round(n * 100) / 100);
+    digits = Math.max(2, Math.min(6, 3 - Math.floor(Math.log(abs) / Math.LN10)));
+    return n.toFixed(digits).replace(/0+$/, "").replace(/\.$/, "");
+  }
+
+  function minerPayloadStale(data) {
+    var t = minerTime(data && data.updatedAt);
+    if (!t) return false;
+    return Date.now() - t.getTime() > 3 * 60 * 1000;
+  }
+
+  function minerSummary(points) {
+    var peak = 0;
+    var i;
+    var last;
+    var top;
+    if (!points.length) return "No hashrate history for the last hour.";
+    for (i = 0; i < points.length; i++) if (points[i].h > peak) peak = points[i].h;
+    last = minerRate(points[points.length - 1].h);
+    top = minerRate(peak);
+    return "Hashrate over the last hour, " + points.length + " samples. Latest " +
+      (last ? last.words : "unknown") + ", peak " + (top ? top.words : "unknown") + ".";
+  }
+
+  function minerSetText(id, text) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = text;
+  }
+
+  function minerShown(id, on) {
+    var el = document.getElementById(id);
+    if (el) el.hidden = !on;
+  }
+
+  function minerApplyStatus(status) {
+    var dots = document.querySelectorAll("[data-miner-dot]");
+    var i;
+    var pill = document.getElementById("miner-pill");
+    for (i = 0; i < dots.length; i++) dots[i].setAttribute("data-status", status);
+    if (pill) pill.setAttribute("data-status", status);
+    minerSetText("miner-pill-text", MINER_STATUS_LABEL[status] || "Offline");
+  }
+
+  function minerApplyAria(label) {
+    var nodes = document.querySelectorAll("[data-miner-launcher]");
+    var i;
+    for (i = 0; i < nodes.length; i++) nodes[i].setAttribute("aria-label", label);
+  }
+
+  function minerApplyBadge(compact, status) {
+    var badges = document.querySelectorAll("[data-miner-badge]");
+    var i;
+    for (i = 0; i < badges.length; i++) {
+      badges[i].hidden = !compact;
+      var num = badges[i].querySelector("[data-miner-badge-num]");
+      if (num) num.textContent = compact || "";
+      var dot = badges[i].querySelector("[data-miner-dot]");
+      if (dot) dot.setAttribute("data-status", status || "offline");
+    }
+  }
+
+  function minerDrawSeries(svg, points, mode) {
+    var spark = mode === "spark";
+    var w = spark ? 72 : 320;
+    var h = spark ? 28 : 96;
+    var ns = "http://www.w3.org/2000/svg";
+    var peak = 0;
+    var i;
+    var pad = 3;
+    var yMax;
+    var coords = [];
+    var n;
+    var d = "";
+    var base;
+    var area;
+    var stroke = spark ? "#ffffff" : "#C4784A";
+    var fill = spark ? "rgba(255,255,255,0.22)" : "rgba(196,120,74,0.18)";
+    while (svg.firstChild) svg.removeChild(svg.firstChild);
+    svg.setAttribute("viewBox", "0 0 " + w + " " + h);
+    svg.setAttribute("preserveAspectRatio", spark ? "xMidYMid meet" : "none");
+    function el(name, attrs) {
+      var node = document.createElementNS(ns, name);
+      var key;
+      for (key in attrs) {
+        if (Object.prototype.hasOwnProperty.call(attrs, key)) node.setAttribute(key, attrs[key]);
+      }
+      svg.appendChild(node);
+      return node;
+    }
+    n = points.length;
+    if (!n) return;
+    for (i = 0; i < n; i++) if (points[i].h > peak) peak = points[i].h;
+    yMax = peak > 0 ? peak : 1;
+    for (i = 0; i < n; i++) {
+      coords.push([
+        n === 1 ? w / 2 : pad + (i / (n - 1)) * (w - pad * 2),
+        pad + (1 - points[i].h / yMax) * (h - pad * 2)
+      ]);
+    }
+    if (n === 1) coords = [[pad, coords[0][1]], [w - pad, coords[0][1]]];
+    for (i = 0; i < coords.length; i++) {
+      d += (i ? "L" : "M") + coords[i][0].toFixed(1) + " " + coords[i][1].toFixed(1);
+    }
+    base = h - pad;
+    area = d + "L" + coords[coords.length - 1][0].toFixed(1) + " " + base.toFixed(1) +
+      "L" + coords[0][0].toFixed(1) + " " + base.toFixed(1) + "Z";
+    el("path", { d: area, fill: fill });
+    el("path", {
+      d: d,
+      fill: "none",
+      stroke: stroke,
+      "stroke-width": spark ? "1.7" : "2",
+      "stroke-linejoin": "round",
+      "stroke-linecap": "round",
+      "vector-effect": "non-scaling-stroke"
+    });
+    el("path", {
+      d: "M" + coords[coords.length - 1][0].toFixed(1) + " " + coords[coords.length - 1][1].toFixed(1) + "h0",
+      fill: "none",
+      stroke: stroke,
+      "stroke-width": spark ? "4.5" : "7",
+      "stroke-linecap": "round",
+      "vector-effect": "non-scaling-stroke"
+    });
+    if (!spark) {
+      el("path", {
+        d: "M" + coords[coords.length - 1][0].toFixed(1) + " " + coords[coords.length - 1][1].toFixed(1) + "h0",
+        fill: "none",
+        stroke: "#fff",
+        "stroke-width": "3",
+        "stroke-linecap": "round",
+        "vector-effect": "non-scaling-stroke"
+      });
+    }
+  }
+
+  function minerDrawCharts(points) {
+    var key = points.map(function (p) { return String(p.h); }).join(",");
+    var chart = document.getElementById("miner-chart");
+    var spark = document.getElementById("miner-spark");
+    var peak = 0;
+    var i;
+    var top;
+    if (key === minerChartKey) return;
+    minerChartKey = key;
+    if (chart) minerDrawSeries(chart, points, "chart");
+    if (spark) minerDrawSeries(spark, points, "spark");
+    for (i = 0; i < points.length; i++) if (points[i].h > peak) peak = points[i].h;
+    top = peak > 0 ? minerRate(peak) : null;
+    minerSetText("miner-chart-max", top ? top.compact : "0");
+  }
+
+  function minerPaint(drawChart) {
+    var loading = miner.loading && !miner.got;
+    var error = miner.failed && !miner.got;
+    var show = miner.got && !loading;
+    var view;
+    var updated;
+    var m5;
+    var h1;
+    var ago;
+    var count;
+    var addr;
+    var addrEl;
+    var copy;
+    var href;
+    var pool;
+    var pop;
+    var clock;
+    var workersBit;
+    if (miner.got && !miner.stale && minerPayloadStale(miner.data)) miner.stale = true;
+    minerShown("miner-loading", loading);
+    minerShown("miner-error", error);
+    minerShown("miner-data", show);
+    minerShown("miner-pill", show);
+    if (!show) {
+      updated = document.getElementById("miner-updated");
+      if (updated) {
+        updated.textContent = "";
+        updated.classList.remove("is-stale");
+      }
+      minerApplyBadge("", "offline");
+      minerApplyStatus("offline");
+      if (loading) {
+        minerSetText("miner-widget-rate", "\u2014");
+        minerSetText("miner-widget-sub", "Loading\u2026");
+        minerSetText("miner-widget-state", "\u2026");
+        minerApplyAria("Miner, loading");
+      } else {
+        minerSetText("miner-widget-rate", "\u2014");
+        minerSetText("miner-widget-sub", "Can't reach pool");
+        minerSetText("miner-widget-state", "No data");
+        minerApplyAria("Miner, can't reach pool");
+      }
+      if (drawChart !== false) minerDrawCharts([]);
+      return;
+    }
+    view = {
+      data: miner.data || {},
+      last: minerTime((miner.data || {}).lastShare),
+      points: minerHistory((miner.data || {}).history)
+    };
+    view.status = minerStatus(view.last);
+    view.hr = view.data.hashrate || {};
+    view.m1 = minerRate(view.hr.m1);
+    m5 = minerRate(view.hr.m5);
+    h1 = minerRate(view.hr.h1);
+    ago = minerAgo(view.last);
+    count = minerCount(view.data.workers);
+    minerSetText("miner-m1", view.m1 ? view.m1.text : "\u2014");
+    minerSetText("miner-m5", "5 min " + (m5 ? m5.text : "\u2014"));
+    minerSetText("miner-h1", "1 h " + (h1 ? h1.text : "\u2014"));
+    minerSetText("miner-last", ago);
+    minerSetText("miner-best", minerBest(view.data.bestShare));
+    minerSetText("miner-workers", count == null ? "\u2014" : String(count));
+    minerSetText("miner-worker", minerWorkerLabel(view.data.worker));
+    minerSetText("miner-odds", minerOddsLine(view.data));
+    minerSetText("miner-chart-summary", minerSummary(view.points));
+    addr = minerSafeAddr(view.data.address);
+    addrEl = document.getElementById("miner-address");
+    if (addrEl) {
+      addrEl.textContent = minerShortAddr(addr);
+      addrEl.title = addr;
+    }
+    copy = document.getElementById("miner-copy");
+    if (copy) copy.setAttribute("data-copy", addr);
+    href = MINER_POOL + addr;
+    pool = document.getElementById("miner-pool");
+    if (pool) pool.href = href;
+    pop = document.getElementById("miner-popout");
+    if (pop) pop.href = href;
+    updated = document.getElementById("miner-updated");
+    if (updated) {
+      clock = minerClock(miner.shownAt);
+      updated.textContent = clock ? ("Updated " + clock + (miner.stale ? " \u00b7 stale" : "")) : (miner.stale ? "Stale" : "");
+      updated.classList.toggle("is-stale", !!miner.stale);
+    }
+    minerApplyStatus(view.status);
+    minerApplyBadge(view.m1 ? view.m1.compact : "", view.status);
+    minerSetText("miner-widget-rate", view.m1 ? view.m1.text : "\u2014");
+    workersBit = count == null ? "" : " \u00b7 " + count + " worker" + (count === 1 ? "" : "s");
+    minerSetText("miner-widget-sub", "Last share " + ago + workersBit);
+    minerSetText("miner-widget-state", MINER_STATUS_LABEL[view.status]);
+    minerApplyAria("Miner, " + view.status + (view.m1 ? ", " + view.m1.words : ""));
+    if (drawChart !== false) minerDrawCharts(view.points);
+    /* The window is only as tall as its content, so center it once the figures arrive. */
+    var minerWin = document.getElementById("window-miner");
+    if (minerWin && minerWin.classList.contains("is-open") && !minerWin.classList.contains("is-max") && minerWin.dataset.moved !== "1" && minerWin.dataset.minerFit !== "1") {
+      minerWin.dataset.minerFit = "1";
+      if (isDesktop()) placeWindow(minerWin);
+    }
+  }
+
+  function minerRefresh(force) {
+    var seq;
+    if (!miner) return;
+    if (document.hidden && !force) return;
+    if (miner.busy && !force) return;
+    miner.busy = true;
+    seq = ++miner.seq;
+    if (!miner.got) {
+      miner.loading = true;
+      miner.failed = false;
+      minerPaint(true);
+    }
+    fetch(MINER_API, { cache: "no-store", headers: { Accept: "application/json" } })
+      .then(function (res) {
+        if (!res.ok) throw new Error("miner");
+        return res.json();
+      })
+      .then(function (data) {
+        if (seq !== miner.seq) return;
+        miner.data = data && typeof data === "object" ? data : {};
+        miner.got = true;
+        miner.failed = false;
+        miner.loading = false;
+        miner.stale = minerPayloadStale(miner.data);
+        miner.shownAt = minerTime(miner.data.updatedAt) || new Date();
+        minerPaint(true);
+      })
+      .catch(function () {
+        if (seq !== miner.seq) return;
+        miner.loading = false;
+        if (miner.got) miner.stale = true;
+        else miner.failed = true;
+        minerPaint(true);
+      })
+      .then(function () {
+        if (seq === miner.seq) miner.busy = false;
+      });
+  }
+
+  function minerArm() {
+    if (minerPoll) window.clearInterval(minerPoll);
+    if (minerTick) window.clearInterval(minerTick);
+    minerPoll = 0;
+    minerTick = 0;
+    if (document.hidden) return;
+    minerPoll = window.setInterval(function () { minerRefresh(false); }, 30000);
+    minerTick = window.setInterval(function () { if (!document.hidden) minerPaint(false); }, 1000);
+  }
+
+  function minerBoot() {
+    var retry = document.getElementById("miner-retry");
+    if (retry) retry.addEventListener("click", function () { minerRefresh(true); });
+    document.addEventListener("visibilitychange", function () {
+      if (document.hidden) {
+        minerArm();
+        return;
+      }
+      minerRefresh(false);
+      minerArm();
+    });
+    if (!document.hidden) minerRefresh(false);
+    minerArm();
+  }
+
   function modeFromHash() {
     return /^#resume\/game$/.test(window.location.hash) ? "game" : "";
   }
@@ -1395,6 +1913,7 @@
   if (startApp) openApp(startApp);
   else if (isDesktop()) openApp("about");
   else syncChrome();
+  minerBoot();
 
   window.addEventListener("hashchange", function () {
     var id = appFromHash();
