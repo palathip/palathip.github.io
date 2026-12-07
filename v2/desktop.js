@@ -1386,7 +1386,9 @@
      GET /v1/miner?period=1h|1d|1w|1m. Timestamps are epoch milliseconds.
      502 {"error":"upstream"} means the pool is unreachable.
      bestDiff, uptimeSec, odds30d, odds365d, period, and a per-period history
-     may be absent until that API ships. Missing numbers render as an em dash. */
+     may be absent until that API ships. Missing numbers render as an em dash.
+     workerList [{name, type, online, hashrate, bestDiff}] may be absent too.
+     Until it arrives, the Workers cell stays. */
   var MINER_API = "https://boombibu-api.vercel.app/v1/miner";
   var MINER_ADDR = "bc1qh4z460g6nsh630s9wyfh8zlweuykc5f97rtrr2";
   var MINER_POOL = "https://pool.bitronics.store/stats/";
@@ -1418,6 +1420,7 @@
   var minerPoll = 0;
   var minerTick = 0;
   var minerChartKey = "";
+  var minerRosterKey = "";
 
   function minerTrim(n) {
     var rounded = Math.round(n * 10) / 10;
@@ -1524,6 +1527,142 @@
     if (workers == null || workers === "") return null;
     var n = Number(workers);
     return isFinite(n) ? n : null;
+  }
+
+  function minerClean(value) {
+    if (value == null) return "";
+    return String(value).trim();
+  }
+
+  /* null when workerList has not shipped. An empty array is a real roster. */
+  function minerRoster(list) {
+    var rows = [];
+    var i;
+    var item;
+    var hashrate;
+    if (!Array.isArray(list)) return null;
+    for (i = 0; i < list.length; i++) {
+      item = list[i];
+      if (!item || typeof item !== "object") continue;
+      hashrate = item.hashrate == null || item.hashrate === "" ? null : Number(item.hashrate);
+      if (hashrate != null && !isFinite(hashrate)) hashrate = null;
+      rows.push({
+        name: minerClean(item.name) || "\u2014",
+        type: minerClean(item.type),
+        online: item.online === true,
+        hashrate: hashrate,
+        bestDiff: item.bestDiff,
+        index: i
+      });
+    }
+    rows.sort(function (a, b) {
+      var ah;
+      var bh;
+      if (a.online !== b.online) return a.online ? -1 : 1;
+      ah = a.hashrate == null ? -Infinity : a.hashrate;
+      bh = b.hashrate == null ? -Infinity : b.hashrate;
+      if (ah !== bh) return bh - ah;
+      return a.index - b.index;
+    });
+    return rows;
+  }
+
+  function minerWorkerRateText(row) {
+    var rate;
+    if (!row.online) return "\u2014";
+    rate = minerRate(row.hashrate);
+    return rate ? rate.text : "\u2014";
+  }
+
+  function minerWorkerBestText(row) {
+    var best;
+    if (!row.online) return "\u2014";
+    best = minerBest(row.bestDiff);
+    if (!best || best === "\u2014") return "\u2014";
+    return "best " + best;
+  }
+
+  function minerWorkerPhrase(count) {
+    var shown = (Math.abs(count - Math.round(count)) < 0.001) ? String(Math.round(count)) : minerTrim(count);
+    return shown + " worker" + (count === 1 ? "" : "s");
+  }
+
+  /* "2 workers" when every listed worker is online. "2/3 online" when any are not. */
+  function minerWidgetWorkers(data) {
+    var rows = minerRoster(data && data.workerList);
+    var total;
+    var online;
+    var i;
+    if (rows) {
+      total = rows.length;
+      online = 0;
+      for (i = 0; i < total; i++) if (rows[i].online) online += 1;
+      if (total > 0 && online < total) return online + "/" + total + " online";
+      return minerWorkerPhrase(total);
+    }
+    total = minerCount(data && data.workers);
+    if (total == null) return "";
+    return minerWorkerPhrase(total);
+  }
+
+  function minerRenderRoster(rows) {
+    var host = document.getElementById("miner-roster-list");
+    var key = rows.map(function (row) {
+      return row.index + "\t" + row.name + "\t" + row.type + "\t" + (row.online ? "1" : "0") + "\t" +
+        minerWorkerRateText(row) + "\t" + minerWorkerBestText(row);
+    }).join("\n");
+    var frag;
+    var i;
+    var row;
+    var li;
+    var dot;
+    var id;
+    var name;
+    var type;
+    var figs;
+    var rate;
+    var best;
+    minerSetText("miner-roster-k", "Workers (" + rows.length + ")");
+    if (!host || key === minerRosterKey) return;
+    minerRosterKey = key;
+    while (host.firstChild) host.removeChild(host.firstChild);
+    frag = document.createDocumentFragment();
+    for (i = 0; i < rows.length; i++) {
+      row = rows[i];
+      li = document.createElement("li");
+      li.className = "miner-roster-row" + (row.online ? "" : " is-offline");
+      dot = document.createElement("span");
+      dot.className = "miner-dot";
+      dot.setAttribute("data-status", row.online ? "online" : "offline");
+      dot.setAttribute("aria-hidden", "true");
+      id = document.createElement("span");
+      id.className = "miner-roster-id";
+      name = document.createElement("span");
+      name.className = "miner-roster-name";
+      name.textContent = row.name;
+      id.appendChild(name);
+      if (row.type) {
+        type = document.createElement("span");
+        type.className = "miner-roster-type";
+        type.textContent = row.type;
+        id.appendChild(type);
+      }
+      figs = document.createElement("span");
+      figs.className = "miner-roster-figs";
+      rate = document.createElement("span");
+      rate.className = "miner-roster-rate";
+      rate.textContent = minerWorkerRateText(row);
+      best = document.createElement("span");
+      best.className = "miner-roster-best";
+      best.textContent = minerWorkerBestText(row);
+      figs.appendChild(rate);
+      figs.appendChild(best);
+      li.appendChild(dot);
+      li.appendChild(id);
+      li.appendChild(figs);
+      frag.appendChild(li);
+    }
+    host.appendChild(frag);
   }
 
   function minerSafeAddr(addr) {
@@ -1906,7 +2045,10 @@
     var pool;
     var pop;
     var clock;
-    var workersBit;
+    var rows;
+    var metrics;
+    var workersCell;
+    var workerLine;
     if (miner.got && !miner.stale && minerPayloadStale(miner.data)) miner.stale = true;
     minerShown("miner-loading", loading);
     minerShown("miner-error", error);
@@ -1920,6 +2062,7 @@
       }
       minerApplyBadge("", "offline");
       minerApplyStatus("offline");
+      minerShown("miner-widget-workers", false);
       if (loading) {
         minerSetText("miner-widget-rate", "\u2014");
         minerSetText("miner-widget-sub", "Loading\u2026");
@@ -1955,6 +2098,14 @@
     minerSetText("miner-uptime", minerUptime(view.data.uptimeSec));
     minerSetText("miner-workers", count == null ? "\u2014" : String(count));
     minerSetText("miner-worker", minerWorkerLabel(view.data.worker));
+    rows = minerRoster(view.data.workerList);
+    metrics = document.querySelector("#miner-data .miner-metrics");
+    workersCell = document.querySelector("#miner-data .miner-stat-workers");
+    if (metrics) metrics.classList.toggle("has-roster", !!rows);
+    if (workersCell) workersCell.hidden = !!rows;
+    if (rows) minerRenderRoster(rows);
+    else minerRosterKey = "";
+    minerShown("miner-roster", !!rows);
     minerSetText("miner-odds", minerOddsLine(view.data));
     minerSetText("miner-chart-summary", minerSummary(view.points, minerAxisPeriod(miner.period, view.data.period, view.points)));
     minerShown("miner-chart-note", view.points.length < 3);
@@ -1980,10 +2131,12 @@
     minerApplyStatus(view.status);
     minerApplyBadge(view.m1 ? view.m1.compact : "", view.status);
     minerSetText("miner-widget-rate", view.m1 ? view.m1.text : "\u2014");
-    workersBit = count == null ? "" : " \u00b7 " + count + " worker" + (count === 1 ? "" : "s");
-    minerSetText("miner-widget-sub", "Last share " + ago + workersBit);
+    workerLine = minerWidgetWorkers(view.data);
+    minerSetText("miner-widget-workers", workerLine);
+    minerShown("miner-widget-workers", !!workerLine);
+    minerSetText("miner-widget-sub", "Last share " + ago);
     minerSetText("miner-widget-state", MINER_STATUS_LABEL[view.status]);
-    minerApplyAria("Miner, " + view.status + (view.m1 ? ", " + view.m1.words : ""));
+    minerApplyAria("Miner, " + view.status + (view.m1 ? ", " + view.m1.words : "") + (workerLine ? ", " + workerLine : ""));
     if (drawChart !== false) minerDrawCharts(view.points);
     /* The window is only as tall as its content, so center it once the figures arrive. */
     var minerWin = document.getElementById("window-miner");

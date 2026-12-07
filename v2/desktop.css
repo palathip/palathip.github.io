@@ -2331,6 +2331,21 @@ body.has-lightbox .dock {
 
 .miner-spark { width: 72px; height: 28px; flex: none; display: block; }
 
+.miner-widget-workers {
+  margin-top: 3px;
+  font-size: 12px;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+  color: rgba(255, 255, 255, 0.92);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.miner-widget-workers[hidden] { display: none; }
+
 .miner-widget-sub {
   margin-top: 4px;
   font-size: 11px;
@@ -2451,6 +2466,13 @@ body.has-lightbox .dock {
     "workers workers";
 }
 
+.miner-metrics.has-roster {
+  grid-template-areas:
+    "rate last"
+    "rate best"
+    "diff uptime";
+}
+
 .miner-stat { padding: 12px 14px 13px; min-width: 0; }
 .miner-stat-rate {
   grid-area: rate;
@@ -2464,6 +2486,86 @@ body.has-lightbox .dock {
 }
 .miner-stat-uptime { grid-area: uptime; box-shadow: inset 0 -0.5px 0 rgba(0, 0, 0, 0.1); }
 .miner-stat-workers { grid-area: workers; box-shadow: inset 0 -0.5px 0 rgba(0, 0, 0, 0.1); }
+.miner-stat-workers[hidden] { display: none; }
+
+.miner-roster {
+  padding: 10px 14px 2px;
+  box-shadow: inset 0 -0.5px 0 rgba(0, 0, 0, 0.1);
+}
+
+.miner-roster[hidden] { display: none; }
+
+.miner-roster-k { margin: 0 0 2px; }
+
+.miner-roster-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.miner-roster-row {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  column-gap: 8px;
+  align-items: center;
+  padding: 7px 0 8px;
+  box-shadow: inset 0 0.5px 0 rgba(0, 0, 0, 0.1);
+}
+
+.miner-roster-row:first-child { box-shadow: none; }
+
+.miner-roster-row .miner-dot { width: 7px; height: 7px; }
+
+.miner-roster-id { min-width: 0; }
+
+.miner-roster-name {
+  display: block;
+  overflow: hidden;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.miner-roster-type {
+  display: block;
+  margin-top: 1px;
+  overflow: hidden;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.miner-roster-figs { text-align: right; white-space: nowrap; }
+
+.miner-roster-rate {
+  display: block;
+  font-size: 13px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+}
+
+.miner-roster-best {
+  display: block;
+  margin-top: 1px;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.2;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.miner-roster-row.is-offline .miner-roster-id,
+.miner-roster-row.is-offline .miner-roster-figs { opacity: 0.72; }
 
 .miner-k {
   margin: 0 0 4px;
@@ -2668,6 +2770,13 @@ body.has-lightbox .dock {
       "last best"
       "diff uptime"
       "workers workers";
+  }
+
+  .miner-metrics.has-roster {
+    grid-template-areas:
+      "rate rate"
+      "last best"
+      "diff uptime";
   }
 
   .miner-stat-rate { box-shadow: inset 0 -0.5px 0 rgba(0, 0, 0, 0.1); }
