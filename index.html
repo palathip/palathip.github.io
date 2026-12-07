@@ -579,18 +579,36 @@
                   <p class="miner-k">Best share</p>
                   <p class="miner-v" id="miner-best">—</p>
                 </div>
+                <div class="miner-stat miner-stat-diff">
+                  <p class="miner-k">Best diff</p>
+                  <p class="miner-v" id="miner-diff">—</p>
+                </div>
+                <div class="miner-stat miner-stat-uptime">
+                  <p class="miner-k">Uptime</p>
+                  <p class="miner-v" id="miner-uptime">—</p>
+                </div>
                 <div class="miner-stat miner-stat-workers">
                   <p class="miner-k">Workers</p>
                   <p class="miner-v" id="miner-workers">—</p>
                   <p class="miner-sub" id="miner-worker">CYD · NerdMinerV2</p>
                 </div>
               </div>
+              <div class="miner-periods" id="miner-periods" role="tablist" aria-label="Hashrate period">
+                <button type="button" class="miner-period" role="tab" data-period="1h" aria-selected="true" aria-controls="miner-chart-summary" tabindex="0">1H</button>
+                <button type="button" class="miner-period" role="tab" data-period="1d" aria-selected="false" aria-controls="miner-chart-summary" tabindex="-1">1D</button>
+                <button type="button" class="miner-period" role="tab" data-period="1w" aria-selected="false" aria-controls="miner-chart-summary" tabindex="-1">1W</button>
+                <button type="button" class="miner-period" role="tab" data-period="1m" aria-selected="false" aria-controls="miner-chart-summary" tabindex="-1">1M</button>
+              </div>
               <div class="miner-chart-block">
-                <div class="miner-chart-y" aria-hidden="true"><span id="miner-chart-max">0</span><span>0</span></div>
-                <svg class="miner-chart" id="miner-chart" aria-hidden="true"></svg>
+                <div class="miner-chart-plot">
+                  <div class="miner-chart-y" aria-hidden="true"><span id="miner-chart-max">0</span><span>0</span></div>
+                  <svg class="miner-chart" id="miner-chart" aria-hidden="true"></svg>
+                </div>
+                <div class="miner-chart-x" id="miner-chart-x" aria-hidden="true"></div>
+                <p class="miner-chart-note" id="miner-chart-note" hidden>Collecting data…</p>
                 <p class="sr-only" id="miner-chart-summary"></p>
               </div>
-              <p class="miner-odds" id="miner-odds">— / 24 h</p>
+              <p class="miner-odds" id="miner-odds">— / 24 h · — / mo · — / yr</p>
             </div>
           </div>
           <div class="miner-foot">

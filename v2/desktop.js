@@ -1383,7 +1383,10 @@
   }
 
   /* Same host as GEN_FLIGHTS_API_BASE in gen-flights/api-config.js.
-     GET /v1/miner. Timestamps are epoch milliseconds. 502 {"error":"upstream"} means the pool is unreachable. */
+     GET /v1/miner?period=1h|1d|1w|1m. Timestamps are epoch milliseconds.
+     502 {"error":"upstream"} means the pool is unreachable.
+     bestDiff, uptimeSec, odds30d, odds365d, period, and a per-period history
+     may be absent until that API ships. Missing numbers render as an em dash. */
   var MINER_API = "https://boombibu-api.vercel.app/v1/miner";
   var MINER_ADDR = "bc1qh4z460g6nsh630s9wyfh8zlweuykc5f97rtrr2";
   var MINER_POOL = "https://pool.bitronics.store/stats/";
@@ -1397,6 +1400,9 @@
     { div: 1, suffix: "H/s", short: "", name: "hashes" }
   ];
   var MINER_STATUS_LABEL = { online: "Online", idle: "Idle", offline: "Offline" };
+  var MINER_PERIODS = ["1h", "1d", "1w", "1m"];
+  var MINER_PERIOD_KEY = "miner-period";
+  var MINER_PERIOD_WORD = { "1h": "hour", "1d": "day", "1w": "week", "1m": "month" };
   var miner = {
     data: null,
     got: false,
@@ -1405,7 +1411,9 @@
     stale: false,
     shownAt: null,
     busy: false,
-    seq: 0
+    seq: 0,
+    period: minerReadPeriod(),
+    shownPeriod: ""
   };
   var minerPoll = 0;
   var minerTick = 0;
@@ -1554,10 +1562,10 @@
   }
 
   function minerOddsLine(data) {
-    var line = minerOdds(data ? data.odds24h : null) + " / 24 h";
-    var net = data && data.network ? minerRate(data.network.hashrate) : null;
-    if (net) line += " \u00b7 network " + net.text;
-    return line;
+    data = data || {};
+    return minerOdds(data.odds24h) + " / 24 h \u00b7 " +
+      minerOdds(data.odds30d) + " / mo \u00b7 " +
+      minerOdds(data.odds365d) + " / yr";
   }
 
   function minerBest(value) {
@@ -1586,23 +1594,166 @@
     return n.toFixed(digits).replace(/0+$/, "").replace(/\.$/, "");
   }
 
+  /* 33000s → "9h 10m". 187200s → "2d 4h". A missing value stays an em dash. */
+  function minerUptime(value) {
+    var sec;
+    var days;
+    var hours;
+    var mins;
+    if (value == null || value === "") return "\u2014";
+    sec = Number(value);
+    if (!isFinite(sec) || sec < 0) return "\u2014";
+    sec = Math.floor(sec);
+    days = Math.floor(sec / 86400);
+    hours = Math.floor((sec % 86400) / 3600);
+    mins = Math.floor((sec % 3600) / 60);
+    if (days > 0) return hours > 0 ? days + "d " + hours + "h" : days + "d";
+    if (hours > 0) return mins > 0 ? hours + "h " + mins + "m" : hours + "h";
+    if (mins > 0) return mins + "m";
+    return sec + "s";
+  }
+
+  function minerKnownPeriod(value) {
+    return MINER_PERIODS.indexOf(value) >= 0 ? value : "";
+  }
+
+  function minerReadPeriod() {
+    var saved = "";
+    try { saved = localStorage.getItem(MINER_PERIOD_KEY) || ""; } catch (err) { saved = ""; }
+    return minerKnownPeriod(saved) || "1h";
+  }
+
+  function minerWritePeriod(period) {
+    try { localStorage.setItem(MINER_PERIOD_KEY, period); } catch (err) { /* storage may be blocked */ }
+  }
+
+  function minerSpan(points) {
+    var first = null;
+    var last = null;
+    var i;
+    for (i = 0; i < points.length; i++) {
+      if (points[i].ordered == null) continue;
+      if (first == null) first = points[i].ordered;
+      last = points[i].ordered;
+    }
+    if (first == null || last == null || last < first) return 0;
+    return last - first;
+  }
+
+  /* Trust period on the payload. Until that field ships, label a full series by its span
+     so an ignored ?period does not stamp "Dec 7" across a one-hour line. */
+  function minerAxisPeriod(requested, reported, points) {
+    var span;
+    if (minerKnownPeriod(reported)) return reported;
+    if (!points || points.length < 3) return requested;
+    span = minerSpan(points);
+    if (!span) return requested;
+    if (span <= 3 * 3600000) return "1h";
+    if (span <= 2 * 86400000) return "1d";
+    if (span <= 12 * 86400000) return "1w";
+    return "1m";
+  }
+
+  function minerAxisText(date, period) {
+    var day;
+    var hour;
+    if (period === "1m") return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    if (period === "1w") {
+      day = date.toLocaleDateString("en-US", { weekday: "short" });
+      hour = date.getHours();
+      return day + " " + (hour < 10 ? "0" : "") + hour;
+    }
+    return minerClock(date);
+  }
+
+  function minerAxisFrac(index, n) {
+    var w = 320;
+    var pad = 3;
+    if (n <= 1) return (w - pad) / w;
+    return (pad + (index / (n - 1)) * (w - pad * 2)) / w;
+  }
+
+  function minerAxisLabels(points, period) {
+    var timed = [];
+    var want;
+    var picks = [];
+    var used = {};
+    var i;
+    var idx;
+    var labels = [];
+    var text;
+    if (!points || !points.length) return labels;
+    for (i = 0; i < points.length; i++) {
+      if (points[i].ordered != null) timed.push({ i: i, t: points[i].ordered });
+    }
+    if (!timed.length) return labels;
+    want = Math.min(4, timed.length);
+    for (i = 0; i < want; i++) {
+      idx = want === 1 ? 0 : Math.round(i * (timed.length - 1) / (want - 1));
+      if (used[idx]) continue;
+      used[idx] = true;
+      picks.push(timed[idx]);
+    }
+    for (i = 0; i < picks.length; i++) {
+      text = minerAxisText(new Date(picks[i].t), period);
+      if (labels.length && labels[labels.length - 1].text === text) {
+        labels[labels.length - 1] = { text: text, frac: minerAxisFrac(picks[i].i, points.length) };
+        continue;
+      }
+      labels.push({ text: text, frac: minerAxisFrac(picks[i].i, points.length) });
+    }
+    return labels;
+  }
+
+  function minerAxisShift(frac, index, count) {
+    if (count === 1) {
+      if (frac > 0.75) return "translateX(-100%)";
+      if (frac < 0.25) return "translateX(0)";
+      return "translateX(-50%)";
+    }
+    if (index === 0) return "translateX(0)";
+    if (index === count - 1) return "translateX(-100%)";
+    return "translateX(-50%)";
+  }
+
+  function minerDrawAxis(points, period) {
+    var host = document.getElementById("miner-chart-x");
+    var labels;
+    var i;
+    var span;
+    if (!host) return;
+    while (host.firstChild) host.removeChild(host.firstChild);
+    labels = minerAxisLabels(points, period);
+    for (i = 0; i < labels.length; i++) {
+      span = document.createElement("span");
+      span.textContent = labels[i].text;
+      span.style.left = (labels[i].frac * 100) + "%";
+      span.style.transform = minerAxisShift(labels[i].frac, i, labels.length);
+      host.appendChild(span);
+    }
+  }
+
   function minerPayloadStale(data) {
     var t = minerTime(data && data.updatedAt);
     if (!t) return false;
     return Date.now() - t.getTime() > 3 * 60 * 1000;
   }
 
-  function minerSummary(points) {
+  function minerSummary(points, period) {
     var peak = 0;
     var i;
     var last;
     var top;
-    if (!points.length) return "No hashrate history for the last hour.";
+    var word = MINER_PERIOD_WORD[period] || "period";
+    var line;
+    if (!points.length) return "No hashrate history for the last " + word + ". Collecting data.";
     for (i = 0; i < points.length; i++) if (points[i].h > peak) peak = points[i].h;
     last = minerRate(points[points.length - 1].h);
     top = minerRate(peak);
-    return "Hashrate over the last hour, " + points.length + " samples. Latest " +
+    line = "Hashrate over the last " + word + ", " + points.length + " samples. Latest " +
       (last ? last.words : "unknown") + ", peak " + (top ? top.words : "unknown") + ".";
+    if (points.length < 3) line += " Collecting data.";
+    return line;
   }
 
   function minerSetText(id, text) {
@@ -1718,7 +1869,11 @@
   }
 
   function minerDrawCharts(points) {
-    var key = points.map(function (p) { return String(p.h); }).join(",");
+    var reported = miner.data && miner.data.period;
+    var axisPeriod = minerAxisPeriod(miner.period, reported, points);
+    var key = axisPeriod + "|" + points.map(function (p) {
+      return (p.ordered == null ? "" : p.ordered) + ":" + p.h;
+    }).join(",");
     var chart = document.getElementById("miner-chart");
     var spark = document.getElementById("miner-spark");
     var peak = 0;
@@ -1728,6 +1883,7 @@
     minerChartKey = key;
     if (chart) minerDrawSeries(chart, points, "chart");
     if (spark) minerDrawSeries(spark, points, "spark");
+    minerDrawAxis(points, axisPeriod);
     for (i = 0; i < points.length; i++) if (points[i].h > peak) peak = points[i].h;
     top = peak > 0 ? minerRate(peak) : null;
     minerSetText("miner-chart-max", top ? top.compact : "0");
@@ -1795,10 +1951,13 @@
     minerSetText("miner-h1", "1 h " + (h1 ? h1.text : "\u2014"));
     minerSetText("miner-last", ago);
     minerSetText("miner-best", minerBest(view.data.bestShare));
+    minerSetText("miner-diff", minerBest(view.data.bestDiff));
+    minerSetText("miner-uptime", minerUptime(view.data.uptimeSec));
     minerSetText("miner-workers", count == null ? "\u2014" : String(count));
     minerSetText("miner-worker", minerWorkerLabel(view.data.worker));
     minerSetText("miner-odds", minerOddsLine(view.data));
-    minerSetText("miner-chart-summary", minerSummary(view.points));
+    minerSetText("miner-chart-summary", minerSummary(view.points, minerAxisPeriod(miner.period, view.data.period, view.points)));
+    minerShown("miner-chart-note", view.points.length < 3);
     addr = minerSafeAddr(view.data.address);
     addrEl = document.getElementById("miner-address");
     if (addrEl) {
@@ -1834,19 +1993,44 @@
     }
   }
 
+  function minerEndpoint() {
+    return MINER_API + "?period=" + encodeURIComponent(miner.period);
+  }
+
+  function minerSyncTabs() {
+    var buttons = document.querySelectorAll("#miner-periods [data-period]");
+    var i;
+    var on;
+    for (i = 0; i < buttons.length; i++) {
+      on = buttons[i].getAttribute("data-period") === miner.period;
+      buttons[i].setAttribute("aria-selected", on ? "true" : "false");
+      buttons[i].tabIndex = on ? 0 : -1;
+    }
+  }
+
+  function minerSelectPeriod(next) {
+    if (!minerKnownPeriod(next) || next === miner.period) return;
+    miner.period = next;
+    minerWritePeriod(next);
+    minerSyncTabs();
+    minerRefresh(true);
+  }
+
   function minerRefresh(force) {
     var seq;
+    var period;
     if (!miner) return;
     if (document.hidden && !force) return;
     if (miner.busy && !force) return;
     miner.busy = true;
     seq = ++miner.seq;
+    period = miner.period;
     if (!miner.got) {
       miner.loading = true;
       miner.failed = false;
       minerPaint(true);
     }
-    fetch(MINER_API, { cache: "no-store", headers: { Accept: "application/json" } })
+    fetch(minerEndpoint(), { cache: "no-store", headers: { Accept: "application/json" } })
       .then(function (res) {
         if (!res.ok) throw new Error("miner");
         return res.json();
@@ -1859,13 +2043,24 @@
         miner.loading = false;
         miner.stale = minerPayloadStale(miner.data);
         miner.shownAt = minerTime(miner.data.updatedAt) || new Date();
+        miner.shownPeriod = period;
         minerPaint(true);
       })
       .catch(function () {
         if (seq !== miner.seq) return;
         miner.loading = false;
-        if (miner.got) miner.stale = true;
-        else miner.failed = true;
+        /* A period refetch that fails keeps the last good snapshot. Snap the
+           tab back so it does not claim a range the chart does not have. */
+        if (miner.got) {
+          miner.stale = true;
+          if (miner.shownPeriod && period !== miner.shownPeriod) {
+            miner.period = miner.shownPeriod;
+            minerWritePeriod(miner.period);
+            minerSyncTabs();
+          }
+        } else {
+          miner.failed = true;
+        }
         minerPaint(true);
       })
       .then(function () {
@@ -1885,7 +2080,34 @@
 
   function minerBoot() {
     var retry = document.getElementById("miner-retry");
+    var tabs = document.getElementById("miner-periods");
+    minerSyncTabs();
     if (retry) retry.addEventListener("click", function () { minerRefresh(true); });
+    if (tabs) {
+      tabs.addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-period]");
+        if (!btn || !tabs.contains(btn)) return;
+        minerSelectPeriod(btn.getAttribute("data-period"));
+      });
+      tabs.addEventListener("keydown", function (event) {
+        var buttons;
+        var i;
+        var idx = 0;
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "Home" && event.key !== "End") return;
+        buttons = Array.prototype.slice.call(tabs.querySelectorAll("[data-period]"));
+        if (!buttons.length) return;
+        for (i = 0; i < buttons.length; i++) {
+          if (buttons[i].getAttribute("aria-selected") === "true") idx = i;
+        }
+        if (event.key === "ArrowRight") idx = (idx + 1) % buttons.length;
+        else if (event.key === "ArrowLeft") idx = (idx + buttons.length - 1) % buttons.length;
+        else if (event.key === "Home") idx = 0;
+        else idx = buttons.length - 1;
+        event.preventDefault();
+        buttons[idx].focus();
+        minerSelectPeriod(buttons[idx].getAttribute("data-period"));
+      });
+    }
     document.addEventListener("visibilitychange", function () {
       if (document.hidden) {
         minerArm();

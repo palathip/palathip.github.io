@@ -2399,8 +2399,7 @@ body.has-lightbox .dock {
 .miner-updated.is-stale { color: #9a6200; }
 
 .miner-panel {
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
   display: flex;
   flex-direction: column;
   background: #fff;
@@ -2437,8 +2436,7 @@ body.has-lightbox .dock {
 #miner-data {
   display: flex;
   flex-direction: column;
-  flex: 1;
-  min-height: 0;
+  flex: 1 0 auto;
 }
 
 #miner-data[hidden] { display: none; }
@@ -2449,6 +2447,7 @@ body.has-lightbox .dock {
   grid-template-areas:
     "rate last"
     "rate best"
+    "diff uptime"
     "workers workers";
 }
 
@@ -2459,6 +2458,11 @@ body.has-lightbox .dock {
 }
 .miner-stat-last { grid-area: last; box-shadow: inset 0 -0.5px 0 rgba(0, 0, 0, 0.1); }
 .miner-stat-best { grid-area: best; box-shadow: inset 0 -0.5px 0 rgba(0, 0, 0, 0.1); }
+.miner-stat-diff {
+  grid-area: diff;
+  box-shadow: inset -0.5px 0 0 rgba(0, 0, 0, 0.1), inset 0 -0.5px 0 rgba(0, 0, 0, 0.1);
+}
+.miner-stat-uptime { grid-area: uptime; box-shadow: inset 0 -0.5px 0 rgba(0, 0, 0, 0.1); }
 .miner-stat-workers { grid-area: workers; box-shadow: inset 0 -0.5px 0 rgba(0, 0, 0, 0.1); }
 
 .miner-k {
@@ -2502,14 +2506,62 @@ body.has-lightbox .dock {
   overflow-wrap: anywhere;
 }
 
+.miner-periods {
+  display: flex;
+  gap: 2px;
+  margin: 10px 12px 8px;
+  padding: 2px;
+  border-radius: 9px;
+  background: #e5e5ea;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+}
+
+.miner-period {
+  flex: 1 1 0;
+  margin: 0;
+  min-height: 26px;
+  padding: 4px 0;
+  border: 0;
+  border-radius: 7px;
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+.miner-period:hover { color: var(--ink); }
+
+.miner-period[aria-selected="true"] {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12), 0 0 0 0.5px rgba(0, 0, 0, 0.04);
+}
+
+.miner-period:focus-visible {
+  outline: 2px solid #0a84ff;
+  outline-offset: 1px;
+  z-index: 1;
+}
+
 .miner-chart-block {
   position: relative;
   flex: none;
   display: flex;
-  align-items: stretch;
-  height: 132px;
+  flex-direction: column;
   padding: 8px 12px 8px 10px;
   box-shadow: inset 0 -0.5px 0 rgba(0, 0, 0, 0.1);
+}
+
+.miner-chart-plot {
+  position: relative;
+  display: flex;
+  align-items: stretch;
+  height: 112px;
 }
 
 .miner-chart-y {
@@ -2526,14 +2578,40 @@ body.has-lightbox .dock {
 
 .miner-chart {
   position: absolute;
-  top: 8px;
-  right: 12px;
-  bottom: 8px;
-  left: 48px;
-  width: calc(100% - 60px);
-  height: calc(100% - 16px);
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 38px;
+  width: auto;
+  height: auto;
   display: block;
 }
+
+.miner-chart-x {
+  position: relative;
+  height: 14px;
+  margin: 4px 0 0 38px;
+  font-size: 10px;
+  line-height: 14px;
+  color: #8e8e93;
+  font-variant-numeric: tabular-nums;
+}
+
+.miner-chart-x span {
+  position: absolute;
+  top: 0;
+  white-space: nowrap;
+}
+
+.miner-chart-note {
+  margin: 2px 0 0;
+  font-size: 11px;
+  line-height: 1.3;
+  text-align: center;
+  color: #8e8e93;
+}
+
+.miner-chart-note[hidden] { display: none; }
 
 .miner-odds {
   margin: 0;
@@ -2588,6 +2666,7 @@ body.has-lightbox .dock {
     grid-template-areas:
       "rate rate"
       "last best"
+      "diff uptime"
       "workers workers";
   }
 
@@ -2598,8 +2677,9 @@ body.has-lightbox .dock {
 
   .miner-rate { font-size: 36px; }
 
-  .miner-chart-block { flex: none; height: 84px; min-height: 0; }
-  .miner-chart { top: 6px; bottom: 6px; }
+  .miner-period { min-height: 40px; font-size: 13px; }
+  .miner-chart-block { flex: none; height: auto; min-height: 0; }
+  .miner-chart-plot { height: 76px; }
 
   .miner-foot { flex-wrap: wrap; }
   .miner-pool {
