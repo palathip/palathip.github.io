@@ -1230,7 +1230,7 @@
               next[a.key] = {
                 usd: Number(c.usd),
                 thb: c.thb != null ? Number(c.thb) : (usdToThb ? c.usd * usdToThb : null),
-                change: Number(c.usd_24h_change),
+                change: c.usd_24h_change == null ? NaN : Number(c.usd_24h_change),
                 high: old.high != null ? old.high : null,
                 low: old.low != null ? old.low : null
               };
@@ -1240,11 +1240,12 @@
         }, function () { return {}; });
     }
 
-    /* CoinGecko first (it also sets the THB rate). While the stream is down, Binance's REST
-       ticker keeps each price on the same market as its chart. */
+    /* CoinGecko first (it also sets the THB rate). Any pair the stream isn't covering gets
+       Binance's REST ticker, so its price stays on the same market as its chart. Right after the
+       socket opens, give it a moment to send before asking REST. */
     function fetchPrices() {
       return fetchCoinGecko().then(function (next) {
-        if (streamOpen()) return next;
+        if (streamOpen() && Date.now() - stream.openedAt < LIVE_STALE_MS) return next;
         var rest = ASSETS.filter(function (a) { return a.binance && !isLive(a.key); }).map(function (a) {
           return binanceQuote(a.binance).then(function (q) { next[a.key] = q; }, function () {});
         });
@@ -1314,7 +1315,7 @@
     var STREAM_HOSTS = ['wss://stream.binance.com:9443', 'wss://data-stream.binance.vision'];
     var BY_BINANCE = {};
     ASSETS.forEach(function (a) { if (a.binance) BY_BINANCE[a.binance] = a.key; });
-    var stream = { ws: null, host: 0, retry: 0, timer: 0, hideTimer: 0, paused: false, dirty: {}, frame: 0 };
+    var stream = { openedAt: 0, ws: null, host: 0, retry: 0, timer: 0, hideTimer: 0, paused: false, dirty: {}, frame: 0 };
 
     function isLive(key) {
       var q = quotes[key];
@@ -1333,6 +1334,7 @@
       catch (_) { reconnectLater(); return; }
       var gotData = false;
       stream.ws = ws;
+      ws.onopen = function () { stream.openedAt = Date.now(); };
       ws.onmessage = function (ev) {
         var t;
         try { t = JSON.parse(ev.data).data; } catch (_) { return; }
