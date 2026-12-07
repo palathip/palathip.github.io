@@ -2067,12 +2067,12 @@
         minerSetText("miner-widget-rate", "\u2014");
         minerSetText("miner-widget-sub", "Loading\u2026");
         minerSetText("miner-widget-state", "\u2026");
-        minerApplyAria("Miner, loading");
+        minerApplyAria("Lotto Miner, loading");
       } else {
         minerSetText("miner-widget-rate", "\u2014");
         minerSetText("miner-widget-sub", "Can't reach pool");
         minerSetText("miner-widget-state", "No data");
-        minerApplyAria("Miner, can't reach pool");
+        minerApplyAria("Lotto Miner, can't reach pool");
       }
       if (drawChart !== false) minerDrawCharts([]);
       return;
@@ -2136,7 +2136,7 @@
     minerShown("miner-widget-workers", !!workerLine);
     minerSetText("miner-widget-sub", "Last share " + ago);
     minerSetText("miner-widget-state", MINER_STATUS_LABEL[view.status]);
-    minerApplyAria("Miner, " + view.status + (view.m1 ? ", " + view.m1.words : "") + (workerLine ? ", " + workerLine : ""));
+    minerApplyAria("Lotto Miner, " + view.status + (view.m1 ? ", " + view.m1.words : "") + (workerLine ? ", " + workerLine : ""));
     if (drawChart !== false) minerDrawCharts(view.points);
     /* The window is only as tall as its content, so center it once the figures arrive. */
     var minerWin = document.getElementById("window-miner");

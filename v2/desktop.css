@@ -2238,8 +2238,19 @@ body.has-lightbox .dock {
   background: linear-gradient(180deg, #8b95a4 0%, #4d5766 54%, #2a313b 100%);
 }
 
-/* The badge sits on the corner of the squircle, so the glyph box cannot clip it. */
+/* The badge sits on the corner of the squircle, so the icon box cannot clip it.
+   The gloss ellipse is drawn past the viewBox (center y 6, radius y 16). Leaving
+   the art unclipped paints that ellipse as a square fringe across the rounded top. */
 .icon-miner { overflow: visible; }
+
+.icon-miner-face {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.menu-icon-miner { clip-path: inset(0 round 4px); }
 
 .miner-badge {
   position: absolute;
