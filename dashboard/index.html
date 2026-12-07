@@ -684,23 +684,28 @@
     /* 1 Thai baht weight = 15.244 g of 96.5% gold, so 15.244 × 0.965 / 31.1035 ≈ 0.473 troy oz of fine gold. */
     var GOLD_OZ_TO_BAHT = 0.473;
     var REFRESH_MS = 60 * 1000;
+    /* A streamed price older than this no longer counts as live, and the minute poll takes over again. */
+    var LIVE_STALE_MS = 15 * 1000;
     var narrowMq = window.matchMedia('(max-width: 759px)');
 
-    /* One list drives the sidebar, the detail pane, the converter and the charts. */
+    /* One list drives the sidebar, the detail pane, the converter and the charts.
+       Prices stream live from Binance (the same market the charts show); CoinGecko fills in
+       when Binance can't be reached, and always supplies the THB rate and the 7-day series. */
     var ASSETS = [
-      { key: 'gold', symbol: 'XAU', name: 'Gold', unitName: 'troy oz', cg: 'pax-gold', tv: 'OANDA:XAUUSD', pair: 'XAU/USD', icon: 'gold' },
-      { key: 'btc', symbol: 'BTC', name: 'Bitcoin', cg: 'bitcoin', tv: 'BINANCE:BTCUSDT', icon: 'btc' },
-      { key: 'eth', symbol: 'ETH', name: 'Ethereum', cg: 'ethereum', tv: 'BINANCE:ETHUSDT', icon: 'eth' },
-      { key: 'bnb', symbol: 'BNB', name: 'BNB', cg: 'binancecoin', tv: 'BINANCE:BNBUSDT', icon: 'bnb' },
-      { key: 'sol', symbol: 'SOL', name: 'Solana', cg: 'solana', tv: 'BINANCE:SOLUSDT', icon: 'sol' },
+      /* PAX Gold: a token backed 1:1 by a troy ounce of gold. It tracks spot gold closely but not exactly. */
+      { key: 'gold', symbol: 'PAXG', name: 'Gold', unitName: 'troy oz', cg: 'pax-gold', tv: 'BINANCE:PAXGUSDT', binance: 'PAXGUSDT', icon: 'gold' },
+      { key: 'btc', symbol: 'BTC', name: 'Bitcoin', cg: 'bitcoin', tv: 'BINANCE:BTCUSDT', binance: 'BTCUSDT', icon: 'btc' },
+      { key: 'eth', symbol: 'ETH', name: 'Ethereum', cg: 'ethereum', tv: 'BINANCE:ETHUSDT', binance: 'ETHUSDT', icon: 'eth' },
+      { key: 'bnb', symbol: 'BNB', name: 'BNB', cg: 'binancecoin', tv: 'BINANCE:BNBUSDT', binance: 'BNBUSDT', icon: 'bnb' },
+      { key: 'sol', symbol: 'SOL', name: 'Solana', cg: 'solana', tv: 'BINANCE:SOLUSDT', binance: 'SOLUSDT', icon: 'sol' },
       { key: 'pol', symbol: 'POL', name: 'Polygon', cg: 'polygon-ecosystem-token', cgAlt: ['polygon', 'matic-network'], tv: 'BINANCE:POLUSDT', binance: 'POLUSDT', icon: 'matic' },
-      { key: 'xrp', symbol: 'XRP', name: 'XRP', cg: 'ripple', tv: 'BINANCE:XRPUSDT', icon: 'xrp' },
-      { key: 'trx', symbol: 'TRX', name: 'TRON', cg: 'tron', tv: 'BINANCE:TRXUSDT', icon: 'trx' },
-      { key: 'xlm', symbol: 'XLM', name: 'Stellar', cg: 'stellar', tv: 'BINANCE:XLMUSDT', icon: 'xlm' },
-      { key: 'ada', symbol: 'ADA', name: 'Cardano', cg: 'cardano', tv: 'BINANCE:ADAUSDT', icon: 'ada' },
-      { key: 'avax', symbol: 'AVAX', name: 'Avalanche', cg: 'avalanche-2', tv: 'BINANCE:AVAXUSDT', icon: 'avax' },
-      /* Toncoin (TON) was renamed Gram (GRAM) in June 2026. If CoinGecko has no quote, use Binance GRAMUSDT. */
-      { key: 'ton', symbol: 'GRAM', name: 'Gram (was TON)', cg: 'the-open-network', tv: 'BINANCE:GRAMUSDT', binanceFallback: 'GRAMUSDT', icon: 'gram' }
+      { key: 'xrp', symbol: 'XRP', name: 'XRP', cg: 'ripple', tv: 'BINANCE:XRPUSDT', binance: 'XRPUSDT', icon: 'xrp' },
+      { key: 'trx', symbol: 'TRX', name: 'TRON', cg: 'tron', tv: 'BINANCE:TRXUSDT', binance: 'TRXUSDT', icon: 'trx' },
+      { key: 'xlm', symbol: 'XLM', name: 'Stellar', cg: 'stellar', tv: 'BINANCE:XLMUSDT', binance: 'XLMUSDT', icon: 'xlm' },
+      { key: 'ada', symbol: 'ADA', name: 'Cardano', cg: 'cardano', tv: 'BINANCE:ADAUSDT', binance: 'ADAUSDT', icon: 'ada' },
+      { key: 'avax', symbol: 'AVAX', name: 'Avalanche', cg: 'avalanche-2', tv: 'BINANCE:AVAXUSDT', binance: 'AVAXUSDT', icon: 'avax' },
+      /* Toncoin (TON) was renamed Gram (GRAM) in June 2026. */
+      { key: 'ton', symbol: 'GRAM', name: 'Gram (was TON)', cg: 'the-open-network', tv: 'BINANCE:GRAMUSDT', binance: 'GRAMUSDT', icon: 'gram' }
     ];
     var BY_KEY = {};
     ASSETS.forEach(function (a) { BY_KEY[a.key] = a; });
@@ -938,7 +943,10 @@
     function paintDetail(tick) {
       var a = BY_KEY[prefs.asset];
       var q = quotes[a.key];
-      el('detailIcon').innerHTML = iconHtml(a.icon);
+      if (el('detailIcon').dataset.key !== a.key) {
+        el('detailIcon').dataset.key = a.key;
+        el('detailIcon').innerHTML = iconHtml(a.icon);
+      }
       el('detailName').innerHTML = a.name + '<span class="muted">' + a.symbol + (a.unitName ? ' · per ' + a.unitName : '') + '</span>';
       el('chartLabel').textContent = pairOf(a) + ' · TradingView';
       el('chartLink').href = tradingViewPage(a);
@@ -967,7 +975,7 @@
           var before = q.usd / (1 + q.change / 100);
           var diff = q.usd - before;
           var diffText = primary(Math.abs(diff));
-          deltaEl.textContent = (diff >= 0 ? '+' : '−') + diffText + ' (' + fmtPct(q.change) + ') today';
+          deltaEl.textContent = (diff >= 0 ? '+' : '−') + diffText + ' (' + fmtPct(q.change) + ') 24h';
         } else {
           deltaEl.textContent = '';
         }
@@ -991,7 +999,7 @@
       el('convUnit').textContent = a.symbol;
       el('convUnitPick').hidden = !isGold;
       el('footnote').textContent = isGold
-        ? 'Type in any field and the others follow. Thai baht weight is spot price for 15.244 g at 96.5%; shop prices include a premium.'
+        ? 'Type in any field and the others follow. Gold is priced as PAX Gold (PAXG), a token backed by one troy ounce each, so it can sit slightly off spot gold. Thai baht weight is 15.244 g at 96.5%; shop prices include a premium.'
         : 'Type in any field and the others follow.';
       updateConverter(lastEdited);
     }
@@ -1157,12 +1165,17 @@
     function timeOf(d) { return d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' }); }
 
     function setStatus(state) {
+      /* While streaming, the minute poll runs quietly in the background. */
+      if (state === 'loading' && anyLive()) return;
       statusEl.dataset.state = state;
       refreshBtn.setAttribute('aria-busy', String(state === 'loading'));
       refreshBtn.disabled = state === 'loading';
-      if (state === 'loading') statusText.textContent = lastOk ? 'Updating…' : 'Loading prices…';
-      else if (state === 'live') statusText.textContent = 'Updated ' + timeOf(lastOk) + ' · every minute';
-      else statusText.textContent = lastOk ? "Couldn't refresh. Prices from " + timeOf(lastOk) + '.' : "Couldn't load prices. Try again.";
+      var text = '';
+      if (state === 'loading') text = lastOk ? 'Updating…' : 'Loading prices…';
+      else if (state === 'live') text = anyLive() ? 'Live · Binance' : 'Updated ' + timeOf(lastOk) + ' · every minute';
+      else text = lastOk ? "Couldn't refresh. Prices from " + timeOf(lastOk) + '.' : "Couldn't load prices. Try again.";
+      /* The status is a live region: only write when the words change, not on every tick. */
+      if (text && statusText.textContent !== text) statusText.textContent = text;
     }
 
     refreshBtn.addEventListener('click', function () { refresh(); });
@@ -1204,7 +1217,7 @@
       return c;
     }
 
-    function fetchPrices() {
+    function fetchCoinGecko() {
       return fetchJson('https://api.coingecko.com/api/v3/simple/price?ids=' + allIds() + '&vs_currencies=usd,thb&include_24hr_change=true')
         .then(function (data) {
           var btc = data.bitcoin;
@@ -1223,12 +1236,20 @@
               };
             }
           });
-          /* POL charts against Binance POLUSDT, so prefer that quote; GRAM falls back to it. */
-          var extra = ASSETS.filter(function (a) { return a.binance || (a.binanceFallback && !next[a.key]); }).map(function (a) {
-            return binanceQuote(a.binance || a.binanceFallback).then(function (q) { next[a.key] = q; }, function () {});
-          });
-          return Promise.all(extra).then(function () { return next; });
+          return next;
+        }, function () { return {}; });
+    }
+
+    /* CoinGecko first (it also sets the THB rate). While the stream is down, Binance's REST
+       ticker keeps each price on the same market as its chart. */
+    function fetchPrices() {
+      return fetchCoinGecko().then(function (next) {
+        if (streamOpen()) return next;
+        var rest = ASSETS.filter(function (a) { return a.binance && !isLive(a.key); }).map(function (a) {
+          return binanceQuote(a.binance).then(function (q) { next[a.key] = q; }, function () {});
         });
+        return Promise.all(rest).then(function () { return next; });
+      });
     }
 
     /* 24h high/low and the 7-day series. Optional: the page works without them. */
@@ -1263,8 +1284,13 @@
       loading = true;
       setStatus('loading');
       return fetchPrices().then(function (next) {
-        if (!Object.keys(next).length) throw new Error('empty');
-        Object.keys(next).forEach(function (k) { quotes[k] = next[k]; });
+        if (!Object.keys(next).length && !anyLive()) throw new Error('empty');
+        /* A streamed price is newer than anything polled, so polling never overwrites it. */
+        Object.keys(next).forEach(function (k) { if (!isLive(k)) quotes[k] = next[k]; });
+        ASSETS.forEach(function (a) {
+          var q = quotes[a.key];
+          if (q && q.fromBinance && usdToThb) q.thb = q.usd * usdToThb;
+        });
         lastOk = new Date();
         loading = false;
         publishPrices();
@@ -1276,22 +1302,117 @@
         loading = false;
         renderList();
         paintDetail(false);
-        setStatus('error');
+        setStatus(anyLive() ? 'live' : 'error');
       });
     }
 
     function tick() { if (!document.hidden) refresh(); }
+
+    /* ---------- Live stream ----------
+       One Binance WebSocket carries a 24h mini ticker for every pair, about once a second each.
+       Updates are batched to one paint per animation frame, so a hidden tab paints nothing. */
+    var STREAM_HOSTS = ['wss://stream.binance.com:9443', 'wss://data-stream.binance.vision'];
+    var BY_BINANCE = {};
+    ASSETS.forEach(function (a) { if (a.binance) BY_BINANCE[a.binance] = a.key; });
+    var stream = { ws: null, host: 0, retry: 0, timer: 0, hideTimer: 0, paused: false, dirty: {}, frame: 0 };
+
+    function isLive(key) {
+      var q = quotes[key];
+      return !!(q && q.liveAt && Date.now() - q.liveAt < LIVE_STALE_MS);
+    }
+
+    function anyLive() { return ASSETS.some(function (a) { return isLive(a.key); }); }
+
+    function streamOpen() { return !!(stream.ws && stream.ws.readyState === 1); }
+
+    function openStream() {
+      if (stream.ws || stream.paused || !('WebSocket' in window)) return;
+      var names = Object.keys(BY_BINANCE).map(function (s) { return s.toLowerCase() + '@miniTicker'; }).join('/');
+      var ws;
+      try { ws = new WebSocket(STREAM_HOSTS[stream.host] + '/stream?streams=' + names); }
+      catch (_) { reconnectLater(); return; }
+      var gotData = false;
+      stream.ws = ws;
+      ws.onmessage = function (ev) {
+        var t;
+        try { t = JSON.parse(ev.data).data; } catch (_) { return; }
+        var key = t && BY_BINANCE[t.s];
+        var usd = key ? parseFloat(t.c) : NaN;
+        if (!Number.isFinite(usd)) return;
+        var open = parseFloat(t.o);
+        var old = quotes[key] || {};
+        quotes[key] = {
+          usd: usd,
+          thb: usdToThb ? usd * usdToThb : null,
+          change: open > 0 ? (usd - open) / open * 100 : old.change,
+          high: parseFloat(t.h) || old.high,
+          low: parseFloat(t.l) || old.low,
+          fromBinance: true,
+          liveAt: Date.now()
+        };
+        gotData = true;
+        stream.retry = 0;
+        lastOk = new Date();
+        stream.dirty[key] = true;
+        if (!stream.frame) stream.frame = requestAnimationFrame(flushStream);
+      };
+      ws.onclose = function () {
+        if (stream.ws === ws) stream.ws = null;
+        /* If a host never sent anything it may be blocked here: try the other one next. */
+        if (!gotData) stream.host = (stream.host + 1) % STREAM_HOSTS.length;
+        if (stream.paused) return;
+        reconnectLater();
+        /* Once the streamed prices go stale, fall back to polling straight away. */
+        setTimeout(function () { if (!anyLive() && !document.hidden) refresh(); }, LIVE_STALE_MS + 500);
+      };
+    }
+
+    function reconnectLater() {
+      clearTimeout(stream.timer);
+      var delay = Math.min(60000, 2000 * Math.pow(2, stream.retry++));
+      stream.timer = setTimeout(openStream, delay);
+    }
+
+    function pauseStream() {
+      stream.paused = true;
+      clearTimeout(stream.timer);
+      if (stream.ws) { var ws = stream.ws; stream.ws = null; ws.close(); }
+    }
+
+    function resumeStream() {
+      stream.paused = false;
+      stream.retry = 0;
+      openStream();
+    }
+
+    function flushStream() {
+      stream.frame = 0;
+      var keys = Object.keys(stream.dirty);
+      stream.dirty = {};
+      keys.forEach(paintRow);
+      if (keys.indexOf(prefs.asset) >= 0) paintDetail(true);
+      publishPrices();
+      setStatus('live');
+    }
 
     /* ---------- Start ---------- */
     markCurrent();
     renderList();
     paintDetail(false);
     if (!narrowMq.matches) loadChart();
+    openStream();
     tick();
     setInterval(tick, REFRESH_MS);
-    /* Polling pauses in a hidden tab; catch up as soon as it is visible again. */
+    /* Polling pauses in a hidden tab, and the stream closes after 30 s hidden.
+       Both catch up as soon as the tab is visible again. */
     document.addEventListener('visibilitychange', function () {
-      if (!document.hidden && (!lastOk || Date.now() - lastOk.getTime() > REFRESH_MS)) tick();
+      clearTimeout(stream.hideTimer);
+      if (document.hidden) {
+        stream.hideTimer = setTimeout(pauseStream, 30 * 1000);
+        return;
+      }
+      if (stream.paused) resumeStream();
+      if (!lastOk || Date.now() - lastOk.getTime() > REFRESH_MS) tick();
     });
   })();
   </script>
