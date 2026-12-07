@@ -713,6 +713,8 @@
     }
 
     html.is-embed .chart-back svg { width: 14px; height: 14px; }
+    html.is-embed.shell-back .chart-back { display: none; }
+    html.is-embed.shell-back .chart-toolbar { padding-left: 16px; }
     html.is-embed .chart-back:hover { background: rgba(0, 98, 204, 0.1); }
     html.is-embed .chart-back:active { background: rgba(0, 98, 204, 0.16); }
 
@@ -1397,15 +1399,26 @@
       window.parent.postMessage({ source: 'dashboard-chart', open: !!open, symbol: quote ? quote.symbol : '' }, window.location.origin);
     }
 
+    /* On a phone the desktop shell shows its own Back button, which closes the chart first.
+       Hide ours then, so the screen has one Back. */
+    function shellHasBack() {
+      try {
+        var btn = window.parent !== window && window.parent.document.querySelector('#window-dashboard .mobile-back');
+        return !!(btn && btn.offsetParent !== null);
+      } catch (_) { return false; }
+    }
+
     function openChart(asset, from) {
       chartAsset = asset;
       returnFocus = from || null;
       if (IS_EMBED) {
+        var shellBack = shellHasBack();
+        document.documentElement.classList.toggle('shell-back', shellBack);
         chartStageIframe.src = chartUrl(asset);
         document.documentElement.classList.add('chart-open');
         document.body.style.overflow = 'hidden';
         publishChartChrome(true);
-        chartBack.focus();
+        if (!shellBack) chartBack.focus();
         return;
       }
       chartModalTitle.textContent = pairOf(asset) + ' chart';
