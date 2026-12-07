@@ -851,6 +851,104 @@
       color: #FFFFFF;
     }
 
+    /* Full-bleed chart inside the /v2 Dashboard window. The standalone page keeps the modal. */
+    .chart-stage { display: none; }
+
+    html.is-embed.chart-open .chart-stage {
+      display: flex;
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      flex-direction: column;
+      background: #fff;
+    }
+
+    html.is-embed .chart-toolbar {
+      flex: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      height: 32px;
+      padding: 0 12px 0 6px;
+      background: #f5f5f7;
+      border-bottom: 0.5px solid rgba(0, 0, 0, 0.12);
+      box-shadow: inset 0 0.5px 0 rgba(255, 255, 255, 0.9);
+    }
+
+    html.is-embed .chart-back {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 8px;
+      border: 0;
+      border-radius: 6px;
+      background: transparent;
+      color: #0062cc;
+      font: inherit;
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      cursor: pointer;
+    }
+
+    html.is-embed .chart-back:hover { background: rgba(0, 98, 204, 0.1); }
+    html.is-embed .chart-back:active { background: rgba(0, 98, 204, 0.16); }
+
+    html.is-embed .chart-back:focus-visible {
+      outline: 2px solid #0a84ff;
+      outline-offset: 1px;
+    }
+
+    html.is-embed .chart-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      overflow: hidden;
+      font-size: 13px;
+      letter-spacing: -0.011em;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      color: #1d1d1f;
+    }
+
+    html.is-embed .chart-symbol { font-weight: 600; }
+    html.is-embed .chart-price { font-weight: 500; }
+    html.is-embed .chart-pct { font-weight: 600; }
+    html.is-embed .chart-pct.negative { color: #c62828; }
+    html.is-embed .chart-pct.positive { color: #0f7b6c; }
+    html.is-embed .chart-pct.neutral { color: #6e6e73; }
+
+    html.is-embed .chart-stage-frame {
+      flex: 1;
+      min-height: 0;
+      background: #fff;
+    }
+
+    html.is-embed .chart-stage-frame iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: 0;
+      background: #fff;
+    }
+
+    @media (max-width: 760px) {
+      html.is-embed .chart-toolbar {
+        height: 44px;
+        padding: 0 12px 0 4px;
+      }
+
+      html.is-embed .chart-back {
+        height: 44px;
+        min-height: 44px;
+        padding: 0 10px;
+        font-size: 17px;
+      }
+
+      html.is-embed .chart-meta { font-size: 15px; }
+    }
+
     @media (max-width: 768px) {
       html.is-embed .main { padding: 16px 16px 24px; }
     }
@@ -1060,6 +1158,20 @@
     </div>
 
   </main>
+
+  <div class="chart-stage" id="chartStage">
+    <div class="chart-toolbar">
+      <button type="button" class="chart-back" id="chartBack">‹ Back</button>
+      <div class="chart-meta">
+        <span class="chart-symbol" id="chartSymbol"></span>
+        <span class="chart-price" id="chartPrice"></span>
+        <span class="chart-pct" id="chartPct" hidden></span>
+      </div>
+    </div>
+    <div class="chart-stage-frame">
+      <iframe id="chartStageIframe" title="Price chart" allowfullscreen></iframe>
+    </div>
+  </div>
 
   <!-- Chart Popup Modal -->
   <div class="chart-modal-overlay" id="chartModal" aria-hidden="true">
@@ -1294,6 +1406,7 @@
           } catch (_) { /* keep CoinGecko's result */ }
         }
         updatePrice(data['pax-gold'], 'gold-price', 'gold-change', 'gold-price-thb', true);
+        if (document.documentElement.classList.contains('chart-open')) publishChartChrome(true);
 
       } catch (err) {
         ['btc-price','eth-price','bnb-price','sol-price','pol-price','xrp-price','trx-price','xlm-price','ada-price','avax-price','ton-price','gold-price'].forEach(id => {
@@ -1393,21 +1506,102 @@
     document.getElementById('converterThb').addEventListener('input', () => updateConverter('thb'));
     document.getElementById('converterThb').addEventListener('change', () => updateConverter('thb'));
 
-    // แสดงกราฟใน popup modal
+    // Embedded in the desktop window, the chart fills that window. Elsewhere it stays a modal.
     const chartModal = document.getElementById('chartModal');
     const chartModalTitle = document.getElementById('chartModalTitle');
     const chartModalIframe = document.getElementById('chartModalIframe');
     const chartModalClose = document.getElementById('chartModalClose');
+    const chartStageIframe = document.getElementById('chartStageIframe');
+    const chartBack = document.getElementById('chartBack');
+    let chartCard = null;
 
-    function openChartModal(src, title) {
-      if (src && title) {
-        chartModalTitle.textContent = title;
-        /* Light charts when embedded in the light /v2 window. */
-        chartModalIframe.src = document.documentElement.classList.contains('is-embed') ? src.replace('theme=dark', 'theme=light') : src;
-        chartModal.classList.add('visible');
-        chartModal.setAttribute('aria-hidden', 'false');
-        document.body.style.overflow = 'hidden';
+    function chartSrcFor(src) {
+      return document.documentElement.classList.contains('is-embed') ? src.replace('theme=dark', 'theme=light') : src;
+    }
+
+    function assetName(card) {
+      const title = card.getAttribute('data-chart-title') || '';
+      const pair = title.match(/[A-Z0-9]{2,10}\/[A-Z]{2,10}/);
+      if (pair) return pair[0];
+      const name = card.querySelector('.coin-name');
+      return (name && name.textContent.trim()) || title;
+    }
+
+    function formatTileQuote(card) {
+      const symbol = assetName(card);
+      const priceEl = card.querySelector('.price-value');
+      const changeEl = card.querySelector('.price-change');
+      const rawPrice = priceEl ? priceEl.textContent.replace(/\s+/g, ' ').trim() : '';
+      const missing = !rawPrice || rawPrice.includes('...') || /unavailable/i.test(rawPrice) || !/\d/.test(rawPrice);
+      if (missing) return { symbol: symbol, price: '—', change: '', direction: 'flat' };
+      const price = rawPrice.replace(/\$/g, '').trim();
+      let change = '';
+      let direction = 'flat';
+      if (changeEl) {
+        const match = changeEl.textContent.replace(/24h/gi, '').match(/([+\-−]?\d+(?:\.\d+)?)\s*%/);
+        if (match) {
+          const num = Number(match[1].replace('−', '-'));
+          if (Number.isFinite(num)) {
+            direction = num < 0 ? 'down' : num > 0 ? 'up' : 'flat';
+            const body = Math.abs(num).toFixed(2) + '%';
+            change = (num < 0 ? '−' : num > 0 ? '+' : '') + body;
+          }
+        }
       }
+      return { symbol: symbol, price: price, change: change, direction: direction };
+    }
+
+    function paintChartQuote(quote) {
+      const symbolEl = document.getElementById('chartSymbol');
+      const priceEl = document.getElementById('chartPrice');
+      const pctEl = document.getElementById('chartPct');
+      if (symbolEl) symbolEl.textContent = quote.symbol;
+      if (priceEl) priceEl.textContent = quote.price;
+      if (!pctEl) return;
+      pctEl.textContent = quote.change;
+      pctEl.hidden = !quote.change;
+      pctEl.className = 'chart-pct ' + (quote.direction === 'up' ? 'positive' : quote.direction === 'down' ? 'negative' : 'neutral');
+    }
+
+    function publishChartChrome(open) {
+      const quote = chartCard ? formatTileQuote(chartCard) : null;
+      if (open && quote) paintChartQuote(quote);
+      if (window.parent === window) return;
+      window.parent.postMessage({
+        source: 'dashboard-chart',
+        open: !!open,
+        symbol: quote ? quote.symbol : ''
+      }, window.location.origin);
+    }
+
+    function openChartStage(src, card) {
+      chartCard = card || chartCard;
+      chartStageIframe.src = chartSrcFor(src);
+      document.documentElement.classList.add('chart-open');
+      document.body.style.overflow = 'hidden';
+      publishChartChrome(true);
+    }
+
+    function closeChartStage() {
+      document.documentElement.classList.remove('chart-open');
+      chartStageIframe.src = '';
+      chartCard = null;
+      document.body.style.overflow = '';
+      publishChartChrome(false);
+    }
+
+    function openChartModal(src, title, card) {
+      if (!src) return;
+      if (document.documentElement.classList.contains('is-embed')) {
+        openChartStage(src, card);
+        return;
+      }
+      if (!title) return;
+      chartModalTitle.textContent = title;
+      chartModalIframe.src = chartSrcFor(src);
+      chartModal.classList.add('visible');
+      chartModal.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
     }
 
     function closeChartModal() {
@@ -1421,15 +1615,22 @@
     chartModal.addEventListener('click', (e) => {
       if (e.target === chartModal) closeChartModal();
     });
+    if (chartBack) chartBack.addEventListener('click', closeChartStage);
+    window.addEventListener('message', (event) => {
+      if (event.origin !== window.location.origin) return;
+      if (event.data && event.data.source === 'dashboard-chart-back') closeChartStage();
+    });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && chartModal.classList.contains('visible')) closeChartModal();
+      if (e.key !== 'Escape') return;
+      if (chartModal.classList.contains('visible')) closeChartModal();
+      if (document.documentElement.classList.contains('chart-open')) closeChartStage();
     });
 
     document.querySelectorAll('.price-card-compact[data-chart-src]').forEach(card => {
       card.addEventListener('click', () => {
         const src = card.getAttribute('data-chart-src');
         const title = card.getAttribute('data-chart-title');
-        openChartModal(src, title);
+        openChartModal(src, title, card);
       });
       card.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
