@@ -505,6 +505,15 @@
     }
   });
 
+  var dashboardChartOpen = false;
+
+  function closeDashboardChart() {
+    var frame = document.querySelector("#window-dashboard .app-frame");
+    if (frame && frame.contentWindow) {
+      frame.contentWindow.postMessage({ source: "dashboard-chart-back" }, window.location.origin);
+    }
+  }
+
   document.addEventListener("keydown", function (event) {
     if (event.key !== "Escape") return;
     if (lightboxOpen()) {
@@ -514,6 +523,11 @@
     }
     var win = frontWindow();
     if (!win) return;
+    if (dashboardChartOpen && win.id === "window-dashboard") {
+      event.preventDefault();
+      closeDashboardChart();
+      return;
+    }
     event.preventDefault();
     closeApp(win);
   });
@@ -2303,6 +2317,16 @@
   else if (isDesktop()) openApp("about");
   else syncChrome();
   minerBoot();
+
+  /* The embedded dashboard asks the window title to name the open chart. */
+  window.addEventListener("message", function (event) {
+    if (event.origin !== window.location.origin) return;
+    var data = event.data;
+    var title = document.getElementById("title-dashboard");
+    if (!data || data.source !== "dashboard-chart" || !title) return;
+    dashboardChartOpen = !!data.open;
+    title.textContent = data.open && data.symbol ? "Dashboard — " + data.symbol : "Dashboard";
+  });
 
   window.addEventListener("hashchange", function () {
     var id = appFromHash();
