@@ -1387,6 +1387,8 @@
      502 {"error":"upstream"} means the pool is unreachable.
      bestDiff, uptimeSec, odds30d, odds365d, period, and a per-period history
      may be absent until that API ships. Missing numbers render as an em dash.
+     Best diff uses bestDiff, or bestShare when bestDiff is null.
+     Block height is network.blockHeight; a missing network or height is an em dash.
      workerList [{name, type, online, hashrate, bestDiff}] may be absent too.
      Until it arrives, the Workers cell stays. */
   var MINER_API = "https://boombibu-api.vercel.app/v1/miner";
@@ -1731,6 +1733,18 @@
     if (abs >= 1) return String(Math.round(n * 100) / 100);
     digits = Math.max(2, Math.min(6, 3 - Math.floor(Math.log(abs) / Math.LN10)));
     return n.toFixed(digits).replace(/0+$/, "").replace(/\.$/, "");
+  }
+
+  /* 979167 → "979,167". A missing network or blockHeight stays an em dash. */
+  function minerBlockHeight(network) {
+    var n;
+    var whole;
+    if (!network || typeof network !== "object") return "\u2014";
+    if (network.blockHeight == null || network.blockHeight === "") return "\u2014";
+    n = Number(network.blockHeight);
+    if (!isFinite(n)) return "\u2014";
+    whole = String(Math.round(Math.abs(n))).replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+    return n < 0 ? "-" + whole : whole;
   }
 
   /* 33000s → "9h 10m". 187200s → "2d 4h". A missing value stays an em dash. */
@@ -2093,8 +2107,8 @@
     minerSetText("miner-m5", "5 min " + (m5 ? m5.text : "\u2014"));
     minerSetText("miner-h1", "1 h " + (h1 ? h1.text : "\u2014"));
     minerSetText("miner-last", ago);
-    minerSetText("miner-best", minerBest(view.data.bestShare));
-    minerSetText("miner-diff", minerBest(view.data.bestDiff));
+    minerSetText("miner-diff", minerBest(view.data.bestDiff == null ? view.data.bestShare : view.data.bestDiff));
+    minerSetText("miner-height", minerBlockHeight(view.data.network));
     minerSetText("miner-uptime", minerUptime(view.data.uptimeSec));
     minerSetText("miner-workers", count == null ? "\u2014" : String(count));
     minerSetText("miner-worker", minerWorkerLabel(view.data.worker));
