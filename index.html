@@ -368,6 +368,7 @@
           <span class="miner-widget-rate" id="miner-widget-rate">—</span>
           <svg class="miner-spark" id="miner-spark" aria-hidden="true"></svg>
         </span>
+        <span class="miner-widget-workers" id="miner-widget-workers" hidden></span>
         <span class="miner-widget-sub" id="miner-widget-sub">Loading…</span>
         <span class="miner-widget-status"><span class="miner-dot" id="miner-widget-dot" data-miner-dot data-status="offline"></span><span id="miner-widget-state">…</span></span>
       </button>
@@ -593,6 +594,10 @@
                   <p class="miner-sub" id="miner-worker">CYD · NerdMinerV2</p>
                 </div>
               </div>
+              <section class="miner-roster" id="miner-roster" hidden aria-labelledby="miner-roster-k">
+                <p class="miner-k miner-roster-k" id="miner-roster-k">Workers (0)</p>
+                <ul class="miner-roster-list" id="miner-roster-list"></ul>
+              </section>
               <div class="miner-periods" id="miner-periods" role="tablist" aria-label="Hashrate period">
                 <button type="button" class="miner-period" role="tab" data-period="1h" aria-selected="true" aria-controls="miner-chart-summary" tabindex="0">1H</button>
                 <button type="button" class="miner-period" role="tab" data-period="1d" aria-selected="false" aria-controls="miner-chart-summary" tabindex="-1">1D</button>
