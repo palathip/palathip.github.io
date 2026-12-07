@@ -250,6 +250,12 @@
     win.addEventListener("click", function (event) {
       var button = event.target.closest("[data-action]");
       if (!button || !win.contains(button)) return;
+      /* On a phone the Back button first leaves an open dashboard chart, then the app. */
+      if (button.dataset.action === "close" && button.classList.contains("mobile-back") &&
+          dashboardChartOpen && win.id === "window-dashboard") {
+        closeDashboardChart();
+        return;
+      }
       if (button.dataset.action === "close") closeApp(win);
       if (button.dataset.action === "minimize") minimizeApp(win);
       if (button.dataset.action === "maximize") toggleMax(win);
