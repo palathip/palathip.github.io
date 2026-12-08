@@ -29,6 +29,14 @@ The private API lives in another repo (`palathip/boombibu-api`). Never add `/bac
 - `renderResume()` builds both the classic HTML and `gameSections`, so the game reads the same data. Experience is split into one terminal per job; a Contact stage is appended at the end.
 - The Game/Classic button is `#resume-mode` in the Resume titlebar. Share links always point at `/#resume`, the classic view.
 
+## QR Payment window
+
+- One channel at a time behind a segmented control (`.pay-tab`, `role="tablist"`). `/#qr/kbank` and `/#qr/make` open a channel; the last choice is kept in `localStorage` (`qr-channel`).
+- Each `.pay-panel` is `display: contents`, so its QR, facts and actions sit straight in the `.pay` grid next to the shared how-to.
+- Save QR downloads on desktop and opens the share sheet on touch screens (it has Save Image). The how-to steps switch on `(pointer: coarse)`.
+- Copy buttons copy the account number as digits only, which bank apps accept.
+- Colours come from the slip: Thai QR navy for actions and focus, the bank hue only on the selected tab. Keep red off this window.
+
 ## Resume game (`v2/resume-game.js`)
 
 - Exposes `window.ResumeGame.mount(host, { sections, isActive, reducedMotion })` and `ResumeGame.focus(host)`.

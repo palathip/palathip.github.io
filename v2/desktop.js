@@ -941,6 +941,122 @@
   }
 
 
+  /* ---------- QR Payment: channel tabs, save, enlarge ---------- */
+  var payWindow = document.getElementById("window-qr");
+  var payTabs = Array.prototype.slice.call(document.querySelectorAll("#window-qr .pay-tab"));
+  var payStatus = document.querySelector("#window-qr .pay-status");
+  var PAY_KEY = "qr-channel";
+
+  function payAnnounce(text) {
+    if (!payStatus) return;
+    payStatus.textContent = "";
+    window.setTimeout(function () { payStatus.textContent = text; }, 30);
+  }
+
+  function selectPayChannel(channel, focusTab) {
+    var tab = payTabs.filter(function (t) { return t.dataset.channel === channel; })[0];
+    if (!tab) return;
+    payTabs.forEach(function (t) {
+      var on = t === tab;
+      t.setAttribute("aria-selected", on ? "true" : "false");
+      t.tabIndex = on ? 0 : -1;
+      var panel = document.getElementById(t.getAttribute("aria-controls"));
+      if (panel) panel.hidden = !on;
+    });
+    if (focusTab) tab.focus();
+    try { window.localStorage.setItem(PAY_KEY, channel); } catch (err) { /* private mode */ }
+  }
+
+  function payChannelFromHash() {
+    var m = /^#qr\/([a-z]+)$/.exec(window.location.hash);
+    return m ? m[1] : "";
+  }
+
+  payTabs.forEach(function (tab, index) {
+    tab.addEventListener("click", function () { selectPayChannel(tab.dataset.channel, false); });
+    tab.addEventListener("keydown", function (event) {
+      var next = null;
+      if (event.key === "ArrowRight" || event.key === "ArrowDown") next = payTabs[(index + 1) % payTabs.length];
+      else if (event.key === "ArrowLeft" || event.key === "ArrowUp") next = payTabs[(index - 1 + payTabs.length) % payTabs.length];
+      else if (event.key === "Home") next = payTabs[0];
+      else if (event.key === "End") next = payTabs[payTabs.length - 1];
+      if (!next) return;
+      event.preventDefault();
+      selectPayChannel(next.dataset.channel, true);
+    });
+  });
+
+  (function () {
+    var saved = "";
+    try { saved = window.localStorage.getItem(PAY_KEY) || ""; } catch (err) { saved = ""; }
+    selectPayChannel(payChannelFromHash() || saved || "kbank", false);
+  })();
+
+  function fetchImageBlob(url) {
+    return fetch(url).then(function (response) {
+      if (!response.ok) throw new Error("save");
+      return response.blob();
+    });
+  }
+
+  function downloadBlob(blob, name) {
+    var objectUrl = URL.createObjectURL(blob);
+    var link = document.createElement("a");
+    link.href = objectUrl;
+    link.download = name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 1000);
+  }
+
+  /* On a phone, Save goes through the share sheet: it has "Save Image", which puts the slip in
+     Photos where the bank app's scanner can pick it. Desktops get a plain download. */
+  function saveQrImage(url, name, label) {
+    var touch = window.matchMedia && window.matchMedia("(pointer: coarse)").matches;
+    return fetchImageBlob(url).then(function (blob) {
+      var file = null;
+      try { file = new File([blob], name, { type: blob.type || "image/png" }); } catch (err) { file = null; }
+      if (touch && file && navigator.canShare && navigator.canShare({ files: [file] })) {
+        return navigator.share({ files: [file], title: label }).then(function () {
+          return "shared";
+        }, function (err) {
+          if (err && err.name === "AbortError") return "cancelled";
+          downloadBlob(blob, name);
+          return "saved";
+        });
+      }
+      downloadBlob(blob, name);
+      return "saved";
+    }).catch(function () {
+      window.open(url, "_blank", "noopener");
+      return "opened";
+    });
+  }
+
+  if (payWindow) {
+    payWindow.addEventListener("click", function (event) {
+      var save = event.target.closest("[data-pay-save]");
+      var zoom = event.target.closest("[data-pay-zoom]");
+      if (!save && !zoom) return;
+      var panel = event.target.closest(".pay-panel");
+      var img = panel && panel.querySelector(".pay-qr");
+      if (!img) return;
+      if (zoom) {
+        openLightbox(qrTriggers.indexOf(img), zoom);
+        return;
+      }
+      if (save.getAttribute("aria-busy") === "true") return;
+      var url = img.currentSrc || img.getAttribute("src");
+      var label = "QR " + (img.getAttribute("data-channel") || "Payment");
+      save.setAttribute("aria-busy", "true");
+      saveQrImage(url, filenameFromSrc(url), label).then(function (result) {
+        save.removeAttribute("aria-busy");
+        if (result === "saved") payAnnounce("บันทึก " + label + " แล้ว");
+      });
+    });
+  }
+
   /* QR Payment lightbox: enlarge a slip, step between the two, and save the image. */
   var lightbox = document.getElementById("qr-lightbox");
   var lightboxImg = document.getElementById("qr-lightbox-image");
@@ -976,6 +1092,8 @@
     lightboxImg.src = src;
     lightboxImg.alt = trigger.alt || name;
     lightbox.setAttribute("aria-label", name);
+    var panel = trigger.closest(".pay-panel");
+    if (panel) selectPayChannel(panel.dataset.channel, false);
     lightboxSave.href = src;
     lightboxSave.setAttribute("download", filenameFromSrc(src));
     lightbox.classList.add("is-open");
@@ -1033,21 +1151,7 @@
       if (!url || url === "#") return;
       event.preventDefault();
       var name = lightboxSave.getAttribute("download") || filenameFromSrc(url);
-      fetch(url).then(function (response) {
-        if (!response.ok) throw new Error("save");
-        return response.blob();
-      }).then(function (blob) {
-        var objectUrl = URL.createObjectURL(blob);
-        var link = document.createElement("a");
-        link.href = objectUrl;
-        link.download = name;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        window.setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 1000);
-      }).catch(function () {
-        window.open(url, "_blank", "noopener");
-      });
+      saveQrImage(url, name, lightbox.getAttribute("aria-label") || "QR Payment");
     });
 
     lightbox.addEventListener("touchstart", function (event) {
@@ -2653,6 +2757,7 @@
   window.addEventListener("hashchange", function () {
     var id = appFromHash();
     if (id) openApp(id);
+    if (id === "qr" && payChannelFromHash()) selectPayChannel(payChannelFromHash(), false);
     if (id === "resume") setResumeMode(modeFromHash() || "classic", false);
   });
 
