@@ -1966,6 +1966,83 @@
     }
   }
 
+  /* Monotone cubic in x, the same curve as d3 curveMonotoneX (Fritsch–Carlson / Steffen).
+     Points are already in pixel space. The series itself is not smoothed or averaged. */
+  function minerMonotonePath(points) {
+    var n;
+    var i;
+    var x;
+    var y;
+    var x0;
+    var y0;
+    var x1;
+    var y1;
+    var t0;
+    var t1;
+    var state;
+    var d;
+    function num(v) {
+      return (+v).toFixed(1);
+    }
+    function sign(v) {
+      return v < 0 ? -1 : 1;
+    }
+    function slope3(ax0, ay0, ax1, ay1, ax2, ay2) {
+      var h0 = ax1 - ax0;
+      var h1 = ax2 - ax1;
+      var s0 = (ay1 - ay0) / (h0 || (h1 < 0 && -0));
+      var s1 = (ay2 - ay1) / (h1 || (h0 < 0 && -0));
+      var p = (s0 * h1 + s1 * h0) / (h0 + h1);
+      return (sign(s0) + sign(s1)) * Math.min(Math.abs(s0), Math.abs(s1), 0.5 * Math.abs(p)) || 0;
+    }
+    function slope2(ax0, ay0, ax1, ay1, t) {
+      var h = ax1 - ax0;
+      return h ? (3 * (ay1 - ay0) / h - t) / 2 : t;
+    }
+    function bezier(ax0, ay0, ax1, ay1, ta, tb) {
+      var dx = (ax1 - ax0) / 3;
+      return "C" + num(ax0 + dx) + " " + num(ay0 + dx * ta) +
+        " " + num(ax1 - dx) + " " + num(ay1 - dx * tb) +
+        " " + num(ax1) + " " + num(ay1);
+    }
+    if (!points || !points.length) return "";
+    n = points.length;
+    d = "";
+    state = 0;
+    t0 = NaN;
+    x0 = NaN;
+    y0 = NaN;
+    x1 = NaN;
+    y1 = NaN;
+    for (i = 0; i < n; i++) {
+      x = +points[i][0];
+      y = +points[i][1];
+      if (x === x1 && y === y1) continue;
+      t1 = NaN;
+      if (state === 0) {
+        state = 1;
+        d += "M" + num(x) + " " + num(y);
+      } else if (state === 1) {
+        state = 2;
+      } else if (state === 2) {
+        state = 3;
+        t1 = slope3(x0, y0, x1, y1, x, y);
+        d += bezier(x0, y0, x1, y1, slope2(x0, y0, x1, y1, t1), t1);
+      } else {
+        t1 = slope3(x0, y0, x1, y1, x, y);
+        d += bezier(x0, y0, x1, y1, t0, t1);
+      }
+      x0 = x1;
+      y0 = y1;
+      x1 = x;
+      y1 = y;
+      t0 = t1;
+    }
+    if (state === 2) d += "L" + num(x1) + " " + num(y1);
+    else if (state === 3) d += bezier(x0, y0, x1, y1, t0, slope2(x0, y0, x1, y1, t0));
+    return d;
+  }
+
   function minerDrawSeries(svg, points, mode) {
     var spark = mode === "spark";
     var w = spark ? 72 : 320;
@@ -1977,21 +2054,24 @@
     var yMax;
     var coords = [];
     var n;
-    var d = "";
+    var d;
     var base;
     var area;
+    var gradId;
+    var defs;
+    var grad;
     var stroke = spark ? "#ffffff" : "#C4784A";
-    var fill = spark ? "rgba(255,255,255,0.22)" : "rgba(196,120,74,0.18)";
+    var fillColor = spark ? "#ffffff" : "#C4784A";
     while (svg.firstChild) svg.removeChild(svg.firstChild);
     svg.setAttribute("viewBox", "0 0 " + w + " " + h);
     svg.setAttribute("preserveAspectRatio", spark ? "xMidYMid meet" : "none");
-    function el(name, attrs) {
+    function el(name, attrs, parent) {
       var node = document.createElementNS(ns, name);
       var key;
       for (key in attrs) {
         if (Object.prototype.hasOwnProperty.call(attrs, key)) node.setAttribute(key, attrs[key]);
       }
-      svg.appendChild(node);
+      (parent || svg).appendChild(node);
       return node;
     }
     n = points.length;
@@ -2005,13 +2085,22 @@
       ]);
     }
     if (n === 1) coords = [[pad, coords[0][1]], [w - pad, coords[0][1]]];
-    for (i = 0; i < coords.length; i++) {
-      d += (i ? "L" : "M") + coords[i][0].toFixed(1) + " " + coords[i][1].toFixed(1);
-    }
+    d = minerMonotonePath(coords);
     base = h - pad;
     area = d + "L" + coords[coords.length - 1][0].toFixed(1) + " " + base.toFixed(1) +
       "L" + coords[0][0].toFixed(1) + " " + base.toFixed(1) + "Z";
-    el("path", { d: area, fill: fill });
+    gradId = (svg.id || (spark ? "spark" : "chart")) + "-fill";
+    defs = el("defs");
+    grad = el("linearGradient", {
+      id: gradId,
+      x1: "0",
+      y1: "0",
+      x2: "0",
+      y2: "1"
+    }, defs);
+    el("stop", { offset: "0", "stop-color": fillColor, "stop-opacity": spark ? "0.22" : "0.28" }, grad);
+    el("stop", { offset: "1", "stop-color": fillColor, "stop-opacity": "0" }, grad);
+    el("path", { d: area, fill: "url(#" + gradId + ")" });
     el("path", {
       d: d,
       fill: "none",
