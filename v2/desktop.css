@@ -855,6 +855,30 @@ button, a { touch-action: manipulation; }
   color: var(--pay-ink);
 }
 
+/* payments.js renders the tabs, panels and how-to into .pay-body; it lays them straight into the grid. */
+.pay-body { display: contents; }
+
+.pay-loading,
+.pay-error {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  color: var(--pay-muted);
+  font-size: 14px;
+}
+
+.pay-retry {
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pay-navy);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
 .pay ::selection { background: rgba(17, 53, 102, 0.18); }
 
 .pay-head { grid-area: head; }

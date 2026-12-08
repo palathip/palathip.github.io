@@ -1,0 +1,29 @@
+{
+  "holder": "นาย พลาธิป วุฒิประยูร",
+  "channels": [
+    {
+      "id": "kbank",
+      "name": "KBANK",
+      "sub": "กสิกรไทย",
+      "providerLabel": "ธนาคาร",
+      "provider": "กสิกรไทย",
+      "logo": "images/kbank-logo.png",
+      "qr": "images/qr-payment.png",
+      "width": 1033,
+      "height": 1505,
+      "account": "517-2-15834-1"
+    },
+    {
+      "id": "make",
+      "name": "MAKE",
+      "sub": "by KBANK",
+      "providerLabel": "ช่องทาง",
+      "provider": "MAKE by KBANK",
+      "logo": "images/make-by-kbank-logo.png",
+      "qr": "images/qr-payment-make.png",
+      "width": 452,
+      "height": 712,
+      "account": "093-1-36473-1"
+    }
+  ]
+}
