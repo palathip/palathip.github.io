@@ -14,6 +14,7 @@ Personal site of Palathip (Boom), served by GitHub Pages from `master`. Static f
 | `resume.html` | Standalone resume page, used by `site-nav.js` pages. |
 | `resume.json` | The resume data, in JSON Resume shape. Single source for the desktop About and Resume windows and the game. |
 | `wallets.json`, `wallets.js` | Crypto wallet addresses and the renderer for them (Copy, QR, address grouping). Single source for the desktop Digital Asset window and the Classic Digital Asset modal in `site-nav.js`. `v2/desktop.css` styles the markup light, `site-nav.css` dark. |
+| `payments.json`, `payments.js` | QR Payment channels (holder, account numbers, slip images) and the renderer for them (tabs, Copy, Save QR, how-to). Single source for the desktop QR Payment window and the Classic QR Payment modal in `site-nav.js`. `v2/desktop.css` styles the markup light, `site-nav.css` dark. |
 | `site-nav.css`, `site-nav.js` | Shared top nav for the standalone pages (dashboard, gen-flights, resume.html). |
 | `dashboard/` | Prices and asset converter. Embedded in a desktop window as `dashboard/?embed=1`. |
 | `gen-flights/` | Boarding pass page backed by a private API. Read `gen-flights/README.md` before touching sign-in or tokens. |
@@ -28,6 +29,15 @@ The private API lives in another repo (`palathip/boombibu-api`). Never add `/bac
 - `/#resume` opens the classic view. `/#resume/game` opens the game. `appFromHash()` in `desktop.js` takes the part before `/` as the window id.
 - `renderResume()` builds both the classic HTML and `gameSections`, so the game reads the same data. Experience is split into one terminal per job; a Contact stage is appended at the end.
 - The Game/Classic button is `#resume-mode` in the Resume titlebar. Share links always point at `/#resume`, the classic view.
+
+## QR Payment window
+
+- `payments.js` renders into `.pay-body` and exposes `BoombibuPayments.mount / select / images / save`. The desktop passes `onZoom` to open its lightbox; the Classic modal has no zoom.
+- One channel at a time behind a segmented control (`.pay-tab`, `role="tablist"`). `#qr/kbank` and `#qr/make` open a channel on both sites; the last choice is kept in `localStorage` (`qr-channel`).
+- `.pay-body` and each `.pay-panel` are `display: contents`, so the QR, facts and actions sit straight in the `.pay` grid next to the shared how-to.
+- Save QR downloads on desktop and opens the share sheet on touch screens (it has Save Image). The how-to steps switch on `(pointer: coarse)`.
+- Copy buttons copy the account number as digits only, which bank apps accept.
+- Colours come from the slip: Thai QR navy for actions and focus, the bank hue only on the selected tab. Keep red off this window.
 
 ## Resume game (`v2/resume-game.js`)
 
@@ -62,4 +72,5 @@ Open `http://localhost:8123/#resume/game`, hold ArrowRight, close each panel wit
 - Start each feature from the latest `master` on its own branch, and open one PR per feature. PRs are often squash-merged, so after a merge start the next branch fresh from `master`, not from the old branch.
 - Keep `resume.json` as the only copy of resume content. Do not hard-code resume text in HTML or JS.
 - Keep `wallets.json` as the only copy of wallet addresses. Do not hard-code them in HTML or JS.
+- Keep `payments.json` as the only copy of bank account details. Do not hard-code them in HTML or JS.
 - Commit messages and PR descriptions are in English. The site UI copy is in English.

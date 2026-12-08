@@ -280,9 +280,8 @@ button, a { touch-action: manipulation; }
 }
 
 .window[data-app="qr"] .window-body {
-  display: flex;
-  flex-direction: column;
-  padding: 16px 22px 18px;
+  padding: 0;
+  background: var(--pay-bg);
 }
 
 .window.is-open { display: flex; }
@@ -565,13 +564,6 @@ button, a { touch-action: manipulation; }
   outline-offset: 2px;
 }
 
-.pay-channel img {
-  width: 22px;
-  height: 22px;
-  object-fit: contain;
-  border-radius: 6px;
-}
-
 .tag img {
   width: 16px;
   height: 16px;
@@ -829,98 +821,409 @@ button, a { touch-action: manipulation; }
   line-height: 1.4;
 }
 
-.pay-grid {
+/* ---------- QR Payment window ----------
+   One channel at a time behind a macOS segmented control. The slip image sits on a stage on the
+   left; account facts, actions and the how-to sit on the right. Colour comes from the slip itself:
+   Thai QR navy for actions and focus, each bank's own hue only on its tab marker. Red stays off
+   this window: on a money screen it reads as an error. */
+.window[data-app="qr"] {
+  --pay-bg: #f4f6f9;
+  --pay-navy: #113566;
+  --pay-navy-press: #0b2547;
+  --pay-ink: #14213a;
+  --pay-muted: #5a6478;
+  --pay-line: rgba(17, 53, 102, 0.12);
+  --pay-ok: #13804a;
+}
+.pay-panel[data-channel="kbank"], .pay-tab[data-channel="kbank"] { --ch: #00a94f; }
+.pay-panel[data-channel="make"], .pay-tab[data-channel="make"] { --ch: #1b8fd6; }
+
+.pay {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto auto 1fr;
+  grid-template-areas:
+    "head  head"
+    "tabs  tabs"
+    "qr    facts"
+    "qr    actions"
+    "qr    guide"
+    "qr    .";
+  column-gap: 32px;
+  min-height: 100%;
+  padding: 22px 28px 26px;
+  color: var(--pay-ink);
+}
+
+/* payments.js renders the tabs, panels and how-to into .pay-body; it lays them straight into the grid. */
+.pay-body { display: contents; }
+
+.pay-loading,
+.pay-error {
+  grid-column: 1 / -1;
+  margin: 8px 0 0;
+  color: var(--pay-muted);
+  font-size: 14px;
+}
+
+.pay-retry {
+  margin-left: 4px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--pay-navy);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.pay ::selection { background: rgba(17, 53, 102, 0.18); }
+
+.pay-head { grid-area: head; }
+.pay .pay-heading { color: var(--pay-ink); }
+.pay .pay-lead { margin-bottom: 16px; color: var(--pay-muted); }
+
+/* Segmented control, as in a macOS toolbar: one track, the selected segment lifts out of it. */
+.pay-tabs {
+  grid-area: tabs;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 20px;
-  flex: 1 1 auto;
-  min-height: 0;
-  align-items: stretch;
+  gap: 2px;
+  justify-self: start;
+  width: min(100%, 420px);
+  padding: 3px;
+  margin-bottom: 20px;
+  border-radius: 11px;
+  background: rgba(17, 53, 102, 0.07);
 }
 
-.pay-card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  min-height: 0;
-  min-width: 0;
-  padding: 0;
-  border-bottom: 0;
-  text-align: center;
-}
-
-.pay-qr-frame {
+.pay-tab {
   position: relative;
-  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pay-muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 160ms cubic-bezier(0.22, 1, 0.36, 1), color 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pay-tab img {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  object-fit: contain;
+  filter: grayscale(1);
+  opacity: 0.6;
+  transition: filter 160ms, opacity 160ms;
+}
+
+.pay-tab-name { font-size: 14px; font-weight: 700; letter-spacing: 0.01em; white-space: nowrap; }
+.pay-tab-sub { min-width: 0; overflow: hidden; font-size: 12px; white-space: nowrap; text-overflow: ellipsis; }
+
+.pay-tab:hover { color: var(--pay-ink); }
+
+.pay-tab[aria-selected="true"] {
+  background: #fff;
+  color: var(--pay-ink);
+  box-shadow: 0 1px 2px rgba(20, 33, 58, 0.12), 0 2px 8px rgba(20, 33, 58, 0.06);
+}
+
+.pay-tab[aria-selected="true"] img { filter: none; opacity: 1; }
+
+/* The bank hue marks the selected segment with a dot after its name. */
+.pay-tab[aria-selected="true"] .pay-tab-name::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--ch);
+  vertical-align: 2px;
+}
+
+.pay-tab:focus-visible {
+  outline: 2px solid var(--pay-navy);
+  outline-offset: 1px;
+}
+
+/* The panel is a tabpanel for assistive tech but lays its parts straight into the window grid,
+   so the shared how-to can sit in the same column as the facts. */
+.pay-panel { display: contents; }
+.pay-panel[hidden] { display: none; }
+
+.pay-qr-frame,
+.pay-facts,
+.pay-actions { animation: pay-in 260ms cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes pay-in {
+  from { opacity: 0.4; transform: translateY(4px); }
+}
+
+/* The slip already carries its own white card, so the stage is a quiet tinted bed under it. */
+.pay-qr-frame {
+  grid-area: qr;
+  display: grid;
+  place-items: center;
   min-height: 0;
-  width: 100%;
+  margin: 0;
+  padding: 18px;
+  border-radius: 16px;
+  background:
+    radial-gradient(120% 80% at 50% 0%, rgba(17, 53, 102, 0.08), transparent 70%),
+    rgba(17, 53, 102, 0.045);
 }
 
 .pay-qr {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  max-width: 100%;
-  max-height: 100%;
+  display: block;
   width: auto;
+  max-width: 100%;
   height: auto;
+  max-height: min(470px, calc(100dvh - 330px));
   border-radius: 12px;
   background: #fff;
-  border: 1px solid var(--line);
+  box-shadow: 0 1px 2px rgba(20, 33, 58, 0.08), 0 8px 24px rgba(20, 33, 58, 0.10);
   cursor: zoom-in;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pay-qr:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 2px 4px rgba(20, 33, 58, 0.08), 0 14px 34px rgba(20, 33, 58, 0.14);
+  }
 }
 
 .pay-qr:focus-visible {
-  outline: 2px solid #0a84ff;
-  outline-offset: 3px;
+  outline: 2px solid var(--pay-navy);
+  outline-offset: 4px;
 }
 
-.pay-meta {
-  flex: none;
-  width: 100%;
-  padding-top: 10px;
-}
-
-.pay-channel {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  margin: 0 0 8px;
-  font-size: 18px;
-}
-
-.pay-row {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+.pay-facts {
+  grid-area: facts;
   margin: 0;
-  font-size: 15px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--pay-line);
 }
 
-.pay-row span {
-  min-width: 4.5em;
-  color: var(--muted);
-  font-size: 13px;
+.pay-fact {
+  display: grid;
+  gap: 2px;
+  padding: 12px 16px;
 }
 
-.pay-foot {
+.pay-fact + .pay-fact { border-top: 1px solid var(--pay-line); }
+
+.pay-fact dt {
+  color: var(--pay-muted);
+  font-size: 12px;
+}
+
+.pay-fact dd {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.pay-fact-num {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin: 8px 0 0;
-  color: var(--muted);
-  font-size: 13px;
+  justify-content: space-between;
+  gap: 12px;
 }
 
-.pay-check {
-  width: 14px;
-  height: 14px;
-  flex: none;
-  color: #1f8a3b;
+.pay .account-num {
+  font-size: 19px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+
+.pay .copy-btn {
+  min-height: 32px;
+  padding: 5px 14px;
+  border-color: var(--pay-line);
+  color: var(--pay-navy);
+}
+
+.pay .copy-btn:hover { border-color: var(--pay-navy); color: var(--pay-navy); background: rgba(17, 53, 102, 0.04); }
+.pay .copy-btn.is-copied { border-color: var(--pay-ok); color: var(--pay-ok); }
+.pay .copy-btn:focus-visible { outline-color: var(--pay-navy); }
+
+.pay-fact-bank {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pay-fact-bank img {
+  width: 20px;
+  height: 20px;
+  border-radius: 5px;
+  object-fit: contain;
+}
+
+.pay-actions {
+  grid-area: actions;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.pay-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 1px solid var(--pay-line);
+  border-radius: 12px;
+  background: #fff;
+  color: var(--pay-navy);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 140ms, border-color 140ms, transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pay-btn svg { width: 16px; height: 16px; flex: none; }
+
+.pay-btn:hover { border-color: rgba(17, 53, 102, 0.3); background: #f8fafd; }
+.pay-btn:active { transform: scale(0.98); }
+
+.pay-btn--primary {
+  border-color: var(--pay-navy);
+  background: var(--pay-navy);
+  color: #fff;
+}
+
+.pay-btn--primary:hover { border-color: var(--pay-navy-press); background: var(--pay-navy-press); }
+
+.pay-btn:focus-visible {
+  outline: 2px solid var(--pay-navy);
+  outline-offset: 2px;
+}
+
+.pay-btn[aria-busy="true"] { cursor: progress; opacity: 0.7; }
+
+/* How-to sits under the right column on desktop: the scan steps for a screen you can point a phone at. */
+.pay-guide {
+  grid-area: guide;
+  margin-top: 22px;
+}
+
+.pay-guide-title {
+  margin: 0 0 8px;
+  color: var(--pay-muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.pay-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: pay-step;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.pay-steps li {
+  position: relative;
+  padding: 0 0 8px 30px;
+  counter-increment: pay-step;
+  text-wrap: pretty;
+}
+
+.pay-steps li::before {
+  content: counter(pay-step);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(17, 53, 102, 0.09);
+  color: var(--pay-navy);
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pay-steps b { font-weight: 600; }
+
+.pay-steps--save { display: none; }
+
+/* On a phone the QR is on the same screen as the bank app, so the steps switch to save-then-pick. */
+@media (pointer: coarse) {
+  .pay-steps--scan { display: none; }
+  .pay-steps--save { display: block; }
+}
+
+.pay-status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+}
+
+/* Narrow or short windows: one column, the QR first, the actions right under it in thumb reach. */
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .pay {
+    display: flex;
+    flex-direction: column;
+    padding: 16px 16px calc(24px + env(safe-area-inset-bottom));
+  }
+
+  .pay .pay-heading { font-size: 22px; }
+  .pay .pay-lead { margin-bottom: 14px; }
+  .pay-tabs { width: 100%; margin-bottom: 14px; }
+  .pay-tab { min-height: 48px; }
+
+  .pay-qr-frame { order: 1; padding: 14px; }
+
+  .pay-qr {
+    width: 100%;
+    max-width: 248px;
+    max-height: none;
+  }
+
+  .pay-actions { order: 2; margin: 12px 0 16px; }
+  .pay-facts { order: 3; }
+  .pay-guide { order: 4; }
+  .pay-btn { min-height: 48px; }
+  .pay .copy-btn { min-height: 36px; }
+
+  .pay-guide { margin-top: 20px; }
+}
+
+@media (max-width: 440px) {
+  .pay-tab { justify-content: center; }
+  .pay-tab-sub { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pay-qr-frame, .pay-facts, .pay-actions { animation: none; }
+  .pay-tab, .pay-tab img, .pay-qr, .pay-btn { transition: none; }
 }
 
 .resume-photo {
@@ -1806,38 +2109,6 @@ a.site:hover .site-go { color: var(--red); }
   .entry-top { flex-direction: column; }
   .entry-date { white-space: normal; }
   .pay-heading { font-size: 22px; }
-  .pay-lead { margin-bottom: 16px; }
-
-  .window[data-app="qr"] .window-body {
-    padding: 16px 20px calc(20px + env(safe-area-inset-bottom));
-  }
-
-  .pay-grid {
-    display: flex;
-    flex-direction: column;
-    flex: none;
-    gap: 28px;
-  }
-
-  .pay-card { flex: none; }
-
-  .pay-qr-frame {
-    position: static;
-    flex: none;
-    height: auto;
-  }
-
-  .pay-qr {
-    position: static;
-    transform: none;
-    display: block;
-    width: 100%;
-    max-width: 400px;
-    height: auto;
-    margin: 0 auto;
-  }
-
-  .pay-channel, .pay-row, .pay-foot { justify-content: center; }
 
   .copy-btn::before {
     content: "";
@@ -1989,7 +2260,6 @@ body.has-lightbox .window-body {
 }
 
 /* Card meta and the dock share the toolbar's band and show through the scrim. */
-body.has-lightbox .pay-meta,
 body.has-lightbox .dock {
   visibility: hidden;
 }

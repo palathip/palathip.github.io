@@ -317,296 +317,6 @@
 }
 
 /* QR Payment and Digital Asset modals. Colors are local so page themes cannot restyle them. */
-/* QR Payment Modal */
-.qr-modal-overlay {
-  --bg-card: #1A1A1A;
-  --accent: #F03551;
-  --text-white: #FFFFFF;
-  --text-muted: #888888;
-  --accent-fill: #d02a44;
-  color: #FFFFFF;
-  font-family: 'IBM Plex Sans', 'IBM Plex Sans Thai', 'Segoe UI', -apple-system, BlinkMacSystemFont, sans-serif;
-
-  display: none;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  background: rgba(0, 0, 0, 0.85);
-  z-index: 1000;
-  justify-content: center;
-  align-items: center;
-  padding: 20px;
-  backdrop-filter: blur(8px);
-}
-
-.qr-modal-overlay.active {
-  display: flex;
-}
-
-.qr-modal {
-  background: var(--bg-card);
-  border-radius: 24px;
-  padding: 40px;
-  max-width: 420px;
-  width: 100%;
-  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
-  position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.qr-modal-close {
-  position: absolute;
-  top: 15px;
-  right: 15px;
-  width: 40px;
-  height: 40px;
-  border: none;
-  background: rgba(255, 255, 255, 0.1);
-  color: white;
-  border-radius: 50%;
-  font-size: 1.5rem;
-  cursor: pointer;
-  transition: all 0.3s;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  line-height: 1;
-}
-
-.qr-modal-close:hover {
-  background: var(--accent-fill);
-  transform: rotate(90deg);
-}
-
-.qr-modal-header {
-  text-align: center;
-  margin-bottom: 25px;
-}
-
-.qr-modal-header h2 {
-  font-size: 1.5rem;
-  color: var(--text-white);
-  margin-bottom: 5px;
-}
-
-.qr-modal-header p {
-  font-size: 0.95rem;
-  color: var(--text-muted);
-}
-
-.qr-modal-image {
-  width: 100%;
-  max-width: 320px;
-  margin: 0 auto 20px;
-  display: block;
-  border-radius: 16px;
-}
-
-.qr-modal-info {
-  background: rgba(255, 255, 255, 0.03);
-  border-radius: 12px;
-  padding: 20px;
-  margin-top: 20px;
-  text-align: left;
-}
-
-.qr-modal-info-item {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
-}
-
-.qr-modal-info-item:nth-last-child(2) {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.qr-modal-info-item:first-of-type {
-  padding-top: 0;
-}
-
-.qr-modal-info-label {
-  font-size: 0.8rem;
-  color: var(--text-muted);
-  min-width: 60px;
-}
-
-.qr-modal-info-value {
-  font-size: 0.95rem;
-  color: var(--text-white);
-  font-weight: 500;
-  flex: 1;
-  text-align: right;
-}
-
-.qr-bank-value {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-.qr-bank-icon {
-  width: 24px;
-  height: 24px;
-  object-fit: contain;
-}
-
-.qr-bank-icon--rounded {
-  border-radius: 6px;
-}
-
-.qr-modal-account-row {
-  display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  flex: 1;
-  min-width: 0;
-}
-
-.qr-modal-account-row .account-num {
-  font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
-  font-size: 0.95rem;
-  color: var(--text-white);
-  font-weight: 500;
-  letter-spacing: 0.5px;
-}
-
-.qr-modal-info-footer {
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, 0.06);
-  text-align: center;
-  font-size: 0.85rem;
-  color: #00C853;
-  font-weight: 500;
-}
-
-.qr-copy-btn {
-  padding: 6px 12px;
-  font-size: 0.8rem;
-  font-weight: 500;
-  background: rgba(255, 255, 255, 0.1);
-  color: var(--text-white);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 6px;
-  cursor: pointer;
-  transition: all 0.2s;
-  font-family: inherit;
-}
-
-.qr-copy-btn:hover {
-  background: var(--accent-fill);
-  border-color: var(--accent-fill);
-}
-
-.qr-copy-btn.copied {
-  background: #00C853;
-  border-color: #00C853;
-}
-
-/* QR channel picker */
-.qr-picker-modal {
-  background: var(--bg-card);
-  border-radius: 24px;
-  padding: 36px 32px 32px;
-  max-width: 440px;
-  width: 100%;
-  box-shadow: 0 25px 80px rgba(0, 0, 0, 0.5);
-  position: relative;
-  border: 1px solid rgba(255, 255, 255, 0.08);
-}
-
-.qr-picker-modal .qr-modal-header {
-  margin-bottom: 28px;
-}
-
-.qr-picker-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 14px;
-}
-
-.qr-picker-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  min-height: 118px;
-  padding: 22px 16px;
-  border-radius: 16px;
-  border: 2px solid rgba(255, 255, 255, 0.12);
-  background: rgba(255, 255, 255, 0.04);
-  color: var(--text-white);
-  font-family: inherit;
-  cursor: pointer;
-  transition: border-color 0.2s, background 0.2s, transform 0.15s;
-}
-
-.qr-picker-btn:hover {
-  border-color: var(--accent);
-  background: rgba(0, 200, 83, 0.08);
-  transform: translateY(-2px);
-}
-
-.qr-picker-icon {
-  width: 64px;
-  height: 64px;
-  object-fit: contain;
-  display: block;
-  pointer-events: none;
-}
-
-.qr-picker-icon--make {
-  border-radius: 14px;
-}
-
-.qr-picker-label {
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  color: var(--text-muted);
-  pointer-events: none;
-}
-
-.qr-picker-label--kbank {
-  color: #00e676;
-}
-
-.qr-picker-label--make {
-  color: #00c48c;
-}
-
-.qr-channel-badge {
-  display: inline-block;
-  margin-top: 6px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  background: rgba(0, 138, 83, 0.25);
-  color: #00e676;
-}
-
-.qr-channel-badge-make {
-  background: rgba(19, 137, 255, 0.22);
-  color: #69cfff;
-}
-
-@media (max-width: 480px) {
-  .qr-picker-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* ---------- Digital Asset modal ----------
    Dark, to match the Classic site. One grouped list per wallet provider; each address names its
    network with a tinted chip, shows the address in groups of four, and has Copy and an inline QR.
@@ -904,4 +614,243 @@
   .site-header .logo { font-size: 1.1rem; }
   .site-header .logo::before { display: none; }
   .site-header .site-brand { gap: 8px; }
+}
+
+/* ---------- QR Payment modal ----------
+   Same shell as Digital Asset; the channel markup comes from /payments.js (v2/desktop.css styles
+   the same markup light). One channel at a time behind a segmented control; the slip stays on
+   white so scanners read it. Red is kept off: on a money screen it reads as an error, so focus
+   and the selected tab use a cool blue taken from the Thai QR navy. */
+.pay-modal-overlay {
+  --pm-accent: #8FB0FF;
+  --pm-accent-bg: rgba(143, 176, 255, 0.14);
+}
+
+.pay-modal { max-width: 820px; }
+.pay-modal :focus-visible { outline-color: var(--pm-accent); }
+.pay-modal ::selection { background: rgba(143, 176, 255, 0.3); }
+
+.pay-modal .pay {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "head  head"
+    "tabs  tabs"
+    "qr    facts"
+    "qr    actions"
+    "qr    guide"
+    "qr    .";
+  grid-template-rows: auto auto auto auto auto 1fr;
+  column-gap: 24px;
+}
+
+.pay-modal .pay-head { grid-area: head; margin-bottom: 18px; }
+.pay-modal .pay-body,
+.pay-modal .pay-panel { display: contents; }
+.pay-modal .pay-panel[hidden] { display: none; }
+.pay-modal .pay-panel[data-channel="kbank"], .pay-modal .pay-tab[data-channel="kbank"] { --ch: #2BD483; }
+.pay-modal .pay-panel[data-channel="make"], .pay-modal .pay-tab[data-channel="make"] { --ch: #4FB6FF; }
+
+.pay-modal .pay-loading,
+.pay-modal .pay-error { grid-column: 1 / -1; margin: 0; font-size: 0.875rem; color: var(--am-muted); }
+
+.pay-modal .pay-tabs {
+  grid-area: tabs;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  width: min(100%, 420px);
+  padding: 3px;
+  margin-bottom: 18px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.pay-modal .pay-tab {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--am-muted);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.16s cubic-bezier(0.16, 1, 0.3, 1), color 0.16s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pay-modal .pay-tab img { flex: none; width: 22px; height: 22px; border-radius: 6px; object-fit: contain; background: #fff; filter: grayscale(1); opacity: 0.55; transition: filter 0.16s, opacity 0.16s; }
+.pay-modal .pay-tab-name { font-size: 0.875rem; font-weight: 700; white-space: nowrap; }
+.pay-modal .pay-tab-sub { min-width: 0; overflow: hidden; font-size: 0.75rem; white-space: nowrap; text-overflow: ellipsis; }
+.pay-modal .pay-tab:hover { color: var(--am-text); }
+
+.pay-modal .pay-tab[aria-selected="true"] {
+  background: #2A2C32;
+  color: var(--am-text);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4), inset 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+.pay-modal .pay-tab[aria-selected="true"] img { filter: none; opacity: 1; }
+
+.pay-modal .pay-tab[aria-selected="true"] .pay-tab-name::after {
+  content: "";
+  display: inline-block;
+  width: 6px;
+  height: 6px;
+  margin-left: 6px;
+  border-radius: 50%;
+  background: var(--ch);
+  vertical-align: 2px;
+}
+
+.pay-modal .pay-qr-frame,
+.pay-modal .pay-facts,
+.pay-modal .pay-actions { animation: pm-in 0.26s cubic-bezier(0.16, 1, 0.3, 1); }
+
+@keyframes pm-in { from { opacity: 0.4; transform: translateY(4px); } }
+
+/* The slip keeps its own white card; the bed under it is a dim well, not another card. */
+.pay-modal .pay-qr-frame {
+  grid-area: qr;
+  display: grid;
+  place-items: center;
+  margin: 0;
+  padding: 16px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.3);
+}
+
+.pay-modal .pay-qr {
+  display: block;
+  width: auto;
+  max-width: 100%;
+  height: auto;
+  max-height: min(460px, 62vh);
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+}
+
+.pay-modal .pay-facts {
+  grid-area: facts;
+  margin: 0;
+  border-radius: 12px;
+  background: var(--am-row);
+  box-shadow: inset 0 0 0 1px var(--am-line);
+}
+
+.pay-modal .pay-fact { display: grid; gap: 2px; padding: 12px 14px; }
+.pay-modal .pay-fact + .pay-fact { border-top: 1px solid var(--am-line); }
+.pay-modal .pay-fact dt { font-size: 0.75rem; color: var(--am-muted); }
+.pay-modal .pay-fact dd { margin: 0; font-size: 1rem; font-weight: 600; line-height: 1.4; color: var(--am-text); }
+.pay-modal .pay-fact-num { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pay-modal .pay-fact-bank { display: flex; align-items: center; gap: 8px; }
+.pay-modal .pay-fact-bank img { width: 20px; height: 20px; border-radius: 5px; object-fit: contain; background: #fff; }
+
+.pay-modal .account-num {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 1.125rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: #fff;
+}
+
+.pay-modal .pay-copy {
+  flex: none;
+  min-height: 34px;
+  padding: 5px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--am-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.pay-modal .pay-copy:hover { background: rgba(255, 255, 255, 0.14); }
+.pay-modal .pay-copy.is-copied { background: rgba(61, 214, 140, 0.16); color: #6BE3A8; }
+
+.pay-modal .pay-actions { grid-area: actions; display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+
+.pay-modal .pay-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--am-text);
+  font: inherit;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.14s ease, transform 0.12s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.pay-modal .pay-btn svg { width: 16px; height: 16px; flex: none; }
+.pay-modal .pay-btn:active { transform: scale(0.98); }
+.pay-modal .pay-btn--primary { background: #F2F3F5; color: #0E1A30; }
+.pay-modal .pay-btn--primary:hover { background: #fff; }
+.pay-modal .pay-btn[aria-busy="true"] { cursor: progress; opacity: 0.7; }
+
+.pay-modal .pay-guide { grid-area: guide; margin-top: 20px; }
+.pay-modal .pay-guide-title { margin: 0 0 8px; font-size: 0.8125rem; font-weight: 600; color: var(--am-muted); }
+.pay-modal .pay-steps { margin: 0; padding: 0; list-style: none; counter-reset: pm-step; font-size: 0.875rem; line-height: 1.5; color: #D5D7DC; }
+.pay-modal .pay-steps li { position: relative; padding: 0 0 8px 30px; counter-increment: pm-step; text-wrap: pretty; }
+.pay-modal .pay-steps li::before {
+  content: counter(pm-step);
+  position: absolute;
+  left: 0;
+  top: 1px;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: var(--pm-accent-bg);
+  color: var(--pm-accent);
+  font-size: 0.6875rem;
+  font-weight: 700;
+}
+.pay-modal .pay-steps b { font-weight: 600; color: #fff; }
+.pay-modal .pay-steps--save { display: none; }
+
+/* On a phone the QR is on the same screen as the bank app: save it, then pick it in the app. */
+@media (pointer: coarse) {
+  .pay-modal .pay-steps--scan { display: none; }
+  .pay-modal .pay-steps--save { display: block; }
+}
+
+.pay-modal .pay-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+
+/* Narrow: one column, the slip first and Save right under it. */
+@media (max-width: 720px) {
+  .pay-modal .pay { display: flex; flex-direction: column; }
+  .pay-modal .pay-tabs { width: 100%; }
+  .pay-modal .pay-tab { min-height: 48px; justify-content: center; }
+  .pay-modal .pay-qr-frame { order: 1; padding: 14px; }
+  .pay-modal .pay-qr { width: 100%; max-width: 248px; max-height: none; }
+  .pay-modal .pay-actions { order: 2; margin: 12px 0 16px; }
+  .pay-modal .pay-facts { order: 3; }
+  .pay-modal .pay-guide { order: 4; }
+  .pay-modal .pay-btn { min-height: 48px; }
+}
+
+@media (max-width: 440px) {
+  .pay-modal .pay-tab-sub { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pay-modal .pay-qr-frame, .pay-modal .pay-facts, .pay-modal .pay-actions { animation: none; }
+  .pay-modal .pay-tab, .pay-modal .pay-tab img, .pay-modal .pay-btn { transition: none; }
 }

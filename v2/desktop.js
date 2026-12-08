@@ -941,11 +941,32 @@
   }
 
 
+  /* ---------- QR Payment: channels come from payments.json (payments.js renders them) ---------- */
+  var payRoot = document.getElementById("pay-root");
+
+  function payChannelFromHash() {
+    var m = /^#qr\/([a-z]+)$/.exec(window.location.hash);
+    return m ? m[1] : "";
+  }
+
+  if (payRoot && window.BoombibuPayments) {
+    window.BoombibuPayments.mount(payRoot, {
+      base: new URL("./", document.baseURI).href,
+      idPrefix: "pay-",
+      channel: payChannelFromHash(),
+      onZoom: function (img, trigger) {
+        openLightbox(qrTriggers().indexOf(img), trigger);
+      }
+    });
+  }
+
   /* QR Payment lightbox: enlarge a slip, step between the two, and save the image. */
   var lightbox = document.getElementById("qr-lightbox");
   var lightboxImg = document.getElementById("qr-lightbox-image");
   var lightboxSave = document.getElementById("qr-lightbox-save");
-  var qrTriggers = Array.prototype.slice.call(document.querySelectorAll("#window-qr .pay-qr"));
+  function qrTriggers() {
+    return payRoot && window.BoombibuPayments ? window.BoombibuPayments.images(payRoot) : [];
+  }
   var lightboxIndex = 0;
   var lightboxReturn = null;
   var swipeStartX = null;
@@ -968,14 +989,17 @@
   }
 
   function showLightbox(index) {
-    if (!qrTriggers.length) return;
-    lightboxIndex = (index + qrTriggers.length) % qrTriggers.length;
-    var trigger = qrTriggers[lightboxIndex];
+    var triggers = qrTriggers();
+    if (!triggers.length) return;
+    lightboxIndex = (index + triggers.length) % triggers.length;
+    var trigger = triggers[lightboxIndex];
     var src = trigger.currentSrc || trigger.getAttribute("src");
     var name = trigger.getAttribute("data-channel") || "QR Payment";
     lightboxImg.src = src;
     lightboxImg.alt = trigger.alt || name;
     lightbox.setAttribute("aria-label", name);
+    var panel = trigger.closest(".pay-panel");
+    if (panel) window.BoombibuPayments.select(payRoot, panel.dataset.channel, false);
     lightboxSave.href = src;
     lightboxSave.setAttribute("download", filenameFromSrc(src));
     lightbox.classList.add("is-open");
@@ -1007,17 +1031,6 @@
     }
   }
 
-  qrTriggers.forEach(function (img, index) {
-    img.addEventListener("click", function () {
-      openLightbox(index, img);
-    });
-    img.addEventListener("keydown", function (event) {
-      if (event.key !== "Enter" && event.key !== " ") return;
-      event.preventDefault();
-      openLightbox(index, img);
-    });
-  });
-
   if (lightbox) {
     lightbox.addEventListener("click", function (event) {
       var action = event.target.closest("[data-lightbox-action]");
@@ -1033,21 +1046,7 @@
       if (!url || url === "#") return;
       event.preventDefault();
       var name = lightboxSave.getAttribute("download") || filenameFromSrc(url);
-      fetch(url).then(function (response) {
-        if (!response.ok) throw new Error("save");
-        return response.blob();
-      }).then(function (blob) {
-        var objectUrl = URL.createObjectURL(blob);
-        var link = document.createElement("a");
-        link.href = objectUrl;
-        link.download = name;
-        document.body.appendChild(link);
-        link.click();
-        link.remove();
-        window.setTimeout(function () { URL.revokeObjectURL(objectUrl); }, 1000);
-      }).catch(function () {
-        window.open(url, "_blank", "noopener");
-      });
+      window.BoombibuPayments.save(url, name, "QR " + (lightbox.getAttribute("aria-label") || "Payment"));
     });
 
     lightbox.addEventListener("touchstart", function (event) {
@@ -2653,6 +2652,7 @@
   window.addEventListener("hashchange", function () {
     var id = appFromHash();
     if (id) openApp(id);
+    if (id === "qr" && payChannelFromHash() && payRoot && window.BoombibuPayments) window.BoombibuPayments.select(payRoot, payChannelFromHash(), false);
     if (id === "resume") setResumeMode(modeFromHash() || "classic", false);
   });
 

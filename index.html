@@ -438,27 +438,12 @@
           <button type="button" class="mobile-back" data-action="close">Back</button>
         </div>
         <div class="window-body">
-          <h3 class="pay-heading">เลือกช่องทางรับเงิน</h3>
-          <p class="pay-lead">สแกน QR เพื่อโอนเงิน หรือกดที่รูปเพื่อขยาย</p>
-          <div class="pay-grid">
-            <article class="pay-card">
-              <div class="pay-qr-frame">
-                <img loading="lazy" decoding="async" class="pay-qr" src="images/qr-payment.png" alt="QR Payment KBANK — นาย พลาธิป วุฒิประยูร" width="1033" height="1505" data-channel="KBANK" role="button" tabindex="0" aria-label="ดู QR KBANK ขนาดใหญ่">
-              </div>
-              <div class="pay-meta">
-                <h3 class="pay-channel"><img loading="lazy" decoding="async" src="images/kbank-logo.png" alt="" width="28" height="28">KBANK</h3>
-                <p class="pay-row"><span>บัญชี</span> <strong class="account-num">517-2-15834-1</strong> <button type="button" class="copy-btn" data-copy="517-2-15834-1">Copy</button></p>
-              </div>
-            </article>
-            <article class="pay-card">
-              <div class="pay-qr-frame">
-                <img loading="lazy" decoding="async" class="pay-qr" src="images/qr-payment-make.png" alt="QR Payment MAKE — นาย พลาธิป วุฒิประยูร" width="452" height="712" data-channel="MAKE" role="button" tabindex="0" aria-label="ดู QR MAKE ขนาดใหญ่">
-              </div>
-              <div class="pay-meta">
-                <h3 class="pay-channel"><img loading="lazy" decoding="async" src="images/make-by-kbank-logo.png" alt="" width="28" height="28">MAKE</h3>
-                <p class="pay-row"><span>บัญชี</span> <strong class="account-num">093-1-36473-1</strong> <button type="button" class="copy-btn" data-copy="093-1-36473-1">Copy</button></p>
-              </div>
-            </article>
+          <div class="pay" id="pay-root">
+            <header class="pay-head">
+              <h3 class="pay-heading">เลือกช่องทางรับเงิน</h3>
+              <p class="pay-lead">ทั้งสองบัญชีรับโอนได้จากทุกธนาคารผ่าน Thai QR</p>
+            </header>
+            <div class="pay-body" id="pay-body"><p class="pay-loading">กำลังโหลดบัญชี…</p></div>
           </div>
         </div>
       </section>
@@ -734,6 +719,7 @@
   <div class="share-toast" id="share-toast" role="status" aria-live="polite"></div>
   <div class="print-root" id="print-root" aria-hidden="true"></div>
   <script src="wallets.js"></script>
+  <script src="payments.js"></script>
   <script src="v2/desktop.js"></script>
 </body>
 </html>
