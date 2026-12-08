@@ -486,7 +486,8 @@
     var mark = function (ok) {
       button.textContent = ok ? "Copied!" : "Copy";
       button.classList.toggle("is-copied", ok);
-      window.setTimeout(function () {
+      window.clearTimeout(button._copyTimer);
+      button._copyTimer = window.setTimeout(function () {
         button.textContent = "Copy";
         button.classList.remove("is-copied");
       }, 1500);
@@ -1218,6 +1219,10 @@
     });
     return qrReady;
   }
+
+  /* ---------- Digital Asset: addresses come from wallets.json (wallets.js renders them) ---------- */
+  var assetWallets = document.getElementById("asset-wallets");
+  if (assetWallets && window.BoombibuWallets) window.BoombibuWallets.mount(assetWallets, { base: new URL("./", document.baseURI).href, idPrefix: "asset-" });
 
   function toggleQr(btn) {
     var show = shareQr.hidden;

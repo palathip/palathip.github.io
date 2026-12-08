@@ -1,0 +1,49 @@
+{
+  "networks": {
+    "evm": { "note": "Send only on an EVM network listed below. Other networks can lose the funds." },
+    "btc": { "note": "Bitcoin network only.", "uri": "bitcoin:" },
+    "lightning": { "note": "Lightning only. Not for on-chain BTC.", "uri": "lightning:" }
+  },
+  "providers": [
+    {
+      "id": "binance",
+      "name": "Binance",
+      "icon": "images/crypto/bnb.svg",
+      "addresses": [
+        { "id": "binance-evm", "network": "evm", "label": "EVM", "icon": "images/crypto/bnb.svg", "address": "0xf89b20d9cb6f733dcb1b97589dbf1390a3ae5177" }
+      ]
+    },
+    {
+      "id": "wos",
+      "name": "Wallet of Satoshi",
+      "icon": "images/walletofsatoshi-icon.png",
+      "addresses": [
+        { "id": "lightning", "network": "lightning", "label": "BTC Lightning", "icon": "images/lightning-icon.png", "address": "boombibu@walletofsatoshi.com" }
+      ]
+    },
+    {
+      "id": "my",
+      "name": "My Wallet",
+      "icon": "images/my-wallet-icon.svg",
+      "addresses": [
+        { "id": "btc", "network": "btc", "label": "BTC on-chain", "icon": "images/crypto/btc.svg", "address": "bc1qh4z460g6nsh630s9wyfh8zlweuykc5f97rtrr2" },
+        { "id": "evm", "network": "evm", "label": "EVM", "icon": "images/crypto/eth.svg", "address": "0x37cFA9f9fd9D5031492C3D1B87379206ffA4838F" }
+      ]
+    }
+  ],
+  "evmNetworks": [
+    { "name": "Ethereum", "icon": "images/crypto/eth.svg" },
+    { "name": "ETC", "icon": "images/crypto/etc.svg" },
+    { "name": "BNB", "icon": "images/crypto/bnb.svg" },
+    { "name": "X Layer", "icon": "https://static.oklink.com/cdn/assets/imgs/243/230501A8E74482AB.png" },
+    { "name": "USDT", "icon": "images/crypto/usdt.svg" },
+    { "name": "USDC", "icon": "images/crypto/usdc.svg" },
+    { "name": "POL", "icon": "images/crypto/matic.svg" },
+    { "name": "DAI", "icon": "images/crypto/dai.svg" },
+    { "name": "AVAX", "icon": "images/crypto/avax.svg" },
+    { "name": "Base", "icon": "images/crypto/base.svg" },
+    { "name": "Arbitrum", "icon": "images/crypto/arbitrum.svg" },
+    { "name": "OP", "icon": "images/crypto/optimism.svg" },
+    { "name": "Uniswap", "icon": "images/crypto/uni.svg" }
+  ]
+}

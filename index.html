@@ -419,60 +419,11 @@
           <button type="button" class="mobile-back" data-action="close">Back</button>
         </div>
         <div class="window-body">
-          <p class="about-kicker">Wallet addresses</p>
-          <section class="pay-block">
-            <h3 class="app-heading"><img loading="lazy" decoding="async" src="images/crypto/bnb.svg" alt="" width="22" height="22">Binance</h3>
-            <div class="wallet">
-              <div>
-                <p class="wallet-kind"><img loading="lazy" decoding="async" src="images/crypto/bnb.svg" alt="" width="16" height="16">EVM<sup>*</sup></p>
-                <p class="wallet-address">0xf89b20d9cb6f733dcb1b97589dbf1390a3ae5177</p>
-              </div>
-              <button type="button" class="copy-btn" data-copy="0xf89b20d9cb6f733dcb1b97589dbf1390a3ae5177">Copy</button>
-            </div>
-          </section>
-          <section class="pay-block">
-            <h3 class="app-heading"><img loading="lazy" decoding="async" src="images/walletofsatoshi-icon.png" alt="" width="22" height="22">Wallet of Satoshi</h3>
-            <div class="wallet">
-              <div>
-                <p class="wallet-kind"><img loading="lazy" decoding="async" src="images/lightning-icon.png" alt="" width="16" height="16">BTC LIGHTNING</p>
-                <p class="wallet-address">boombibu@walletofsatoshi.com</p>
-              </div>
-              <button type="button" class="copy-btn" data-copy="boombibu@walletofsatoshi.com">Copy</button>
-            </div>
-          </section>
-          <section class="pay-block">
-            <h3 class="app-heading"><img loading="lazy" decoding="async" src="images/hardware-wallet-icon.svg" alt="" width="22" height="22">My Wallet</h3>
-            <div class="wallet">
-              <div>
-                <p class="wallet-kind"><img loading="lazy" decoding="async" src="images/crypto/btc.svg" alt="" width="16" height="16">BTC ON-CHAIN</p>
-                <p class="wallet-address">bc1qh4z460g6nsh630s9wyfh8zlweuykc5f97rtrr2</p>
-              </div>
-              <button type="button" class="copy-btn" data-copy="bc1qh4z460g6nsh630s9wyfh8zlweuykc5f97rtrr2">Copy</button>
-            </div>
-            <div class="wallet">
-              <div>
-                <p class="wallet-kind"><img loading="lazy" decoding="async" src="images/crypto/eth.svg" alt="" width="16" height="16">EVM<sup>*</sup></p>
-                <p class="wallet-address">0x37cFA9f9fd9D5031492C3D1B87379206ffA4838F</p>
-              </div>
-              <button type="button" class="copy-btn" data-copy="0x37cFA9f9fd9D5031492C3D1B87379206ffA4838F">Copy</button>
-            </div>
-          </section>
-          <p class="asset-note"><sup>*</sup> EVM address supports tokens on EVM networks such as</p>
-          <div class="tags">
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/eth.svg" alt="" width="16" height="16">Ethereum</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/etc.svg" alt="" width="16" height="16">ETC</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/bnb.svg" alt="" width="16" height="16">BNB</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="https://static.oklink.com/cdn/assets/imgs/243/230501A8E74482AB.png" alt="" width="16" height="16">X Layer</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/usdt.svg" alt="" width="16" height="16">USDT</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/usdc.svg" alt="" width="16" height="16">USDC</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/matic.svg" alt="" width="16" height="16">POL</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/dai.svg" alt="" width="16" height="16">DAI</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/avax.svg" alt="" width="16" height="16">AVAX</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/base.svg" alt="" width="16" height="16">Base</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/arbitrum.svg" alt="" width="16" height="16">Arbitrum</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/optimism.svg" alt="" width="16" height="16">OP</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/uni.svg" alt="" width="16" height="16">Uniswap</span>
-          </div>
+          <header class="asset-intro">
+            <h3 class="pay-heading">Send to my wallets</h3>
+            <p class="pay-lead">Pick the address for the network you send on, then copy it or scan its QR code.</p>
+          </header>
+          <div class="wl" id="asset-wallets"></div>
         </div>
       </section>
 
@@ -782,6 +733,7 @@
   </div>
   <div class="share-toast" id="share-toast" role="status" aria-live="polite"></div>
   <div class="print-root" id="print-root" aria-hidden="true"></div>
+  <script src="wallets.js"></script>
   <script src="v2/desktop.js"></script>
 </body>
 </html>
