@@ -91,15 +91,6 @@
     <symbol id="i-brand" viewBox="0 0 16 16">
       <path fill="currentColor" d="M4 2.5h4.3c2 0 3.2 1 3.2 2.6 0 1.1-.6 1.9-1.6 2.2 1.3.3 2.1 1.2 2.1 2.6 0 1.9-1.4 3.1-3.6 3.1H4zm2.1 1.8v2.6h1.9c1 0 1.5-.5 1.5-1.3s-.5-1.3-1.5-1.3zm0 4.3v2.9h2.1c1.1 0 1.7-.5 1.7-1.5S9.3 8.6 8.2 8.6z"/>
     </symbol>
-    <symbol id="i-copy" viewBox="0 0 16 16">
-      <path d="M5.5 5.5V3a1.2 1.2 0 0 1 1.2-1.2H13A1.2 1.2 0 0 1 14.2 3v6.3a1.2 1.2 0 0 1-1.2 1.2h-2.5M3 5.5h6.3a1.2 1.2 0 0 1 1.2 1.2V13a1.2 1.2 0 0 1-1.2 1.2H3A1.2 1.2 0 0 1 1.8 13V6.7A1.2 1.2 0 0 1 3 5.5z" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/>
-    </symbol>
-    <symbol id="i-wallet" viewBox="0 0 24 24">
-      <rect x="2.5" y="5" width="19" height="15" rx="3.2" fill="#2C2C2E"/>
-      <path d="M5 5l10.6-2.4a1.6 1.6 0 0 1 1.9 1.2L17.8 5" fill="none" stroke="#2C2C2E" stroke-width="1.6" stroke-linejoin="round"/>
-      <rect x="14" y="10" width="7.5" height="5" rx="1.6" fill="#F5A623"/>
-      <circle cx="16.6" cy="12.5" r="1" fill="#2C2C2E"/>
-    </symbol>
     <symbol id="i-check" viewBox="0 0 16 16">
       <path d="M3.5 8.4l2.9 2.9 6.1-6.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
@@ -432,95 +423,7 @@
             <h3 class="pay-heading">Send to my wallets</h3>
             <p class="pay-lead">Pick the address for the network you send on, then copy it or scan its QR code.</p>
           </header>
-          <section class="addr-group" aria-labelledby="ag-binance">
-            <h3 class="app-heading" id="ag-binance"><img loading="lazy" decoding="async" src="images/crypto/bnb.svg" alt="" width="22" height="22">Binance</h3>
-            <ul class="addr-list" role="list">
-              <li class="addr" data-net="evm">
-                <div class="addr-main">
-                  <p class="net-chip"><img loading="lazy" decoding="async" src="images/crypto/bnb.svg" alt="" width="16" height="16">EVM<sup aria-hidden="true">*</sup></p>
-                  <p class="wallet-address" id="addr-binance-evm" data-chunk>0xf89b20d9cb6f733dcb1b97589dbf1390a3ae5177</p>
-                </div>
-                <div class="addr-actions">
-                  <button type="button" class="addr-btn copy-btn" data-copy="0xf89b20d9cb6f733dcb1b97589dbf1390a3ae5177" aria-describedby="addr-binance-evm"><svg aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">Copy</span></button>
-                  <button type="button" class="addr-btn" data-addr-qr="0xf89b20d9cb6f733dcb1b97589dbf1390a3ae5177" aria-expanded="false" aria-controls="qr-binance-evm" aria-describedby="addr-binance-evm"><svg aria-hidden="true"><use href="#i-qrcode"/></svg><span>QR</span></button>
-                </div>
-                <div class="addr-qr" id="qr-binance-evm" hidden>
-                  <div class="addr-qr-code" role="img" aria-label="QR code for the Binance EVM address"></div>
-                  <p class="addr-qr-note">Send only on an EVM network listed below. Other networks can lose the funds.</p>
-                </div>
-              </li>
-            </ul>
-          </section>
-          <section class="addr-group" aria-labelledby="ag-wallet">
-            <h3 class="app-heading" id="ag-wallet"><img loading="lazy" decoding="async" src="images/walletofsatoshi-icon.png" alt="" width="22" height="22">Wallet of Satoshi</h3>
-            <ul class="addr-list" role="list">
-              <li class="addr" data-net="lightning">
-                <div class="addr-main">
-                  <p class="net-chip"><img loading="lazy" decoding="async" src="images/lightning-icon.png" alt="" width="16" height="16">BTC Lightning</p>
-                  <p class="wallet-address" id="addr-lightning">boombibu@walletofsatoshi.com</p>
-                </div>
-                <div class="addr-actions">
-                  <button type="button" class="addr-btn copy-btn" data-copy="boombibu@walletofsatoshi.com" aria-describedby="addr-lightning"><svg aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">Copy</span></button>
-                  <button type="button" class="addr-btn" data-addr-qr="lightning:boombibu@walletofsatoshi.com" aria-expanded="false" aria-controls="qr-lightning" aria-describedby="addr-lightning"><svg aria-hidden="true"><use href="#i-qrcode"/></svg><span>QR</span></button>
-                </div>
-                <div class="addr-qr" id="qr-lightning" hidden>
-                  <div class="addr-qr-code" role="img" aria-label="QR code for the BTC Lightning address"></div>
-                  <p class="addr-qr-note">Lightning only. Not for on-chain BTC.</p>
-                </div>
-              </li>
-            </ul>
-          </section>
-          <section class="addr-group" aria-labelledby="ag-my">
-            <h3 class="app-heading" id="ag-my"><svg class="app-heading-glyph" aria-hidden="true"><use href="#i-wallet"/></svg>My Wallet</h3>
-            <ul class="addr-list" role="list">
-              <li class="addr" data-net="btc">
-                <div class="addr-main">
-                  <p class="net-chip"><img loading="lazy" decoding="async" src="images/crypto/btc.svg" alt="" width="16" height="16">BTC on-chain</p>
-                  <p class="wallet-address" id="addr-btc" data-chunk>bc1qh4z460g6nsh630s9wyfh8zlweuykc5f97rtrr2</p>
-                </div>
-                <div class="addr-actions">
-                  <button type="button" class="addr-btn copy-btn" data-copy="bc1qh4z460g6nsh630s9wyfh8zlweuykc5f97rtrr2" aria-describedby="addr-btc"><svg aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">Copy</span></button>
-                  <button type="button" class="addr-btn" data-addr-qr="bitcoin:bc1qh4z460g6nsh630s9wyfh8zlweuykc5f97rtrr2" aria-expanded="false" aria-controls="qr-btc" aria-describedby="addr-btc"><svg aria-hidden="true"><use href="#i-qrcode"/></svg><span>QR</span></button>
-                </div>
-                <div class="addr-qr" id="qr-btc" hidden>
-                  <div class="addr-qr-code" role="img" aria-label="QR code for the BTC on-chain address"></div>
-                  <p class="addr-qr-note">Bitcoin network only.</p>
-                </div>
-              </li>
-              <li class="addr" data-net="evm">
-                <div class="addr-main">
-                  <p class="net-chip"><img loading="lazy" decoding="async" src="images/crypto/eth.svg" alt="" width="16" height="16">EVM<sup aria-hidden="true">*</sup></p>
-                  <p class="wallet-address" id="addr-evm" data-chunk>0x37cFA9f9fd9D5031492C3D1B87379206ffA4838F</p>
-                </div>
-                <div class="addr-actions">
-                  <button type="button" class="addr-btn copy-btn" data-copy="0x37cFA9f9fd9D5031492C3D1B87379206ffA4838F" aria-describedby="addr-evm"><svg aria-hidden="true"><use href="#i-copy"/></svg><span class="copy-label">Copy</span></button>
-                  <button type="button" class="addr-btn" data-addr-qr="0x37cFA9f9fd9D5031492C3D1B87379206ffA4838F" aria-expanded="false" aria-controls="qr-evm" aria-describedby="addr-evm"><svg aria-hidden="true"><use href="#i-qrcode"/></svg><span>QR</span></button>
-                </div>
-                <div class="addr-qr" id="qr-evm" hidden>
-                  <div class="addr-qr-code" role="img" aria-label="QR code for my EVM address"></div>
-                  <p class="addr-qr-note">Send only on an EVM network listed below. Other networks can lose the funds.</p>
-                </div>
-              </li>
-            </ul>
-          </section>
-          <section class="evm-nets" aria-labelledby="evm-nets-title">
-            <h3 class="evm-nets-title" id="evm-nets-title"><sup aria-hidden="true">*</sup>EVM addresses work on these networks and tokens</h3>
-          <div class="tags">
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/eth.svg" alt="" width="16" height="16">Ethereum</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/etc.svg" alt="" width="16" height="16">ETC</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/bnb.svg" alt="" width="16" height="16">BNB</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="https://static.oklink.com/cdn/assets/imgs/243/230501A8E74482AB.png" alt="" width="16" height="16">X Layer</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/usdt.svg" alt="" width="16" height="16">USDT</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/usdc.svg" alt="" width="16" height="16">USDC</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/matic.svg" alt="" width="16" height="16">POL</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/dai.svg" alt="" width="16" height="16">DAI</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/avax.svg" alt="" width="16" height="16">AVAX</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/base.svg" alt="" width="16" height="16">Base</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/arbitrum.svg" alt="" width="16" height="16">Arbitrum</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/optimism.svg" alt="" width="16" height="16">OP</span>
-            <span class="tag"><img loading="lazy" decoding="async" src="images/crypto/uni.svg" alt="" width="16" height="16">Uniswap</span>
-          </section>
-          </div>
+          <div class="wl" id="asset-wallets"></div>
         </div>
       </section>
 
@@ -830,6 +733,7 @@
   </div>
   <div class="share-toast" id="share-toast" role="status" aria-live="polite"></div>
   <div class="print-root" id="print-root" aria-hidden="true"></div>
+  <script src="wallets.js"></script>
   <script src="v2/desktop.js"></script>
 </body>
 </html>

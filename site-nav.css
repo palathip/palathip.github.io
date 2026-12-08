@@ -685,6 +685,9 @@
   color: var(--am-text);
 }
 
+.asset-modal .wl-status { margin: 22px 0 0; font-size: 0.875rem; color: var(--am-muted); }
+.asset-modal .wl-retry { margin-left: 4px; padding: 0; border: 0; background: none; color: var(--am-text); font: inherit; font-weight: 600; text-decoration: underline; text-underline-offset: 2px; cursor: pointer; }
+
 .asset-modal-header p {
   margin: 0;
   max-width: 52ch;
@@ -694,9 +697,9 @@
   text-wrap: pretty;
 }
 
-.asset-section { margin-top: 22px; }
+.asset-modal .wl-group { margin-top: 22px; }
 
-.asset-section-title {
+.asset-modal .wl-group-title {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -706,9 +709,9 @@
   color: var(--am-text);
 }
 
-.asset-section-icon { width: 24px; height: 24px; flex: none; border-radius: 6px; object-fit: contain; }
+.asset-modal .wl-group-title img { width: 24px; height: 24px; flex: none; border-radius: 6px; object-fit: contain; }
 
-.asset-modal .addr-list {
+.asset-modal .wl-list {
   margin: 0;
   padding: 0;
   list-style: none;
@@ -718,7 +721,7 @@
   overflow: hidden;
 }
 
-.asset-modal .addr {
+.asset-modal .wl-addr {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
@@ -726,10 +729,10 @@
   padding: 14px 16px;
 }
 
-.asset-modal .addr + .addr { border-top: 1px solid var(--am-line); }
-.asset-modal .addr-main { min-width: 0; }
+.asset-modal .wl-addr + .wl-addr { border-top: 1px solid var(--am-line); }
+.asset-modal .wl-main { min-width: 0; }
 
-.asset-modal .net-chip {
+.asset-modal .wl-chip {
   display: inline-flex;
   align-items: center;
   gap: 5px;
@@ -744,14 +747,14 @@
   color: var(--chip-ink);
 }
 
-.asset-modal .net-chip img { width: 16px; height: 16px; border-radius: 50%; object-fit: contain; }
-.asset-modal .net-chip sup { margin-left: -2px; font-size: 0.65rem; opacity: 0.75; }
+.asset-modal .wl-chip img { width: 16px; height: 16px; border-radius: 50%; object-fit: contain; }
+.asset-modal .wl-chip sup { margin-left: -2px; font-size: 0.65rem; opacity: 0.75; }
 
-.asset-modal .addr[data-net="evm"] { --chip-bg: rgba(130, 145, 255, 0.16); --chip-ink: #B3BCFF; }
-.asset-modal .addr[data-net="btc"] { --chip-bg: rgba(247, 147, 26, 0.16); --chip-ink: #FFBD6B; }
-.asset-modal .addr[data-net="lightning"] { --chip-bg: rgba(170, 125, 255, 0.18); --chip-ink: #CDB0FF; }
+.asset-modal .wl-addr[data-net="evm"] { --chip-bg: rgba(130, 145, 255, 0.16); --chip-ink: #B3BCFF; }
+.asset-modal .wl-addr[data-net="btc"] { --chip-bg: rgba(247, 147, 26, 0.16); --chip-ink: #FFBD6B; }
+.asset-modal .wl-addr[data-net="lightning"] { --chip-bg: rgba(170, 125, 255, 0.18); --chip-ink: #CDB0FF; }
 
-.asset-address {
+.asset-modal .wl-address {
   margin: 0;
   font-family: 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
   font-size: 0.875rem;
@@ -760,14 +763,14 @@
   overflow-wrap: anywhere;
 }
 
-.asset-modal .chunk { margin-right: 0.4em; white-space: nowrap; }
-.asset-modal .chunk:last-child { margin-right: 0; }
-.asset-modal .chunk-key { color: #fff; font-weight: 700; }
-.asset-modal .chunk-prefix { color: var(--am-muted); }
+.asset-modal .wl-chunk { margin-right: 0.4em; white-space: nowrap; }
+.asset-modal .wl-chunk:last-child { margin-right: 0; }
+.asset-modal .wl-chunk-key { color: #fff; font-weight: 700; }
+.asset-modal .wl-chunk-prefix { color: var(--am-muted); }
 
-.asset-modal .addr-actions { display: flex; gap: 6px; }
+.asset-modal .wl-actions { display: flex; gap: 6px; }
 
-.asset-modal .addr-btn {
+.asset-modal .wl-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -786,17 +789,17 @@
   transition: background-color 0.16s ease, color 0.16s ease;
 }
 
-.asset-modal .addr-btn svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
-.asset-modal .addr-btn .ico-check { display: none; stroke-width: 1.8; }
-.asset-modal .addr-btn.is-copied .ico-copy { display: none; }
-.asset-modal .addr-btn.is-copied .ico-check { display: inline; }
-.asset-modal .addr-btn:hover { background: rgba(255, 255, 255, 0.13); }
-.asset-modal .addr-btn:active { background: rgba(255, 255, 255, 0.18); }
-.asset-modal .addr-btn[aria-expanded="true"] { background: var(--chip-bg); color: var(--chip-ink); }
-.asset-modal .addr-btn.is-copied,
-.asset-modal .addr-btn.is-copied:hover { background: rgba(61, 214, 140, 0.16); color: #6BE3A8; }
+.asset-modal .wl-btn svg { width: 15px; height: 15px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+.asset-modal .wl-btn .wl-ico-check { display: none; stroke-width: 1.8; }
+.asset-modal .wl-btn.is-copied .wl-ico-copy { display: none; }
+.asset-modal .wl-btn.is-copied .wl-ico-check { display: inline; }
+.asset-modal .wl-btn:hover { background: rgba(255, 255, 255, 0.13); }
+.asset-modal .wl-btn:active { background: rgba(255, 255, 255, 0.18); }
+.asset-modal .wl-btn[aria-expanded="true"] { background: var(--chip-bg); color: var(--chip-ink); }
+.asset-modal .wl-btn.is-copied,
+.asset-modal .wl-btn.is-copied:hover { background: rgba(61, 214, 140, 0.16); color: #6BE3A8; }
 
-.asset-modal .addr-qr {
+.asset-modal .wl-qr {
   grid-column: 1 / -1;
   display: flex;
   align-items: center;
@@ -805,14 +808,14 @@
   padding: 14px;
   border-radius: 10px;
   background: rgba(0, 0, 0, 0.28);
-  animation: am-qr-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  animation: wl-qr-in-dark 0.22s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.asset-modal .addr-qr[hidden] { display: none; }
-@keyframes am-qr-in { from { opacity: 0; transform: translateY(-4px); } }
+.asset-modal .wl-qr[hidden] { display: none; }
+@keyframes wl-qr-in-dark { from { opacity: 0; transform: translateY(-4px); } }
 
 /* QR codes stay dark on white: many scanners can't read inverted codes. */
-.asset-modal .addr-qr-code {
+.asset-modal .wl-qr-code {
   flex: none;
   width: 148px;
   height: 148px;
@@ -822,9 +825,9 @@
   color: #000;
 }
 
-.asset-modal .addr-qr-code svg { display: block; width: 100%; height: 100%; }
+.asset-modal .wl-qr-code svg { display: block; width: 100%; height: 100%; }
 
-.asset-modal .addr-qr-note {
+.asset-modal .wl-qr-note {
   margin: 0;
   max-width: 34ch;
   font-size: 0.8125rem;
@@ -833,18 +836,18 @@
   color: var(--chip-ink);
 }
 
-.asset-modal-footer { margin-top: 26px; }
+.asset-modal .wl-nets { margin-top: 26px; }
 
-.asset-modal-footer h3 {
+.asset-modal .wl-nets-title {
   margin: 0 0 10px;
   font-size: 0.8125rem;
   font-weight: 600;
   color: var(--am-muted);
 }
 
-.asset-modal-footer sup { margin-right: 2px; }
+.asset-modal .wl-nets-title sup { margin-right: 2px; }
 
-.asset-desc-coins {
+.asset-modal .wl-tags {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
@@ -853,7 +856,7 @@
   list-style: none;
 }
 
-.asset-desc-coins li {
+.asset-modal .wl-tags li {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -866,7 +869,7 @@
   color: #D5D7DC;
 }
 
-.asset-desc-coins img { width: 18px; height: 18px; border-radius: 50%; object-fit: contain; }
+.asset-modal .wl-tags img { width: 18px; height: 18px; border-radius: 50%; object-fit: contain; }
 
 /* Phones: a sheet from the bottom, full-width 44px buttons, a bigger QR. */
 @media (max-width: 600px) {
@@ -884,16 +887,16 @@
   @keyframes am-sheet-in { from { transform: translateY(24px); opacity: 0; } }
 
   .asset-modal-close { width: 44px; height: 44px; top: 10px; right: 10px; }
-  .asset-modal .addr { grid-template-columns: minmax(0, 1fr); row-gap: 12px; padding: 14px; }
-  .asset-address { font-size: 0.9375rem; overflow-wrap: normal; }
-  .asset-modal .addr-btn { flex: 1 1 0; height: 44px; font-size: 0.9375rem; }
-  .asset-modal .addr-qr { flex-direction: column; margin-top: 0; text-align: center; }
-  .asset-modal .addr-qr-code { width: min(220px, 70vw); height: auto; aspect-ratio: 1; }
-  .asset-modal .addr-qr-note { max-width: none; }
+  .asset-modal .wl-addr { grid-template-columns: minmax(0, 1fr); row-gap: 12px; padding: 14px; }
+  .asset-modal .wl-address { font-size: 0.9375rem; overflow-wrap: normal; }
+  .asset-modal .wl-btn { flex: 1 1 0; height: 44px; font-size: 0.9375rem; }
+  .asset-modal .wl-qr { flex-direction: column; margin-top: 0; text-align: center; }
+  .asset-modal .wl-qr-code { width: min(220px, 70vw); height: auto; aspect-ratio: 1; }
+  .asset-modal .wl-qr-note { max-width: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .asset-modal, .asset-modal .addr-qr { animation: none; }
+  .asset-modal, .asset-modal .wl-qr { animation: none; }
 }
 
 /* Very narrow phones: keep logo, version switch and menu button on one row */

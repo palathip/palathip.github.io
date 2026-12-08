@@ -483,18 +483,13 @@
     var button = event.target.closest("[data-copy]");
     if (!button) return;
     var text = button.getAttribute("data-copy");
-    /* Buttons with an icon keep it: only their label changes, and the icon turns into a tick. */
-    var label = button.querySelector(".copy-label") || button;
-    var icon = button.querySelector("use");
     var mark = function (ok) {
-      label.textContent = ok ? (label === button ? "Copied!" : "Copied") : "Copy";
+      button.textContent = ok ? "Copied!" : "Copy";
       button.classList.toggle("is-copied", ok);
-      if (icon) icon.setAttribute("href", ok ? "#i-check" : "#i-copy");
       window.clearTimeout(button._copyTimer);
       button._copyTimer = window.setTimeout(function () {
-        label.textContent = "Copy";
+        button.textContent = "Copy";
         button.classList.remove("is-copied");
-        if (icon) icon.setAttribute("href", "#i-copy");
       }, 1500);
     };
     function fallback() {
@@ -1225,48 +1220,9 @@
     return qrReady;
   }
 
-  /* ---------- Digital Asset: address groups and QR codes ---------- */
-  /* Groups of four make an address easy to check against the sender's screen.
-     The spans add no characters, so selecting and copying the text still gives the address. */
-  Array.prototype.forEach.call(document.querySelectorAll("#window-asset [data-chunk]"), function (el) {
-    var addr = el.textContent.trim();
-    /* The network prefix (0x, bc1) stands alone; the rest is grouped from the end so the
-       last group, the one people compare first, is always four characters. */
-    var prefix = (/^(0x|bc1|tb1)/i.exec(addr) || [""])[0];
-    var rest = addr.slice(prefix.length);
-    var parts = [];
-    for (var end = rest.length; end > 0; end -= 4) parts.unshift(rest.slice(Math.max(0, end - 4), end));
-    el.textContent = "";
-    if (prefix) parts.unshift(prefix);
-    parts.forEach(function (part, i) {
-      var span = document.createElement("span");
-      var key = i === parts.length - 1 || i === (prefix ? 1 : 0);
-      span.className = "chunk" + (key ? " chunk-key" : "") + (prefix && i === 0 ? " chunk-prefix" : "");
-      span.textContent = part;
-      if (i) el.appendChild(document.createElement("wbr"));
-      el.appendChild(span);
-    });
-  });
-
-  document.addEventListener("click", function (event) {
-    var btn = event.target.closest("[data-addr-qr]");
-    if (!btn) return;
-    var panel = document.getElementById(btn.getAttribute("aria-controls"));
-    if (!panel) return;
-    var show = panel.hidden;
-    panel.hidden = !show;
-    btn.setAttribute("aria-expanded", String(show));
-    if (!show) return;
-    var box = panel.querySelector(".addr-qr-code");
-    if (box.firstChild) return;
-    loadQr().then(function () {
-      var qr = window.qrcode(0, "M");
-      qr.addData(btn.getAttribute("data-addr-qr"));
-      qr.make();
-      box.innerHTML = qr.createSvgTag({ cellSize: 4, margin: 0, scalable: true });
-    }).catch(function () { box.textContent = "QR code unavailable"; });
-    if (panel.scrollIntoView) panel.scrollIntoView({ block: "nearest", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
-  });
+  /* ---------- Digital Asset: addresses come from wallets.json (wallets.js renders them) ---------- */
+  var assetWallets = document.getElementById("asset-wallets");
+  if (assetWallets && window.BoombibuWallets) window.BoombibuWallets.mount(assetWallets, { base: new URL("./", document.baseURI).href, idPrefix: "asset-" });
 
   function toggleQr(btn) {
     var show = shareQr.hidden;
