@@ -1410,8 +1410,12 @@
      Best diff uses bestDiff, or bestShare when bestDiff is null.
      Block height is network.blockHeight; a missing network or height is an em dash.
      workerList [{name, type, online, hashrate, bestDiff}] may be absent too.
-     Until it arrives, the Workers cell stays. */
-  var MINER_API = "https://boombibu-api.vercel.app/v1/miner";
+     Until it arrives, the Workers cell stays.
+     GET /v1/solo-history is a separate call on the same host. A failed
+     solo fetch hides that section and leaves the rest of the page alone. */
+  var MINER_API_BASE = "https://boombibu-api.vercel.app";
+  var MINER_API = MINER_API_BASE + "/v1/miner";
+  var MINER_SOLO_API = MINER_API_BASE + "/v1/solo-history";
   var MINER_ADDR = "bc1qh4z460g6nsh630s9wyfh8zlweuykc5f97rtrr2";
   var MINER_POOL = "https://pool.bitronics.store/stats/";
   var MINER_UNITS = [
@@ -2230,6 +2234,7 @@
     else minerRosterKey = "";
     minerShown("miner-roster", !!rows);
     minerSetText("miner-odds", minerOddsLine(view.data));
+    minerSoloRender();
     minerSetText("miner-chart-summary", minerSummary(view.points, minerAxisPeriod(miner.period, view.data.period, view.points)));
     minerShown("miner-chart-note", view.points.length < 3);
     addr = minerSafeAddr(view.data.address);
@@ -2354,6 +2359,222 @@
     minerTick = window.setInterval(function () { if (!document.hidden) minerPaint(false); }, 1000);
   }
 
+  var MINER_SOLO_MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  var minerSolo = { data: null, key: "" };
+
+  function minerSoloNum(value) {
+    var n = Number(value);
+    return isFinite(n) ? n : null;
+  }
+
+  function minerSoloHeight(value) {
+    var n = minerSoloNum(value);
+    if (n == null || n < 0) return "";
+    return String(Math.round(n));
+  }
+
+  function minerSoloYears(data) {
+    var rows = Array.isArray(data.byYear) && data.byYear.length ? data.byYear : data.blocks;
+    var years = [];
+    var i;
+    var year;
+    if (!Array.isArray(rows)) return "";
+    for (i = 0; i < rows.length; i++) {
+      year = minerSoloNum(rows[i] && rows[i].year);
+      if (year != null) years.push(year);
+    }
+    if (!years.length) return "";
+    var min = Math.min.apply(null, years);
+    var max = Math.max.apply(null, years);
+    return min === max ? String(min) : min + "\u2060\u2013\u2060" + max;
+  }
+
+  function minerSoloWhen(block) {
+    var date = minerTime(block && block.timestamp);
+    var year = minerSoloNum(block && block.year);
+    if (date) {
+      return {
+        date: date.getDate() + " " + MINER_SOLO_MONTHS[date.getMonth()] + " " + date.getFullYear(),
+        ago: minerAgo(date)
+      };
+    }
+    if (year != null) return { date: String(Math.round(year)), ago: "" };
+    return { date: "\u2014", ago: "" };
+  }
+
+  function minerSoloTop(data) {
+    var rows = data.byPool;
+    var best = null;
+    var i;
+    var count;
+    if (!Array.isArray(rows)) return null;
+    for (i = 0; i < rows.length; i++) {
+      count = minerSoloNum(rows[i] && rows[i].count);
+      if (count == null) continue;
+      if (!best || count > best.count) best = { pool: minerClean(rows[i].pool) || "\u2014", count: count };
+    }
+    return best;
+  }
+
+  function minerSoloBlocks(data) {
+    var rows = data.blocks;
+    var out = [];
+    var i;
+    var height;
+    var when;
+    if (!Array.isArray(rows)) return out;
+    for (i = 0; i < rows.length && out.length < 6; i++) {
+      height = minerSoloHeight(rows[i] && rows[i].height);
+      if (!height) continue;
+      when = minerSoloWhen(rows[i]);
+      out.push({
+        height: height,
+        pool: minerClean(rows[i].pool) || "\u2014",
+        date: when.date,
+        ago: when.ago
+      });
+    }
+    return out;
+  }
+
+  function minerSoloFit() {
+    var minerWin = document.getElementById("window-miner");
+    if (!isDesktop() || !minerWin || !minerWin.classList.contains("is-open")) return;
+    if (minerWin.classList.contains("is-max") || minerWin.dataset.moved === "1") return;
+    placeWindow(minerWin);
+  }
+
+  function minerSoloRender() {
+    var host = document.getElementById("miner-solo");
+    var data = minerSolo.data;
+    var list = document.getElementById("miner-solo-list");
+    var total;
+    var years;
+    var latest;
+    var latestHeight;
+    var when;
+    var top;
+    var share;
+    var poolEl;
+    var blocks;
+    var key;
+    var frag;
+    var i;
+    var block;
+    var li;
+    var link;
+    var id;
+    var name;
+    var type;
+    var figs;
+    var date;
+    var ago;
+    var reveal;
+    if (!host || !data) return;
+    total = minerSoloNum(data.total);
+    if (total == null && Array.isArray(data.blocks)) total = data.blocks.length;
+    years = minerSoloYears(data);
+    latest = data.latest && typeof data.latest === "object" ? data.latest : null;
+    if (!latest && Array.isArray(data.blocks)) latest = data.blocks[0];
+    latestHeight = minerSoloHeight(latest && latest.height);
+    if (latest && minerSoloNum(latest.year) == null && latestHeight && Array.isArray(data.blocks)) {
+      for (i = 0; i < data.blocks.length; i++) {
+        if (minerSoloHeight(data.blocks[i] && data.blocks[i].height) !== latestHeight) continue;
+        if (minerSoloNum(data.blocks[i].year) == null) break;
+        latest = { height: latest.height, pool: latest.pool, timestamp: latest.timestamp, year: data.blocks[i].year };
+        break;
+      }
+    }
+    when = latest ? minerSoloWhen(latest) : { date: "\u2014", ago: "" };
+    top = minerSoloTop(data);
+    blocks = minerSoloBlocks(data);
+    if (total == null && !blocks.length) {
+      host.hidden = true;
+      return;
+    }
+    minerSetText("miner-solo-total", total == null ? "\u2014" : String(Math.round(total)));
+    minerSetText("miner-solo-range", years ? "solo blocks \u00b7 " + years : "solo blocks");
+    minerSetText("miner-solo-latest", latestHeight ? "#" + latestHeight : "\u2014");
+    minerSetText("miner-solo-ago", when.ago || when.date || "\u2014");
+    poolEl = document.getElementById("miner-solo-pool");
+    if (top) {
+      minerSetText("miner-solo-pool", top.pool);
+      if (poolEl) poolEl.title = top.pool;
+      share = String(Math.round(top.count));
+      if (total) share += " \u00b7 " + Math.round((top.count / total) * 100) + "%";
+      minerSetText("miner-solo-share", share);
+    } else {
+      minerSetText("miner-solo-pool", "\u2014");
+      if (poolEl) poolEl.title = "";
+      minerSetText("miner-solo-share", "\u2014");
+    }
+    key = blocks.map(function (row) {
+      return row.height + "\t" + row.pool + "\t" + row.date + "\t" + row.ago;
+    }).join("\n");
+    if (list && key !== minerSolo.key) {
+      minerSolo.key = key;
+      while (list.firstChild) list.removeChild(list.firstChild);
+      frag = document.createDocumentFragment();
+      for (i = 0; i < blocks.length; i++) {
+        block = blocks[i];
+        li = document.createElement("li");
+        link = document.createElement("a");
+        link.className = "miner-solo-row";
+        link.href = "https://mempool.space/block/" + block.height;
+        link.target = "_blank";
+        link.rel = "noopener";
+        id = document.createElement("span");
+        id.className = "miner-roster-id";
+        name = document.createElement("span");
+        name.className = "miner-roster-name";
+        name.textContent = "#" + block.height;
+        type = document.createElement("span");
+        type.className = "miner-roster-type";
+        type.textContent = block.pool;
+        id.appendChild(name);
+        id.appendChild(type);
+        figs = document.createElement("span");
+        figs.className = "miner-roster-figs";
+        date = document.createElement("span");
+        date.className = "miner-roster-rate";
+        date.textContent = block.date;
+        figs.appendChild(date);
+        if (block.ago) {
+          ago = document.createElement("span");
+          ago.className = "miner-roster-best";
+          ago.textContent = block.ago;
+          figs.appendChild(ago);
+        }
+        link.appendChild(id);
+        link.appendChild(figs);
+        li.appendChild(link);
+        frag.appendChild(li);
+      }
+      list.appendChild(frag);
+    }
+    reveal = host.hidden;
+    host.hidden = false;
+    if (reveal && host.offsetParent) minerSoloFit();
+  }
+
+  function minerSoloLoad() {
+    fetch(MINER_SOLO_API, { cache: "no-store", headers: { Accept: "application/json" } })
+      .then(function (res) {
+        if (!res.ok) throw new Error("solo");
+        return res.json();
+      })
+      .then(function (data) {
+        if (!data || typeof data !== "object") throw new Error("solo");
+        minerSolo.data = data;
+        minerSolo.key = "";
+        minerSoloRender();
+      })
+      .catch(function () {
+        minerSolo.data = null;
+        minerShown("miner-solo", false);
+      });
+  }
+
   function minerBoot() {
     var retry = document.getElementById("miner-retry");
     var tabs = document.getElementById("miner-periods");
@@ -2393,6 +2614,7 @@
       minerArm();
     });
     if (!document.hidden) minerRefresh(false);
+    minerSoloLoad();
     minerArm();
   }
 
