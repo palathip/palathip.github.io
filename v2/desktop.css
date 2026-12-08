@@ -565,24 +565,6 @@ button, a { touch-action: manipulation; }
   outline-offset: 2px;
 }
 
-.wallet {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 4px 0 12px;
-}
-
-.wallet-kind {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  margin: 0 0 4px;
-  color: var(--red);
-  font-size: 13px;
-  font-weight: 700;
-}
-
 .app-heading {
   display: flex;
   align-items: center;
@@ -592,16 +574,6 @@ button, a { touch-action: manipulation; }
   color: var(--ink);
 }
 
-.app-heading::before {
-  content: "";
-  width: 8px;
-  height: 8px;
-  border-radius: 2px;
-  background: #f03551;
-  flex: none;
-}
-
-.wallet-kind img,
 .app-heading img,
 .pay-channel img {
   width: 22px;
@@ -610,16 +582,6 @@ button, a { touch-action: manipulation; }
   border-radius: 6px;
 }
 
-.wallet-kind img { width: 16px; height: 16px; border-radius: 50%; }
-
-.evm-icons {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  margin-left: 4px;
-}
-
-.evm-icons img,
 .tag img {
   width: 16px;
   height: 16px;
@@ -663,10 +625,173 @@ button, a { touch-action: manipulation; }
   outline-offset: 2px;
 }
 
-.asset-note {
-  margin: 16px 0 8px;
+/* ---------- Digital Asset window ----------
+   One grouped list per wallet provider. Each address names its network with a tinted chip,
+   shows the address in groups of four (first and last group in bold, the parts people check),
+   and has Copy and QR. Network colour stays on the chip: red is kept for the brand, not for data. */
+.window[data-app="asset"] { --asset-bg: #f2f2f5; }
+.window[data-app="asset"] .window-body { background: var(--asset-bg); padding: 22px 26px 30px; }
+
+.asset-intro { margin-bottom: 6px; }
+.asset-intro .pay-lead { max-width: 64ch; margin-bottom: 0; text-wrap: pretty; }
+
+.addr-group .app-heading { margin: 22px 0 8px; font-size: 15px; font-weight: 650; }
+.app-heading-glyph { width: 22px; height: 22px; flex: none; }
+
+.addr-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-radius: 12px;
+  background: #fff;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.1), 0 1px 3px rgba(0, 0, 0, 0.05);
+  overflow: hidden;
+}
+
+.addr {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: 16px;
+  padding: 14px 16px;
+}
+
+.addr + .addr { box-shadow: inset 0 0.5px 0 rgba(0, 0, 0, 0.12); }
+
+.addr-main { min-width: 0; }
+
+.net-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 22px;
+  margin: 0 0 6px;
+  padding: 0 8px 0 4px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+  background: var(--chip-bg, #ececf0);
+  color: var(--chip-ink, var(--ink));
+}
+
+.net-chip img { width: 16px; height: 16px; border-radius: 50%; object-fit: contain; }
+.net-chip sup { margin-left: -2px; font-size: 10px; opacity: 0.7; }
+
+.addr[data-net="evm"] { --chip-bg: #eceeff; --chip-ink: #3442b0; }
+.addr[data-net="btc"] { --chip-bg: #fff0dd; --chip-ink: #8a4300; }
+.addr[data-net="lightning"] { --chip-bg: #f1ebff; --chip-ink: #5a2cae; }
+
+.addr .wallet-address {
+  font-size: 14px;
+  line-height: 1.45;
+  color: #3a3a3c;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.addr .wallet-address::selection,
+.addr .wallet-address *::selection { background: var(--chip-bg); color: var(--chip-ink); }
+
+.chunk { margin-right: 0.38em; white-space: nowrap; }
+.chunk:last-child { margin-right: 0; }
+.chunk-key { color: var(--ink); font-weight: 700; }
+.chunk-prefix { color: var(--muted); }
+
+.addr-actions { display: flex; gap: 6px; }
+
+.addr .addr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-width: 76px;
+  height: 32px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #f0f0f3;
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+  transition: background-color 0.16s ease, color 0.16s ease;
+}
+
+.addr .addr-btn svg { width: 15px; height: 15px; flex: none; }
+.addr .addr-btn:hover { background: #e5e5ea; color: var(--ink); border-color: transparent; }
+.addr .addr-btn:active { background: #dcdce2; }
+.addr .addr-btn:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; }
+.addr .addr-btn[aria-expanded="true"] { background: var(--chip-bg); color: var(--chip-ink); }
+.addr .addr-btn.is-copied,
+.addr .addr-btn.is-copied:hover { background: #e3f4e7; color: #1a6b31; }
+
+.addr-qr {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 14px;
+  padding: 14px;
+  border-radius: 10px;
+  background: #f7f7f9;
+  animation: addr-qr-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.addr-qr[hidden] { display: none; }
+
+@keyframes addr-qr-in {
+  from { opacity: 0; transform: translateY(-4px); }
+}
+
+.addr-qr-code {
+  flex: none;
+  width: 148px;
+  height: 148px;
+  padding: 10px;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+  color: #000;
+}
+
+.addr-qr-code svg { display: block; width: 100%; height: 100%; }
+.addr-qr-code:empty { background: linear-gradient(90deg, #fff, #f0f0f3, #fff) 0 0 / 200% 100%; }
+
+.addr-qr-note {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--chip-ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+}
+
+.evm-nets { margin-top: 26px; }
+
+.evm-nets-title {
+  margin: 0 0 10px;
   color: var(--muted);
   font-size: 13px;
+  font-weight: 600;
+}
+
+.evm-nets-title sup { margin-right: 2px; }
+.evm-nets .tags { gap: 6px; }
+.evm-nets .tag { padding: 3px 10px 3px 4px; gap: 5px; font-size: 12.5px; }
+
+@media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
+  .window[data-app="asset"] .window-body { padding: 18px 16px calc(28px + env(safe-area-inset-bottom)); }
+  .addr { grid-template-columns: minmax(0, 1fr); row-gap: 12px; padding: 14px; }
+  .addr .wallet-address { font-size: 15px; overflow-wrap: normal; }
+  .addr .addr-btn { flex: 1 1 0; height: 44px; font-size: 15px; }
+  .addr .addr-btn::before { content: none; }
+  .addr-qr { flex-direction: column; margin-top: 0; text-align: center; }
+  .addr-qr-code { width: min(220px, 70vw); height: auto; aspect-ratio: 1; }
+  .addr-qr-note { max-width: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .addr-qr { animation: none; }
 }
 
 .pay-heading {
@@ -778,8 +903,6 @@ button, a { touch-action: manipulation; }
   color: #1f8a3b;
 }
 
-.wallet-kind sup { font-size: 10px; color: var(--muted); }
-
 .resume-photo {
   width: 128px;
   height: 128px;
@@ -883,12 +1006,6 @@ button, a { touch-action: manipulation; }
   font-weight: 400;
   line-height: 1.45;
   letter-spacing: 0.02em;
-}
-
-.about-kicker {
-  margin: 2px 0 4px;
-  color: var(--red);
-  font-weight: 700;
 }
 
 .resume-name {
@@ -1701,22 +1818,6 @@ a.site:hover .site-go { color: var(--red); }
   }
 
   .pay-channel, .pay-row, .pay-foot { justify-content: center; }
-
-  .wallet {
-    justify-content: flex-start;
-    align-items: center;
-    gap: 10px;
-  }
-
-  .wallet > div {
-    flex: 1 1 auto;
-    min-width: 0;
-  }
-
-  .wallet-kind,
-  .evm-icons {
-    flex-wrap: wrap;
-  }
 
   .copy-btn::before {
     content: "";
