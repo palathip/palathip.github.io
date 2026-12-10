@@ -636,11 +636,12 @@
   grid-template-areas:
     "head  head"
     "tabs  tabs"
+    "qr    amount"
     "qr    facts"
     "qr    actions"
     "qr    guide"
     "qr    .";
-  grid-template-rows: auto auto auto auto auto 1fr;
+  grid-template-rows: auto auto auto auto auto auto 1fr;
   column-gap: 24px;
 }
 
@@ -734,6 +735,81 @@
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
 }
 
+/* The slip is drawn by payments.js; it fades while the typed amount is not valid yet. */
+.pay-modal .pay-qr:not([src]) { visibility: hidden; }
+.pay-modal .pay.is-stale .pay-qr { opacity: 0.25; }
+
+.pay-modal .pay-amount {
+  grid-area: amount;
+  margin-bottom: 12px;
+  padding: 12px 14px 10px;
+  border-radius: 12px;
+  background: var(--am-row);
+  box-shadow: inset 0 0 0 1px var(--am-line);
+}
+.pay-modal .pay-amount-label { display: block; margin-bottom: 8px; font-size: 0.75rem; color: var(--am-muted); }
+.pay-modal .pay-amount-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 8px 0 14px;
+  border-radius: 10px;
+  background: rgba(0, 0, 0, 0.25);
+  box-shadow: inset 0 0 0 1px var(--am-line);
+  transition: box-shadow 0.14s ease;
+}
+.pay-modal .pay-amount-field:focus-within { box-shadow: inset 0 0 0 1.5px var(--pm-accent), 0 0 0 4px var(--pm-accent-bg); }
+.pay-modal .pay-amount-cur { font-size: 1.25rem; font-weight: 700; color: var(--am-muted); }
+.pay-modal .pay-amount-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: #fff;
+  font: inherit;
+  font-size: 1.5rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.pay-modal .pay-amount-input::placeholder { color: rgba(255, 255, 255, 0.25); }
+.pay-modal .pay-amount-input[aria-invalid="true"] { color: #F5C26B; }
+.pay-modal .pay-amount-clear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--am-text);
+  cursor: pointer;
+}
+.pay-modal .pay-amount-clear[hidden] { display: none; }
+.pay-modal .pay-amount-clear svg { width: 14px; height: 14px; }
+.pay-modal .pay-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+.pay-modal .pay-chip {
+  min-height: 32px;
+  padding: 4px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--am-text);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 0.14s ease;
+}
+.pay-modal .pay-chip:hover { background: rgba(255, 255, 255, 0.14); }
+.pay-modal .pay-amount-hint { min-height: 1.4em; margin: 8px 0 0; font-size: 0.75rem; line-height: 1.4; color: var(--am-muted); }
+.pay-modal .pay-amount-hint.is-error { color: #F5C26B; }
+
 .pay-modal .pay-facts {
   grid-area: facts;
   margin: 0;
@@ -777,7 +853,7 @@
 .pay-modal .pay-copy:hover { background: rgba(255, 255, 255, 0.14); }
 .pay-modal .pay-copy.is-copied { background: rgba(61, 214, 140, 0.16); color: #6BE3A8; }
 
-.pay-modal .pay-actions { grid-area: actions; display: grid; grid-template-columns: 1fr; gap: 10px; margin-top: 12px; }
+.pay-modal .pay-actions { grid-area: actions; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
 
 .pay-modal .pay-btn {
   display: inline-flex;
@@ -838,6 +914,9 @@
   .pay-modal .pay { display: flex; flex-direction: column; }
   .pay-modal .pay-tabs { width: 100%; }
   .pay-modal .pay-tab { min-height: 48px; justify-content: center; }
+  .pay-modal .pay-amount-field { height: 56px; }
+  .pay-modal .pay-chips { flex-wrap: nowrap; }
+  .pay-modal .pay-chip { flex: 1; min-height: 36px; padding: 4px 8px; }
   .pay-modal .pay-qr-frame { order: 1; padding: 14px; }
   .pay-modal .pay-qr { width: 100%; max-width: 248px; max-height: none; }
   .pay-modal .pay-actions { order: 2; margin: 12px 0 16px; }
@@ -852,5 +931,5 @@
 
 @media (prefers-reduced-motion: reduce) {
   .pay-modal .pay-qr-frame, .pay-modal .pay-facts, .pay-modal .pay-actions { animation: none; }
-  .pay-modal .pay-tab, .pay-modal .pay-tab img, .pay-modal .pay-btn { transition: none; }
+  .pay-modal .pay-tab, .pay-modal .pay-tab img, .pay-modal .pay-btn, .pay-modal .pay-chip, .pay-modal .pay-amount-field { transition: none; }
 }

@@ -14,7 +14,7 @@ Personal site of Palathip (Boom), served by GitHub Pages from `master`. Static f
 | `resume.html` | Standalone resume page, used by `site-nav.js` pages. |
 | `resume.json` | The resume data, in JSON Resume shape. Single source for the desktop About and Resume windows and the game. |
 | `wallets.json`, `wallets.js` | Crypto wallet addresses and the renderer for them (Copy, QR, address grouping). Single source for the desktop Digital Asset window and the Classic Digital Asset modal in `site-nav.js`. `v2/desktop.css` styles the markup light, `site-nav.css` dark. |
-| `payments.json`, `payments.js` | QR Payment channels (holder, account numbers, slip images) and the renderer for them (tabs, Copy, Save QR, how-to). Single source for the desktop QR Payment window and the Classic QR Payment modal in `site-nav.js`. `v2/desktop.css` styles the markup light, `site-nav.css` dark. |
+| `payments.json`, `payments.js` | QR Payment channels (holder, account numbers, PromptPay IDs, amount presets) and the renderer for them (tabs, amount, the drawn Thai QR slip, Copy, Save QR, share link, how-to). Single source for the desktop QR Payment window and the Classic QR Payment modal in `site-nav.js`. `v2/desktop.css` styles the markup light, `site-nav.css` dark. `payments.test.mjs` checks the QR payload. |
 | `site-nav.css`, `site-nav.js` | Shared top nav for the standalone pages (dashboard, gen-flights, resume.html). |
 | `dashboard/` | Prices and asset converter. Embedded in a desktop window as `dashboard/?embed=1`. |
 | `gen-flights/` | Boarding pass page backed by a private API. Read `gen-flights/README.md` before touching sign-in or tokens. |
@@ -32,8 +32,12 @@ The private API lives in another repo (`palathip/boombibu-api`). Never add `/bac
 
 ## QR Payment window
 
-- `payments.js` renders into `.pay-body` and exposes `BoombibuPayments.mount / select / images / save`. The desktop passes `onZoom` to open its lightbox; the Classic modal has no zoom.
-- One channel at a time behind a segmented control (`.pay-tab`, `role="tablist"`). `#qr/kbank` and `#qr/make` open a channel on both sites; the last choice is kept in `localStorage` (`qr-channel`).
+- `payments.js` renders into `.pay-body` and exposes `BoombibuPayments.mount / select / setAmount / images / save / parseHash`. The desktop passes `onZoom` to open its lightbox; the Classic modal has no zoom.
+- The QR is not a stored image. `payments.js` builds the EMVCo PromptPay payload from each channel's `promptpay` ID (tag 29, sub-tag 03: the reference number the bank printed on its slip), draws the slip on a canvas (`images/thai-qr-header.png`, `promptpay.png`, `thai-qr-mark.png`, QR from `vendor/qrcode.min.js`) and sets the PNG as the panel's `<img>`. With no amount the payload is byte for byte the bank's own static QR; with one it turns dynamic (`010212`) and adds tag 54.
+- One amount field serves both channels. Up to two decimals, more than 0, at most 9,999,999.99. While the typed amount is not valid, `.pay` gets `is-stale`, the QR fades, and Save and zoom do nothing.
+- Change anything in the payload code, then run `node --test payments.test.mjs`. Before shipping a change to it, also scan a QR with an amount from a real bank app.
+- One channel at a time behind a segmented control (`.pay-tab`, `role="tablist"`). `#qr/kbank`, `#qr/make` and `#qr/kbank?amount=500` open a channel (and an amount) on both sites; "คัดลอกลิงก์" copies such a link to the desktop site. The last channel is kept in `localStorage` (`qr-channel`).
+- Tab icons are `images/bank-kplus.svg` and `images/bank-make.svg`, drawn from the banks' app icons.
 - `.pay-body` and each `.pay-panel` are `display: contents`, so the QR, facts and actions sit straight in the `.pay` grid next to the shared how-to.
 - Save QR downloads on desktop and opens the share sheet on touch screens (it has Save Image). The how-to steps switch on `(pointer: coarse)`.
 - Copy buttons copy the account number as digits only, which bank apps accept.
@@ -60,7 +64,7 @@ python3 -m http.server 8123   # from the repo root
 
 Open `http://localhost:8123/#resume/game`, hold ArrowRight, close each panel with Escape, and check that all terminals open with no `pageerror`. For sprite changes, also render the grids to a canvas at 4× to 10× and look at every pose in both facings.
 
-`gen-flights/client.test.mjs` runs with `node --test gen-flights/client.test.mjs`.
+`gen-flights/client.test.mjs` runs with `node --test gen-flights/client.test.mjs`, and `payments.test.mjs` with `node --test payments.test.mjs`.
 
 ## Workflows
 

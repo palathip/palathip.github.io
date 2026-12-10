@@ -841,10 +841,11 @@ button, a { touch-action: manipulation; }
 .pay {
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  grid-template-rows: auto auto auto auto auto 1fr;
+  grid-template-rows: auto auto auto auto auto auto 1fr;
   grid-template-areas:
     "head  head"
     "tabs  tabs"
+    "qr    amount"
     "qr    facts"
     "qr    actions"
     "qr    guide"
@@ -974,7 +975,7 @@ button, a { touch-action: manipulation; }
 .pay-qr-frame {
   grid-area: qr;
   display: grid;
-  place-items: center;
+  place-items: start center;
   min-height: 0;
   margin: 0;
   padding: 18px;
@@ -1008,6 +1009,124 @@ button, a { touch-action: manipulation; }
   outline: 2px solid var(--pay-navy);
   outline-offset: 4px;
 }
+
+/* payments.js draws the slip after the art loads, and redraws it when the amount changes.
+   Until then, or while the typed amount is not valid, the old QR fades so nobody scans it. */
+.pay-qr:not([src]) { visibility: hidden; }
+.pay.is-stale .pay-qr { opacity: 0.25; cursor: default; }
+
+/* Amount: optional. One field for both channels; the QR carries it once it is valid. */
+.pay-amount {
+  grid-area: amount;
+  margin-bottom: 14px;
+  padding: 14px 16px 12px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 1px var(--pay-line);
+}
+
+.pay-amount-label {
+  display: block;
+  margin-bottom: 8px;
+  color: var(--pay-muted);
+  font-size: 12px;
+}
+
+.pay-amount-label span { opacity: 0.75; }
+
+.pay-amount-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 52px;
+  padding: 0 8px 0 14px;
+  border: 1.5px solid var(--pay-line);
+  border-radius: 12px;
+  transition: border-color 140ms, box-shadow 140ms;
+}
+
+.pay-amount-field:focus-within {
+  border-color: var(--pay-navy);
+  box-shadow: 0 0 0 4px rgba(17, 53, 102, 0.12);
+}
+
+.pay-amount-cur {
+  color: var(--pay-muted);
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.pay-amount-input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--pay-ink);
+  font: inherit;
+  font-size: 24px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.pay-amount-input::placeholder { color: rgba(90, 100, 120, 0.4); }
+.pay-amount-input[aria-invalid="true"] { color: #8a5a00; }
+
+.pay-amount-clear {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(17, 53, 102, 0.07);
+  color: var(--pay-muted);
+  cursor: pointer;
+}
+
+.pay-amount-clear[hidden] { display: none; }
+.pay-amount-clear svg { width: 14px; height: 14px; }
+.pay-amount-clear:hover { background: rgba(17, 53, 102, 0.12); color: var(--pay-ink); }
+.pay-amount-clear:focus-visible { outline: 2px solid var(--pay-navy); outline-offset: 1px; }
+
+.pay-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 10px;
+}
+
+.pay-chip {
+  min-height: 32px;
+  padding: 4px 14px;
+  border: 1px solid var(--pay-line);
+  border-radius: 999px;
+  background: #f7f9fc;
+  color: var(--pay-navy);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+  transition: background-color 140ms, border-color 140ms;
+}
+
+.pay-chip:hover { border-color: rgba(17, 53, 102, 0.3); background: #eef2f8; }
+.pay-chip:focus-visible { outline: 2px solid var(--pay-navy); outline-offset: 1px; }
+
+/* An amount problem is a nudge, not an error state: amber, never red on this window. */
+.pay-amount-hint {
+  min-height: 1.4em;
+  margin: 8px 0 0;
+  color: var(--pay-muted);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.pay-amount-hint.is-error { color: #8a5a00; }
 
 .pay-facts {
   grid-area: facts;
@@ -1199,6 +1318,13 @@ button, a { touch-action: manipulation; }
   .pay-tabs { width: 100%; margin-bottom: 14px; }
   .pay-tab { min-height: 48px; }
 
+  .pay-amount { margin-bottom: 12px; padding: 12px 12px 8px; }
+  .pay-amount-label { margin-bottom: 6px; }
+  .pay-amount-field { height: 50px; }
+  .pay-chips { flex-wrap: nowrap; margin-top: 8px; }
+  .pay-chip { flex: 1; min-height: 36px; padding: 4px 8px; }
+  .pay-amount-hint { margin-top: 6px; }
+
   .pay-qr-frame { order: 1; padding: 14px; }
 
   .pay-qr {
@@ -1223,7 +1349,7 @@ button, a { touch-action: manipulation; }
 
 @media (prefers-reduced-motion: reduce) {
   .pay-qr-frame, .pay-facts, .pay-actions { animation: none; }
-  .pay-tab, .pay-tab img, .pay-qr, .pay-btn { transition: none; }
+  .pay-tab, .pay-tab img, .pay-qr, .pay-btn, .pay-chip, .pay-amount-field { transition: none; }
 }
 
 .resume-photo {

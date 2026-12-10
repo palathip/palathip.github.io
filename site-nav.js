@@ -171,7 +171,7 @@
   var qrModal = document.getElementById('qrModal');
   var assetModal = document.getElementById('assetModal');
   var dialogs = [qrModal, assetModal];
-  var DIALOG_HASH = { qrModal: /^#qr(\/|$)/, assetModal: /^#digital-asset$/ };
+  var DIALOG_HASH = { qrModal: /^#qr(\/|\?|$)/, assetModal: /^#digital-asset$/ };
   var returnFocus = null;
 
   function openDialog(overlay) {
@@ -231,22 +231,32 @@
   var qrPay = document.getElementById('qrPay');
   var paymentsReady = null;
 
-  function payChannelFromHash() {
-    var m = /^#qr\/([a-z]+)$/.exec(location.hash);
-    return m ? m[1] : '';
+  /* #qr/kbank?amount=500 -> { channel: 'kbank', amount: '500' }. payments.js has the full parser,
+     but it loads only when the modal opens, so this one reads the hash before that. */
+  function payFromHash() {
+    var m = /^#qr(?:\/([a-z]+))?\/?(?:\?(?:.*&)?amount=([^&]*))?/.exec(location.hash);
+    if (!m) return { channel: '', amount: null };
+    var amount = null;
+    if (m[2] != null) {
+      try { amount = decodeURIComponent(m[2]); } catch (_) { amount = ''; }
+    }
+    return { channel: m[1] || '', amount: amount };
   }
 
-  function openQrModal(channel) {
+  function openQrModal(channel, amount) {
     openDialog(qrModal);
     if (!paymentsReady) {
       paymentsReady = loadScript('payments.js', 'BoombibuPayments').then(function () {
-        return window.BoombibuPayments.mount(qrPay, { base: rootUrl.href, idPrefix: 'sn-pay-', channel: channel });
+        return window.BoombibuPayments.mount(qrPay, { base: rootUrl.href, idPrefix: 'sn-pay-', channel: channel, amount: amount || '' });
       }, function () {
         paymentsReady = null;
         qrPay.querySelector('.pay-body').innerHTML = '<p class="pay-error">\u0e42\u0e2b\u0e25\u0e14\u0e02\u0e49\u0e2d\u0e21\u0e39\u0e25\u0e1a\u0e31\u0e0d\u0e0a\u0e35\u0e44\u0e21\u0e48\u0e2a\u0e33\u0e40\u0e23\u0e47\u0e08</p>';
       });
-    } else if (channel) {
-      paymentsReady.then(function () { window.BoombibuPayments.select(qrPay, channel, false); });
+    } else {
+      paymentsReady.then(function () {
+        if (channel) window.BoombibuPayments.select(qrPay, channel, false);
+        if (amount != null) window.BoombibuPayments.setAmount(qrPay, amount);
+      });
     }
   }
 
@@ -282,7 +292,10 @@
 
   function openFromHash() {
     if (location.hash === '#digital-asset') openDialog(assetModal);
-    else if (/^#qr(\/|$)/.test(location.hash)) openQrModal(payChannelFromHash());
+    else if (/^#qr(\/|\?|$)/.test(location.hash)) {
+      var pay = payFromHash();
+      openQrModal(pay.channel, pay.amount);
+    }
   }
 
   openFromHash();
