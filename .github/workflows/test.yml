@@ -1,0 +1,23 @@
+# Runs the site's unit tests (node:test, no dependencies) on every pull request and on master.
+# payments.test.mjs guards the Thai QR payload: a mistake there sends money to the wrong place.
+name: Test
+
+permissions:
+  contents: read
+
+on:
+  pull_request:
+  push:
+    branches:
+      - master
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Unit tests
+        run: node --test payments.test.mjs gen-flights/client.test.mjs

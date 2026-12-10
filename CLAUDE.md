@@ -69,6 +69,7 @@ Open `http://localhost:8123/#resume/game`, hold ArrowRight, close each panel wit
 ## Workflows
 
 - `sync-resume-gist.yml`: on a push to `master` that changes `resume.json`, copies it to a public gist. Needs the `GIST_TOKEN` secret.
+- `test.yml`: runs `node --test payments.test.mjs gen-flights/client.test.mjs` on every pull request and on pushes to `master`. Add new `*.test.mjs` files to its command.
 - `cleanup-branches.yml`: deletes merged branches. Runs only when started by hand from the Actions tab, and dry run is on by default.
 
 ## Working here
