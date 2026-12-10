@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 -5.5 224 224">
+  <defs>
+    <linearGradient id="kbg" x1="0" y1="213" x2="224" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#058d3c"/><stop offset=".55" stop-color="#05a24b"/><stop offset="1" stop-color="#12a96c"/>
+    </linearGradient>
+    <linearGradient id="kfold" x1="80" y1="92" x2="112" y2="50" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#5b8a70"/><stop offset=".55" stop-color="#9cc4ad"/><stop offset="1" stop-color="#d9f0e3"/>
+    </linearGradient>
+    <linearGradient id="kshade" x1="70" y1="70" x2="175" y2="175" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#003d16" stop-opacity=".2"/><stop offset="1" stop-color="#003d16" stop-opacity="0"/>
+    </linearGradient>
+    <clipPath id="ktile"><rect y="-5.5" width="224" height="224" rx="46"/></clipPath>
+  </defs>
+  <g clip-path="url(#ktile)">
+    <rect y="-5.5" width="224" height="224" fill="url(#kbg)"/>
+    <path fill="url(#kshade)" d="M24 50H46L166 170V270H144L24 150ZM60 100 97 54Q100 50 104 50H125L245 170V270H224L104 150ZM139 112H164V87H177L297 207V270H259L139 150Z"/>
+    <rect x="24" y="50" width="22" height="100" fill="#f2f4f3"/>
+    <path d="M74 82 97 54Q100 50 104 50H125L90 97Z" fill="url(#kfold)"/>
+    <path d="M60 100 74 82 90 97 125 150H104Q97 150 93 145Z" fill="#f2f4f3"/>
+    <path d="M139 112h25V87h13v25h25v13h-25v25h-13v-25h-25z" fill="#f2f4f3"/>
+  </g>
+</svg>

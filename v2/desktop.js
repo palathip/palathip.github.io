@@ -160,7 +160,7 @@
 
   function closeApp(win) {
     var id = win.dataset.app;
-    if ((window.location.hash === "#" + id || window.location.hash.indexOf("#" + id + "/") === 0) && window.history.replaceState) {
+    if (appFromHash() === id && window.history.replaceState) {
       window.history.replaceState(null, "", window.location.pathname + window.location.search);
     }
     win.dataset.minToken = "";
@@ -944,18 +944,24 @@
   /* ---------- QR Payment: channels come from payments.json (payments.js renders them) ---------- */
   var payRoot = document.getElementById("pay-root");
 
-  function payChannelFromHash() {
-    var m = /^#qr\/([a-z]+)$/.exec(window.location.hash);
-    return m ? m[1] : "";
+  /* #qr, #qr/kbank, #qr/kbank?amount=500: payments.js reads the channel and the amount. */
+  function payFromHash() {
+    var parsed = window.BoombibuPayments ? window.BoombibuPayments.parseHash(window.location.hash) : null;
+    return parsed || { channel: "", amount: "" };
   }
 
   if (payRoot && window.BoombibuPayments) {
     window.BoombibuPayments.mount(payRoot, {
       base: new URL("./", document.baseURI).href,
       idPrefix: "pay-",
-      channel: payChannelFromHash(),
+      channel: payFromHash().channel,
+      amount: payFromHash().amount,
       onZoom: function (img, trigger) {
         openLightbox(qrTriggers().indexOf(img), trigger);
+      },
+      /* A new amount redraws the slips; an open lightbox follows so it never saves the old one. */
+      onPaint: function () {
+        if (lightboxOpen()) showLightbox(lightboxIndex);
       }
     });
   }
@@ -993,7 +999,7 @@
     if (!triggers.length) return;
     lightboxIndex = (index + triggers.length) % triggers.length;
     var trigger = triggers[lightboxIndex];
-    var src = trigger.currentSrc || trigger.getAttribute("src");
+    var src = trigger.getAttribute("src") || trigger.currentSrc;
     var name = trigger.getAttribute("data-channel") || "QR Payment";
     lightboxImg.src = src;
     lightboxImg.alt = trigger.alt || name;
@@ -1001,7 +1007,7 @@
     var panel = trigger.closest(".pay-panel");
     if (panel) window.BoombibuPayments.select(payRoot, panel.dataset.channel, false);
     lightboxSave.href = src;
-    lightboxSave.setAttribute("download", filenameFromSrc(src));
+    lightboxSave.setAttribute("download", trigger.getAttribute("data-filename") || filenameFromSrc(src));
     lightbox.classList.add("is-open");
     lightbox.setAttribute("aria-hidden", "false");
     document.body.classList.add("has-lightbox");
@@ -2628,7 +2634,7 @@
 
   /* /#resume (or any app id) opens that window directly, so the link can be shared. */
   function appFromHash() {
-    var id = window.location.hash.replace(/^#/, "").split("/")[0];
+    var id = window.location.hash.replace(/^#/, "").split(/[/?]/)[0];
     return id && document.getElementById("window-" + id) ? id : "";
   }
 
@@ -2652,7 +2658,11 @@
   window.addEventListener("hashchange", function () {
     var id = appFromHash();
     if (id) openApp(id);
-    if (id === "qr" && payChannelFromHash() && payRoot && window.BoombibuPayments) window.BoombibuPayments.select(payRoot, payChannelFromHash(), false);
+    if (id === "qr" && payRoot && window.BoombibuPayments) {
+      var pay = payFromHash();
+      if (pay.channel) window.BoombibuPayments.select(payRoot, pay.channel, false);
+      if (/[?&]amount=/.test(window.location.hash)) window.BoombibuPayments.setAmount(payRoot, pay.amount);
+    }
     if (id === "resume") setResumeMode(modeFromHash() || "classic", false);
   });
 
