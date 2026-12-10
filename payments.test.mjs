@@ -66,6 +66,33 @@ test('parseAmount refuses what a bank app would not take', () => {
   }
 });
 
+test('cleanAmount keeps digits and one dot only', () => {
+  const clean = (text) => pay.cleanAmount(text).text;
+  assert.equal(clean('abc'), '');
+  assert.equal(clean('12a3'), '123');
+  assert.equal(clean('฿1,250.5'), '1250.5');
+  assert.equal(clean('-500'), '500');
+  assert.equal(clean('1e3'), '13');
+  assert.equal(clean('1.2.3'), '1.23');
+  assert.equal(clean('007'), '7');
+  assert.equal(clean('0'), '0');
+  assert.equal(clean('.5'), '0.5');
+  assert.equal(clean('00.50'), '0.50');
+  assert.equal(clean('12.'), '12.');
+  assert.equal(clean(' 3 0 0 '), '300');
+  assert.equal(clean('๑๒๓'), '');
+});
+
+test('cleanAmount flags anything above 9,999,999.99', () => {
+  const over = (text) => pay.cleanAmount(text).over;
+  assert.equal(over('9999999.99'), false);
+  assert.equal(over('9,999,999.99'), false);
+  assert.equal(over('0009999999'), false);
+  assert.equal(over('10000000'), true);
+  assert.equal(over('1.234'), true);
+  assert.equal(over('99999999.9'), true);
+});
+
 test('parseHash reads the channel and amount from a share link', () => {
   const read = (hash) => ({ ...pay.parseHash(hash) });
   assert.deepEqual(read('#qr'), { channel: '', amount: '' });
