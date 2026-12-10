@@ -62,6 +62,23 @@
     return body + crc16(body);
   }
 
+  /* What the amount field keeps while someone types or pastes: digits and one dot, nothing else.
+     "฿1,250.5x" -> "1250.5", "007" -> "7", ".5" -> "0.5". `over` is true when the text has more
+     than 7 digits before the dot or 2 after it (above 9,999,999.99): the field then refuses it. */
+  function cleanAmount(text) {
+    var s = String(text == null ? '' : text).replace(/[^\d.]/g, '');
+    var dot = s.indexOf('.');
+    if (dot >= 0) s = s.slice(0, dot + 1) + s.slice(dot + 1).replace(/\./g, '');
+    var parts = s.split('.');
+    var whole = parts[0].replace(/^0+(?=\d)/, '');
+    if (parts.length > 1 && whole === '') whole = '0';
+    var fraction = parts.length > 1 ? parts[1] : null;
+    return {
+      text: fraction === null ? whole : whole + '.' + fraction,
+      over: whole.length > 7 || (fraction !== null && fraction.length > 2)
+    };
+  }
+
   /* Accepts "1,250.5", "฿500", " 300 ". Returns { ok, value } with value "" (no amount) or "1250.50". */
   function parseAmount(text) {
     var raw = String(text == null ? '' : text).replace(/[\s,฿]/g, '');
@@ -340,7 +357,7 @@
       '<label class="pay-amount-label" for="' + prefix + 'amount">ยอดที่จะรับ <span>(ไม่ใส่ก็ได้)</span></label>' +
       '<div class="pay-amount-field">' +
         '<span class="pay-amount-cur" aria-hidden="true">฿</span>' +
-        '<input class="pay-amount-input" id="' + prefix + 'amount" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0.00" maxlength="14" aria-describedby="' + prefix + 'amount-hint">' +
+        '<input class="pay-amount-input" id="' + prefix + 'amount" type="text" inputmode="decimal" autocomplete="off" enterkeyhint="done" placeholder="0.00" maxlength="12" aria-describedby="' + prefix + 'amount-hint">' +
         '<button type="button" class="pay-amount-clear" data-pay-clear aria-label="ล้างยอด" hidden>' +
           '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4.5 4.5l7 7M11.5 4.5l-7 7"/></svg></button>' +
       '</div>' +
@@ -389,6 +406,16 @@
   }
 
   var HINT_NONE = 'ไม่ใส่ยอด ผู้โอนกรอกยอดเองในแอป';
+
+  /* A refused keystroke changes nothing, so say why for a moment, then show the usual hint. */
+  function noteLimit(container) {
+    var hint = container.querySelector('.pay-amount-hint');
+    if (!hint) return;
+    hint.textContent = 'ใส่ได้สูงสุด 9,999,999.99 บาท ทศนิยมไม่เกิน 2 ตำแหน่ง';
+    hint.classList.add('is-error');
+    clearTimeout(hint._payTimer);
+    hint._payTimer = setTimeout(function () { applyInput(container); }, 2200);
+  }
 
   /* Reads the field, updates the hint and the how-to, and redraws when the amount changed. */
   function applyInput(container, redraw) {
@@ -535,8 +562,34 @@
   }
 
   function bind(container) {
+    /* The amount field takes digits and one dot only, up to 9,999,999.99. Anything else typed or
+       pasted is dropped as it arrives; a keystroke that would pass the limit is undone. */
+    container.addEventListener('beforeinput', function (event) {
+      var input = event.target;
+      if (!(input instanceof Element) || !input.matches('.pay-amount-input')) return;
+      input._payBefore = { value: input.value, start: input.selectionStart, end: input.selectionEnd };
+    });
+
     container.addEventListener('input', function (event) {
-      if (event.target instanceof Element && event.target.matches('.pay-amount-input')) applyInput(container);
+      var input = event.target;
+      if (!(input instanceof Element) || !input.matches('.pay-amount-input')) return;
+      var raw = input.value;
+      var caret = input.selectionStart == null ? raw.length : input.selectionStart;
+      var cleaned = cleanAmount(raw);
+      var refused = false;
+      if (cleaned.over) {
+        var before = input._payBefore || { value: '', start: 0, end: 0 };
+        input.value = before.value;
+        try { input.setSelectionRange(before.start, before.end); } catch (_) { /* not focused */ }
+        refused = true;
+      } else if (cleaned.text !== raw) {
+        input.value = cleaned.text;
+        var at = cleanAmount(raw.slice(0, caret)).text.length;
+        try { input.setSelectionRange(at, at); } catch (_) { /* not focused */ }
+      }
+      input._payBefore = null;
+      applyInput(container);
+      if (refused) noteLimit(container);
     });
 
     /* Leaving the field tidies what was typed: 1250.5 -> 1,250.50. */
@@ -670,6 +723,7 @@
     parseHash: parseHash,
     payload: payload,
     parseAmount: parseAmount,
+    cleanAmount: cleanAmount,
     maskAccount: maskAccount
   };
 })();
