@@ -209,9 +209,10 @@
     var ctx = canvas.getContext('2d');
     ctx.scale(SCALE, SCALE);
 
-    roundRect(ctx, 0, 0, CARD_W, CARD_H, 14);
+    /* Square corners: the page rounds the <img> with CSS at whatever size it shows (window,
+       lightbox, Classic modal). A curve baked in here grows with the image and leaves the CSS
+       background showing in the corners. */
     ctx.save();
-    ctx.clip();
     ctx.fillStyle = '#fff';
     ctx.fillRect(0, 0, CARD_W, CARD_H);
 
