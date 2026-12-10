@@ -958,6 +958,10 @@
       amount: payFromHash().amount,
       onZoom: function (img, trigger) {
         openLightbox(qrTriggers().indexOf(img), trigger);
+      },
+      /* A new amount redraws the slips; an open lightbox follows so it never saves the old one. */
+      onPaint: function () {
+        if (lightboxOpen()) showLightbox(lightboxIndex);
       }
     });
   }
@@ -995,7 +999,7 @@
     if (!triggers.length) return;
     lightboxIndex = (index + triggers.length) % triggers.length;
     var trigger = triggers[lightboxIndex];
-    var src = trigger.currentSrc || trigger.getAttribute("src");
+    var src = trigger.getAttribute("src") || trigger.currentSrc;
     var name = trigger.getAttribute("data-channel") || "QR Payment";
     lightboxImg.src = src;
     lightboxImg.alt = trigger.alt || name;

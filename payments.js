@@ -13,6 +13,7 @@
      channel     channel id to show first; otherwise the last one picked, then the first.
      amount      amount to start with, e.g. "500" (from a #qr/kbank?amount=500 link).
      onZoom      function (img, button). When set, the QR opens it.
+     onPaint     function (). Called after the slips are redrawn (the <img> src changed).
    BoombibuPayments.select(container, channelId, focusTab)
    BoombibuPayments.setAmount(container, amount)
    BoombibuPayments.images(container) -> the QR <img> of every channel, in order.
@@ -281,7 +282,14 @@
     });
   }
 
-  /* Redraws every channel's slip for the current amount. Older draws that finish late are dropped. */
+  /* Stops a scheduled redraw and makes any draw already running drop its result. */
+  function cancelPaint(state) {
+    clearTimeout(state.timer);
+    state.paintToken = (state.paintToken || 0) + 1;
+  }
+
+  /* Redraws every channel's slip for the current amount. A draw that was cancelled or overtaken
+     while it ran is dropped, so the picture never lags behind the field. */
   function paint(container) {
     var state = container._pay;
     if (!state) return Promise.resolve();
@@ -294,7 +302,7 @@
         return { channel: channel, url: blob ? URL.createObjectURL(blob) : canvas.toDataURL('image/png') };
       });
     })).then(function (results) {
-      if (state.paintToken !== token) {
+      if (state.paintToken !== token || state.amount !== amount) {
         results.forEach(function (r) { if (r.url.indexOf('blob:') === 0) URL.revokeObjectURL(r.url); });
         return;
       }
@@ -310,6 +318,7 @@
       container.classList.remove('is-stale');
       var frame = container.querySelectorAll('.pay-qr-frame');
       for (var i = 0; i < frame.length; i++) frame[i].removeAttribute('aria-busy');
+      if (container._payOpts && container._payOpts.onPaint) container._payOpts.onPaint();
     });
   }
 
@@ -394,6 +403,7 @@
     hint.classList.toggle('is-error', !parsed.ok);
     if (!parsed.ok) {
       hint.textContent = parsed.message;
+      cancelPaint(state);
       container.classList.add('is-stale');
       return;
     }
@@ -403,7 +413,7 @@
     if (parsed.value === state.amount && !container.classList.contains('is-stale')) return;
     state.amount = parsed.value;
     if (redraw === false) return;
-    clearTimeout(state.timer);
+    cancelPaint(state);
     container.classList.add('is-stale');
     state.timer = setTimeout(function () { paint(container); }, 140);
   }
@@ -571,6 +581,10 @@
       }
 
       var linkBtn = target.closest('[data-pay-link]');
+      if (linkBtn && container.classList.contains('is-stale')) {
+        announce(container, 'แก้ยอดให้ถูกก่อน แล้วค่อยคัดลอกลิงก์');
+        return;
+      }
       if (linkBtn) {
         var idle = linkBtn._payIdle || (linkBtn._payIdle = linkBtn.innerHTML);
         writeClipboard(shareUrl(container, panel.getAttribute('data-channel')), linkBtn.parentNode).then(function () {
@@ -589,7 +603,7 @@
       if (saveBtn && saveBtn.getAttribute('aria-busy') !== 'true') {
         var label = 'QR ' + img.getAttribute('data-channel');
         saveBtn.setAttribute('aria-busy', 'true');
-        save(img.currentSrc || img.src, img.getAttribute('data-filename'), label).then(function (result) {
+        save(img.getAttribute('src'), img.getAttribute('data-filename'), label).then(function (result) {
           saveBtn.removeAttribute('aria-busy');
           if (result === 'saved') announce(container, 'บันทึก ' + label + ' แล้ว');
         });
