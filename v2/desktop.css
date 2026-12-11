@@ -404,6 +404,17 @@ button, a { touch-action: manipulation; }
 
 .light:active { filter: brightness(0.85); }
 
+/* A light that does nothing for this window (the Miner's green light) stays grey with no glyph. */
+.light:disabled,
+.window:not(.is-focused) .traffic:not(:hover) .light:disabled {
+  background: #dcdcdf;
+  box-shadow: inset 0 0 0 0.5px rgba(0, 0, 0, 0.12);
+  cursor: default;
+}
+
+.traffic .light:disabled svg { opacity: 0; }
+.light:disabled:active { filter: none; }
+
 .light:focus-visible,
 .mobile-back:focus-visible,
 .titlebar-popout:focus-visible,

@@ -216,7 +216,8 @@
   }
 
   function toggleMax(win) {
-    if (!isDesktop()) return;
+    /* A window marked data-no-zoom keeps its own size: its green light is disabled. */
+    if (!isDesktop() || win.hasAttribute("data-no-zoom")) return;
     var button = win.querySelector('[data-action="maximize"]');
     var name = labelFor(win.dataset.app);
     if (win.classList.contains("is-max")) {
@@ -322,6 +323,7 @@
         var off = !front;
         if (item.dataset.menuAction === "maximize" && front) {
           item.textContent = front.classList.contains("is-max") ? "Restore" : "Zoom";
+          if (front.hasAttribute("data-no-zoom")) off = true;
         }
         if (item.dataset.menuAction === "popout") {
           var link = front && front.querySelector(".titlebar-popout");
