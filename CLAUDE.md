@@ -15,6 +15,7 @@ Personal site of Palathip (Boom), served by GitHub Pages from `master`. Static f
 | `resume.json` | The resume data, in JSON Resume shape. Single source for the desktop About and Resume windows and the game. |
 | `wallets.json`, `wallets.js` | Crypto wallet addresses and the renderer for them (Copy, QR, address grouping). Single source for the desktop Digital Asset window and the Classic Digital Asset modal in `site-nav.js`. `v2/desktop.css` styles the markup light, `site-nav.css` dark. |
 | `payments.json`, `payments.js` | QR Payment channels (holder, account numbers, PromptPay IDs, amount presets) and the renderer for them (tabs, amount, the drawn Thai QR slip, Copy, Save QR, share link, how-to). Single source for the desktop QR Payment window and the Classic QR Payment modal in `site-nav.js`. `v2/desktop.css` styles the markup light, `site-nav.css` dark. `payments.test.mjs` checks the QR payload. |
+| `homelab.js` | URL builder for the private Homelab launcher. No hostnames. `homelab.test.mjs` checks the links. |
 | `site-nav.css`, `site-nav.js` | Shared top nav for the standalone pages (dashboard, gen-flights, resume.html). |
 | `dashboard/` | Prices and asset converter. Embedded in a desktop window as `dashboard/?embed=1`. |
 | `gen-flights/` | Boarding pass page backed by a private API. Read `gen-flights/README.md` before touching sign-in or tokens. |
@@ -28,6 +29,13 @@ The private API lives in another repo (`palathip/boombibu-api`). Never add `/bac
 
 - The green light, Window → Zoom and a double-click on empty titlebar space all go through `toggleMax()` in `desktop.js`.
 - A window with `data-no-zoom` (the Lotto Miner) keeps its own size: give its green light `disabled` too. `toggleMax()` ignores it, the Zoom menu item is disabled, and the light shows grey.
+
+## Homelab window
+
+- Private. The desktop icon, the phone icon and the Go item stay hidden until this browser unlocks them. `?homelab=1` sets the flag and `history.replaceState` drops the query. Triple-clicking the menu-bar brand mark (or the mobile "Boombibu Desktop" title) toggles it. "Hide on this device" locks it again.
+- Nothing in the repo is a real address. `localStorage` key `homelab` holds `{ unlocked, mode, tailscaleHost, lanHost }`. `mode` is `tailscale` or `lan`. Placeholders in the form are `100.x.x.x` and `192.168.x.x`.
+- `homelab.js` builds each link: keep a typed `http://` or `https://`, otherwise prepend `http://`, strip trailing slashes, and add the service port (AdGuard is port 80, so the URL has no port). A card with no usable host opens Host Settings instead of a tab.
+- `#homelab` opens the window only while this browser is unlocked.
 
 ## Resume window
 
@@ -69,12 +77,12 @@ python3 -m http.server 8123   # from the repo root
 
 Open `http://localhost:8123/#resume/game`, hold ArrowRight, close each panel with Escape, and check that all terminals open with no `pageerror`. For sprite changes, also render the grids to a canvas at 4× to 10× and look at every pose in both facings.
 
-`gen-flights/client.test.mjs` runs with `node --test gen-flights/client.test.mjs`, and `payments.test.mjs` with `node --test payments.test.mjs`.
+`gen-flights/client.test.mjs` runs with `node --test gen-flights/client.test.mjs`, `payments.test.mjs` with `node --test payments.test.mjs`, and `homelab.test.mjs` with `node --test homelab.test.mjs`.
 
 ## Workflows
 
 - `sync-resume-gist.yml`: on a push to `master` that changes `resume.json`, copies it to a public gist. Needs the `GIST_TOKEN` secret.
-- `test.yml`: runs `node --test payments.test.mjs gen-flights/client.test.mjs` on every pull request and on pushes to `master`. Add new `*.test.mjs` files to its command.
+- `test.yml`: runs `node --test payments.test.mjs gen-flights/client.test.mjs homelab.test.mjs` on every pull request and on pushes to `master`. Add new `*.test.mjs` files to its command.
 - `cleanup-branches.yml`: deletes merged branches. Runs only when started by hand from the Actions tab, and dry run is on by default.
 
 ## Working here

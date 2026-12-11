@@ -20,4 +20,4 @@ jobs:
         with:
           node-version: 22
       - name: Unit tests
-        run: node --test payments.test.mjs gen-flights/client.test.mjs
+        run: node --test payments.test.mjs gen-flights/client.test.mjs homelab.test.mjs

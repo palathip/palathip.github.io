@@ -125,6 +125,7 @@
   }
 
   function openApp(id) {
+    if (id === "homelab" && !homelabIsUnlocked()) return;
     var win = document.getElementById("window-" + id);
     if (!win) return;
     var already = win.classList.contains("is-open") && !win.classList.contains("is-min");
@@ -384,7 +385,22 @@
     var menus = Array.prototype.slice.call(menubar.querySelectorAll(".menu"));
     menus.forEach(function (menu, index) {
       var title = menu.querySelector(".menu-title");
+      var brandTaps = 0;
+      var brandTapTimer = 0;
       title.addEventListener("click", function (event) {
+        /* Triple-click the brand mark to show or hide Homelab on this device. */
+        if (menu.getAttribute("data-menu") === "brand") {
+          brandTaps += 1;
+          window.clearTimeout(brandTapTimer);
+          brandTapTimer = window.setTimeout(function () { brandTaps = 0; }, 500);
+          if (brandTaps >= 3 || event.detail >= 3) {
+            brandTaps = 0;
+            window.clearTimeout(brandTapTimer);
+            closeMenus(false);
+            homelabToggle();
+            return;
+          }
+        }
         if (openMenu === menu) closeMenus(false);
         else showMenu(menu, event.detail === 0);
       });
@@ -2636,6 +2652,255 @@
     minerArm();
   }
 
+  /* Homelab is private: the icon stays hidden until this browser opts in.
+     Hosts are never written into the repo; localStorage key "homelab" holds
+     { unlocked, mode, tailscaleHost, lanHost }. */
+  var homelabState = { unlocked: false, mode: "tailscale", tailscaleHost: "", lanHost: "" };
+  var homelabFromQuery = false;
+
+  function homelabIsUnlocked() {
+    return homelabState.unlocked === true;
+  }
+
+  function homelabLoad() {
+    var lab = window.BoombibuHomelab;
+    if (!lab) return homelabState;
+    try {
+      var raw = localStorage.getItem(lab.KEY);
+      if (!raw) return lab.normalize(null);
+      return lab.normalize(JSON.parse(raw));
+    } catch (err) {
+      return lab.normalize(null);
+    }
+  }
+
+  function homelabSave() {
+    var lab = window.BoombibuHomelab;
+    if (!lab) return;
+    try {
+      localStorage.setItem(lab.KEY, JSON.stringify({
+        unlocked: homelabState.unlocked === true,
+        mode: homelabState.mode === "lan" ? "lan" : "tailscale",
+        tailscaleHost: homelabState.tailscaleHost,
+        lanHost: homelabState.lanHost
+      }));
+    } catch (err) { /* private mode, or storage full */ }
+  }
+
+  function homelabApply() {
+    var on = homelabIsUnlocked();
+    document.querySelectorAll("[data-homelab-launcher]").forEach(function (el) {
+      el.hidden = !on;
+    });
+  }
+
+  function homelabActiveInput() {
+    return document.getElementById(homelabState.mode === "lan" ? "hl-lan" : "hl-tailscale");
+  }
+
+  function homelabReflow() {
+    var win = document.getElementById("window-homelab");
+    if (!win || !isDesktop() || !win.classList.contains("is-open") || win.classList.contains("is-max") || !win.dataset.placed) return;
+    /* Keep the grown window above the dock after Host Settings opens. */
+    var maxBottom = stage.clientHeight - 96;
+    var top = parseFloat(win.style.top) || 0;
+    if (top + win.offsetHeight > maxBottom) top = Math.max(8, maxBottom - win.offsetHeight);
+    var pos = clamp(win, parseFloat(win.style.left) || 0, top);
+    win.style.left = pos.left + "px";
+    win.style.top = pos.top + "px";
+  }
+
+  function homelabSettings(force) {
+    var panel = document.getElementById("hl-settings");
+    var gear = document.getElementById("hl-gear");
+    var pill = document.getElementById("hl-pill");
+    if (!panel) return;
+    var open = typeof force === "boolean" ? force : panel.hidden;
+    panel.hidden = !open;
+    var expanded = open ? "true" : "false";
+    if (gear) gear.setAttribute("aria-expanded", expanded);
+    if (pill) pill.setAttribute("aria-expanded", expanded);
+    homelabReflow();
+  }
+
+  function homelabRender() {
+    var lab = window.BoombibuHomelab;
+    if (!lab) return;
+    var host = lab.tidyHost(lab.activeHost(homelabState));
+    var pillK = document.getElementById("hl-pill-k");
+    var pillV = document.getElementById("hl-pill-v");
+    var pill = document.getElementById("hl-pill");
+    if (pillK) pillK.hidden = !host;
+    if (pillV) pillV.textContent = host || "Set Host IP";
+    if (pill) pill.title = host ? "Host " + host : "Set Host IP";
+    document.querySelectorAll(".hl-mode").forEach(function (btn) {
+      var on = btn.getAttribute("data-mode") === homelabState.mode;
+      btn.setAttribute("aria-checked", on ? "true" : "false");
+      btn.tabIndex = on ? 0 : -1;
+    });
+    document.querySelectorAll(".hl-field").forEach(function (field) {
+      var input = field.querySelector("input");
+      var active = input && ((homelabState.mode === "lan" && input.id === "hl-lan") ||
+        (homelabState.mode !== "lan" && input.id === "hl-tailscale"));
+      field.classList.toggle("is-active", !!active);
+    });
+    document.querySelectorAll(".hl-card").forEach(function (card) {
+      var url = lab.serviceUrl(host, card.getAttribute("data-hl-port"));
+      if (url) {
+        card.href = url;
+        card.removeAttribute("aria-disabled");
+      } else {
+        card.removeAttribute("href");
+        card.setAttribute("aria-disabled", "true");
+      }
+    });
+  }
+
+  function homelabSetMode(mode) {
+    homelabState.mode = mode === "lan" ? "lan" : "tailscale";
+    homelabSave();
+    homelabRender();
+  }
+
+  function homelabNeedHost() {
+    homelabSettings(true);
+    var input = homelabActiveInput();
+    if (input) input.focus();
+  }
+
+  function homelabSetUnlocked(on) {
+    if (!on) {
+      if (/^#homelab(?:[/?]|$)/.test(window.location.hash) && window.history.replaceState) {
+        window.history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+      var win = document.getElementById("window-homelab");
+      if (win && win.classList.contains("is-open")) closeApp(win);
+    }
+    homelabState.unlocked = !!on;
+    homelabSave();
+    homelabApply();
+    if (!on) {
+      var next = isDesktop() ? document.querySelector(".menu-brand") : document.querySelector(".topbar h1");
+      if (next) next.focus();
+    }
+  }
+
+  function homelabToggle() {
+    homelabSetUnlocked(!homelabIsUnlocked());
+  }
+
+  function homelabBindField(input, key) {
+    var lab = window.BoombibuHomelab;
+    input.value = homelabState[key];
+    input.addEventListener("input", function () {
+      homelabState[key] = input.value.trim().slice(0, 200);
+      homelabSave();
+      homelabRender();
+    });
+    input.addEventListener("blur", function () {
+      var tidy = lab.tidyHost(input.value).slice(0, 200);
+      input.value = tidy;
+      homelabState[key] = tidy;
+      homelabSave();
+      homelabRender();
+    });
+  }
+
+  function homelabBindTriple(el) {
+    var taps = 0;
+    var timer = 0;
+    el.addEventListener("click", function (event) {
+      taps += 1;
+      window.clearTimeout(timer);
+      timer = window.setTimeout(function () { taps = 0; }, 500);
+      if (taps < 3 && event.detail < 3) return;
+      taps = 0;
+      event.preventDefault();
+      homelabToggle();
+    });
+  }
+
+  function homelabConsumeQuery() {
+    var params = new URLSearchParams(window.location.search);
+    if (!params.has("homelab")) return false;
+    var turnOn = params.get("homelab") === "1";
+    params.delete("homelab");
+    var qs = params.toString();
+    if (window.history.replaceState) {
+      window.history.replaceState(null, "", window.location.pathname + (qs ? "?" + qs : "") + window.location.hash);
+    }
+    return turnOn;
+  }
+
+  function homelabBind() {
+    var modes = document.querySelector(".hl-modes");
+    var gear = document.getElementById("hl-gear");
+    var pill = document.getElementById("hl-pill");
+    var hide = document.getElementById("hl-hide");
+    var tail = document.getElementById("hl-tailscale");
+    var lan = document.getElementById("hl-lan");
+    var title = document.querySelector(".topbar h1");
+    if (modes) {
+      modes.addEventListener("click", function (event) {
+        var btn = event.target.closest("[data-mode]");
+        if (!btn || !modes.contains(btn)) return;
+        homelabSetMode(btn.getAttribute("data-mode"));
+      });
+      modes.addEventListener("keydown", function (event) {
+        var buttons;
+        var idx;
+        if (event.key !== "ArrowLeft" && event.key !== "ArrowRight" && event.key !== "Home" && event.key !== "End") return;
+        buttons = Array.prototype.slice.call(modes.querySelectorAll("[data-mode]"));
+        if (!buttons.length) return;
+        idx = homelabState.mode === "lan" ? 1 : 0;
+        if (event.key === "ArrowRight") idx = (idx + 1) % buttons.length;
+        else if (event.key === "ArrowLeft") idx = (idx + buttons.length - 1) % buttons.length;
+        else if (event.key === "Home") idx = 0;
+        else idx = buttons.length - 1;
+        event.preventDefault();
+        homelabSetMode(buttons[idx].getAttribute("data-mode"));
+        buttons[idx].focus();
+      });
+    }
+    function toggleSettings() {
+      var panel = document.getElementById("hl-settings");
+      var opening = !panel || panel.hidden;
+      homelabSettings();
+      if (opening) {
+        var input = homelabActiveInput();
+        if (input) input.focus();
+      }
+    }
+    if (gear) gear.addEventListener("click", toggleSettings);
+    if (pill) pill.addEventListener("click", toggleSettings);
+    if (hide) hide.addEventListener("click", function () { homelabSetUnlocked(false); });
+    if (tail) homelabBindField(tail, "tailscaleHost");
+    if (lan) homelabBindField(lan, "lanHost");
+    if (title) homelabBindTriple(title);
+    document.querySelectorAll(".hl-card").forEach(function (card) {
+      card.addEventListener("click", function (event) {
+        if (card.getAttribute("href")) return;
+        event.preventDefault();
+        homelabNeedHost();
+      });
+    });
+  }
+
+  function homelabInit() {
+    if (!window.BoombibuHomelab) return;
+    homelabState = homelabLoad();
+    if (homelabConsumeQuery()) {
+      homelabFromQuery = true;
+      if (!homelabState.unlocked) {
+        homelabState.unlocked = true;
+        homelabSave();
+      }
+    }
+    homelabBind();
+    homelabApply();
+    homelabRender();
+  }
+
   function modeFromHash() {
     return /^#resume\/game$/.test(window.location.hash) ? "game" : "";
   }
@@ -2643,12 +2908,16 @@
   /* /#resume (or any app id) opens that window directly, so the link can be shared. */
   function appFromHash() {
     var id = window.location.hash.replace(/^#/, "").split(/[/?]/)[0];
-    return id && document.getElementById("window-" + id) ? id : "";
+    if (!id || !document.getElementById("window-" + id)) return "";
+    if (id === "homelab" && !homelabIsUnlocked()) return "";
+    return id;
   }
 
+  homelabInit();
   var startApp = appFromHash();
   if (modeFromHash()) pendingMode = "game";
   if (startApp) openApp(startApp);
+  else if (homelabFromQuery && homelabIsUnlocked()) openApp("homelab");
   else if (isDesktop()) openApp("about");
   else syncChrome();
   minerBoot();
