@@ -288,6 +288,28 @@
       </g>
       <path d="M11 52h8.2l3.5-7.4 4.6 11.4 3.6-6.5H53" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
     </symbol>
+
+    <symbol id="art-homelab" viewBox="0 0 64 64">
+      <defs>
+        <linearGradient id="hl-bg" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#7AF3E0"/>
+          <stop offset=".5" stop-color="#20C6B0"/>
+          <stop offset="1" stop-color="#0B8C7C"/>
+        </linearGradient>
+      </defs>
+      <rect width="64" height="64" fill="url(#hl-bg)"/>
+      <ellipse cx="32" cy="6" rx="40" ry="16" fill="#fff" opacity=".2"/>
+      <path d="M27 18.2v-2.4a5 5 0 0 1 10 0v2.4" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/>
+      <rect x="24" y="17.2" width="16" height="12" rx="3.2" fill="#fff"/>
+      <circle cx="32" cy="22.2" r="1.5" fill="#0e7c70"/>
+      <path d="M32 23.5v2.3" stroke="#0e7c70" stroke-width="1.6" stroke-linecap="round"/>
+      <rect x="16" y="35.2" width="32" height="18" rx="3.5" fill="#043f3a" opacity=".22"/>
+      <rect x="16" y="33.4" width="32" height="18" rx="3.5" fill="#fff"/>
+      <rect x="19.4" y="36.4" width="25.2" height="9.2" rx="1.8" fill="#115e56"/>
+      <path d="M22.6 39.4h8.2M22.6 42.2h5.4" stroke="#d9fff8" stroke-width="1.3" stroke-linecap="round"/>
+      <circle cx="40.2" cy="40.8" r="1.35" fill="#5eead4"/>
+      <rect x="28" y="47" width="8" height="1.8" rx=".9" fill="#b7f3e8"/>
+    </symbol>
   </svg>
 
   <div class="desktop">
@@ -328,6 +350,7 @@
             <button type="button" role="menuitemradio" aria-checked="false" class="menu-item go-item" data-open-app="dashboard"><span class="menu-mark" aria-hidden="true"></span><svg class="menu-icon" aria-hidden="true"><use href="#art-dashboard"/></svg>Dashboard</button>
             <button type="button" role="menuitemradio" aria-checked="false" class="menu-item go-item" data-open-app="guides"><span class="menu-mark" aria-hidden="true"></span><svg class="menu-icon" aria-hidden="true"><use href="#art-guides"/></svg>Game Guides</button>
             <button type="button" role="menuitemradio" aria-checked="false" class="menu-item go-item" data-open-app="miner"><span class="menu-mark" aria-hidden="true"></span><svg class="menu-icon menu-icon-miner" aria-hidden="true"><use href="#art-miner"/></svg>Lotto Miner</button>
+            <button type="button" role="menuitemradio" aria-checked="false" class="menu-item go-item" data-open-app="homelab" data-homelab-launcher hidden><span class="menu-mark" aria-hidden="true"></span><svg class="menu-icon" aria-hidden="true"><use href="#art-homelab"/></svg>Homelab</button>
             <div class="menu-sep" role="separator"></div>
             <button type="button" role="menuitemradio" aria-checked="false" class="menu-item go-item" data-open-app="flights"><span class="menu-mark" aria-hidden="true"></span><svg class="menu-icon" aria-hidden="true"><use href="#art-flights"/></svg>Gen Flights</button>
           </div>
@@ -358,6 +381,13 @@
               <span class="miner-badge" data-miner-badge hidden><span class="miner-dot" data-miner-dot data-status="offline"></span><span data-miner-badge-num></span></span>
             </span>
             <span class="desktop-label">Lotto Miner</span>
+            <span class="sr-only" data-state></span>
+          </button>
+        </li>
+        <li data-homelab-launcher hidden>
+          <button type="button" class="desktop-icon" data-app="homelab" aria-controls="window-homelab" aria-expanded="false">
+            <span class="app-icon icon-homelab" aria-hidden="true"><svg><use href="#art-homelab"/></svg></span>
+            <span class="desktop-label">Homelab</span>
             <span class="sr-only" data-state></span>
           </button>
         </li>
@@ -581,6 +611,71 @@
         </div>
       </section>
 
+      <section class="window" id="window-homelab" data-app="homelab" data-cascade="22" role="dialog" aria-modal="false" aria-hidden="true" aria-labelledby="title-homelab" tabindex="-1" inert>
+        <div class="titlebar">
+          <div class="traffic" role="group" aria-label="Homelab window controls">
+            <button type="button" class="light light-close" data-action="close" aria-label="Close Homelab"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+            <button type="button" class="light light-min" data-action="minimize" aria-label="Minimize Homelab"><svg aria-hidden="true"><use href="#i-min"/></svg></button>
+            <button type="button" class="light light-max" data-action="maximize" aria-label="Maximize Homelab"><svg aria-hidden="true"><use href="#i-max"/></svg></button>
+          </div>
+          <h2 class="title" id="title-homelab">Homelab</h2>
+          <button type="button" class="mobile-back" data-action="close">Back</button>
+        </div>
+        <div class="window-body hl-body">
+          <div class="hl-bar">
+            <div class="hl-modes" role="radiogroup" aria-label="Network">
+              <button type="button" class="hl-mode" role="radio" data-mode="tailscale" aria-checked="true">Tailscale</button>
+              <button type="button" class="hl-mode" role="radio" data-mode="lan" aria-checked="false">LAN</button>
+            </div>
+            <div class="hl-hostrow">
+              <button type="button" class="hl-pill" id="hl-pill" aria-expanded="false" aria-controls="hl-settings">
+                <span class="hl-pill-k" id="hl-pill-k" hidden>Host</span>
+                <span class="hl-pill-v" id="hl-pill-v">Set Host IP</span>
+              </button>
+              <button type="button" class="hl-gear" id="hl-gear" aria-expanded="false" aria-controls="hl-settings" aria-label="Host settings" title="Host settings">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M19.14 12.94c.04-.31.06-.63.06-.94s-.02-.63-.06-.94l2.03-1.58a.5.5 0 0 0 .12-.64l-1.92-3.32a.5.5 0 0 0-.6-.22l-2.39.96a7.2 7.2 0 0 0-1.63-.94l-.36-2.54a.5.5 0 0 0-.5-.42h-3.84a.5.5 0 0 0-.5.42l-.36 2.54c-.58.23-1.12.54-1.63.94l-2.39-.96a.5.5 0 0 0-.6.22L2.71 8.84a.5.5 0 0 0 .12.64l2.03 1.58c-.04.31-.06.63-.06.94s.02.63.06.94l-2.03 1.58a.5.5 0 0 0-.12.64l1.92 3.32c.13.23.4.32.64.22l2.39-.96c.5.4 1.05.72 1.63.94l.36 2.54c.05.24.26.42.5.42h3.84c.24 0 .45-.18.5-.42l.36-2.54c.58-.22 1.12-.54 1.63-.94l2.39.96c.24.1.51 0 .64-.22l1.92-3.32a.5.5 0 0 0-.12-.64l-2.03-1.58zM12 15.5A3.5 3.5 0 1 1 12 8.5a3.5 3.5 0 0 1 0 7z"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="hl-settings" id="hl-settings" hidden>
+            <label class="hl-field">
+              <span>Tailscale Host</span>
+              <input id="hl-tailscale" type="text" placeholder="100.x.x.x" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" maxlength="200">
+            </label>
+            <label class="hl-field">
+              <span>LAN Host</span>
+              <input id="hl-lan" type="text" placeholder="192.168.x.x" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" maxlength="200">
+            </label>
+            <button type="button" class="hl-hide" id="hl-hide">Hide on this device</button>
+          </div>
+          <p class="hl-lead">Orange Pi Zero 3 services · opens in a new tab</p>
+          <div class="hl-cards">
+            <a class="hl-card" data-hl-port="80" target="_blank" rel="noopener noreferrer" aria-label="Open AdGuard Home">
+              <span class="hl-glyph hl-glyph-guard" aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="#fff" d="M16 4.2 25.2 7.6v7.6c0 5.6-3.8 9.6-9.2 12-5.4-2.4-9.2-6.4-9.2-12V7.6L16 4.2z"/><path d="M11.6 16.1 14.4 19l6-6.4" fill="none" stroke="#178a45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="hl-name">AdGuard Home</span>
+              <span class="hl-desc">DNS Ad Blocker</span>
+              <span class="hl-port">:80</span>
+              <span class="hl-open">Open<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8 8.7 3.3M5.1 3.2h3.6v3.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </a>
+            <a class="hl-card" data-hl-port="8090" target="_blank" rel="noopener noreferrer" aria-label="Open UpSnap">
+              <span class="hl-glyph hl-glyph-power" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 6.2v8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M10.6 9.4a8.2 8.2 0 1 0 10.8 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span>
+              <span class="hl-name">UpSnap</span>
+              <span class="hl-desc">Wake-on-LAN</span>
+              <span class="hl-port">:8090</span>
+              <span class="hl-open">Open<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8 8.7 3.3M5.1 3.2h3.6v3.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </a>
+            <a class="hl-card" data-hl-port="8091" target="_blank" rel="noopener noreferrer" aria-label="Open Beszel">
+              <span class="hl-glyph hl-glyph-pulse" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 17h5.4l2.3-6 3.6 11 2.5-5H28" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <span class="hl-name">Beszel</span>
+              <span class="hl-desc">Server Monitor</span>
+              <span class="hl-port">:8091</span>
+              <span class="hl-open">Open<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8 8.7 3.3M5.1 3.2h3.6v3.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </a>
+          </div>
+          <p class="hl-foot">Host IPs are saved only in this browser's localStorage.</p>
+        </div>
+      </section>
+
       <section class="window has-popout" id="window-flights" data-app="flights" data-cascade="80" role="dialog" aria-modal="false" aria-hidden="true" aria-labelledby="title-flights" tabindex="-1" inert>
         <div class="titlebar">
           <div class="traffic" role="group" aria-label="Gen Flights window controls">
@@ -661,6 +756,10 @@
           </span>
           <span class="home-label">Lotto Miner</span>
         </button>
+        <button type="button" class="home-item" data-app="homelab" data-homelab-launcher hidden aria-controls="window-homelab" aria-expanded="false">
+          <span class="app-icon icon-homelab" aria-hidden="true"><svg><use href="#art-homelab"/></svg></span>
+          <span class="home-label">Homelab</span>
+        </button>
       </div>
       <div class="home-indicator" aria-hidden="true"></div>
     </div>
@@ -720,6 +819,7 @@
   <div class="print-root" id="print-root" aria-hidden="true"></div>
   <script src="wallets.js"></script>
   <script src="payments.js"></script>
+  <script src="homelab.js"></script>
   <script src="v2/desktop.js"></script>
 </body>
 </html>
