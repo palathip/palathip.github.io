@@ -34,7 +34,7 @@ The private API lives in another repo (`palathip/boombibu-api`). Never add `/bac
 
 - Private. The desktop icon, the phone icon and the Go item stay hidden until this browser unlocks them. `?homelab=1` sets the flag and `history.replaceState` drops the query. Triple-clicking the menu-bar brand mark (or the mobile "Boombibu Desktop" title) toggles it. "Hide on this device" locks it again.
 - Nothing in the repo is a real address. `localStorage` key `homelab` holds `{ unlocked, mode, tailscaleHost, lanHost }`. `mode` is `tailscale` or `lan`. Placeholders in the form are `100.x.x.x` and `192.168.x.x`.
-- `homelab.js` builds each link: keep a typed `http://` or `https://`, otherwise prepend `http://`, strip trailing slashes, and add the service port (AdGuard is port 80, so the URL has no port). A card with no usable host opens Host Settings instead of a tab.
+- `homelab.js` builds each link: keep a typed `http://` or `https://`, otherwise prepend `http://`, strip trailing slashes, and add the service port (AdGuard is port 80, so the URL has no port). A card with no usable host reads "Set Host", greys its glyph, acts as a keyboard-reachable button (`role="button"`, `tabindex="0"`) and opens Host Settings instead of a tab.
 - `#homelab` opens the window only while this browser is unlocked.
 
 ## Resume window
