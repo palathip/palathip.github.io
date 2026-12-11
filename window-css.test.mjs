@@ -28,6 +28,16 @@ test('the .window.is-max rule exists and sets the size', () => {
   assert.match(max.body, /\bheight\s*:/);
 });
 
+test('the mobile full-screen app cannot be shrunk by a per-window rule', () => {
+  const front = rules.find((r) => r.selectors.includes('.window.is-open.is-mobile-front'));
+  assert.ok(front, '.window.is-open.is-mobile-front rule not found');
+  for (const prop of ['width', 'height', 'max-width', 'max-height']) {
+    const decl = front.body.match(new RegExp(`(?:^|[;\\s])${prop}\\s*:([^;]*)`));
+    assert.ok(decl, `${prop} missing`);
+    assert.match(decl[1], /!important/, `${prop} needs !important`);
+  }
+});
+
 test('no per-window size rule after .window.is-max overrides Zoom', () => {
   const maxAt = rules.find((r) => r.selectors.includes('.window.is-max')).at;
   const sizing = /(^|[;\s])(max-|min-)?(width|height)\s*:/;
