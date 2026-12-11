@@ -2746,12 +2746,23 @@
     });
     document.querySelectorAll(".hl-card").forEach(function (card) {
       var url = lab.serviceUrl(host, card.getAttribute("data-hl-port"));
+      var name = card.querySelector(".hl-name");
+      var label = card.querySelector(".hl-open-label");
+      var service = name ? name.textContent : "service";
+      /* With no usable host the card becomes a "Set Host" button that opens Host Settings.
+         An <a> without href leaves the tab order, so give it a role and a tabindex. */
+      card.classList.toggle("is-unset", !url);
+      if (label) label.textContent = url ? "Open" : "Set Host";
       if (url) {
         card.href = url;
-        card.removeAttribute("aria-disabled");
+        card.removeAttribute("role");
+        card.removeAttribute("tabindex");
+        card.setAttribute("aria-label", "Open " + service);
       } else {
         card.removeAttribute("href");
-        card.setAttribute("aria-disabled", "true");
+        card.setAttribute("role", "button");
+        card.setAttribute("tabindex", "0");
+        card.setAttribute("aria-label", "Set Host IP to open " + service);
       }
     });
   }
@@ -2880,6 +2891,11 @@
     document.querySelectorAll(".hl-card").forEach(function (card) {
       card.addEventListener("click", function (event) {
         if (card.getAttribute("href")) return;
+        event.preventDefault();
+        homelabNeedHost();
+      });
+      card.addEventListener("keydown", function (event) {
+        if (card.getAttribute("href") || (event.key !== "Enter" && event.key !== " ")) return;
         event.preventDefault();
         homelabNeedHost();
       });

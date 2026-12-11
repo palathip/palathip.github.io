@@ -3703,6 +3703,13 @@ body.has-lightbox .dock {
 
 .hl-open svg { width: 11px; height: 11px; }
 .hl-card:hover .hl-open { background: #0070e0; }
+.hl-card:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; }
+
+/* No usable host yet: the card asks for one instead of looking ready to open. */
+.hl-card.is-unset .hl-glyph { filter: grayscale(1); opacity: 0.45; }
+.hl-card.is-unset .hl-open { background: #ececef; color: #0a6bd6; }
+.hl-card.is-unset:hover .hl-open { background: #e0e0e5; }
+.hl-card.is-unset .hl-open svg { display: none; }
 
 .hl-foot {
   margin: 14px 0 0;
