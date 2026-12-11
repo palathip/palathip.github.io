@@ -298,6 +298,12 @@
 
     bar.addEventListener("pointerup", endDrag);
     bar.addEventListener("pointercancel", endDrag);
+
+    /* Double-clicking empty titlebar space zooms or restores, as on macOS. */
+    bar.addEventListener("dblclick", function (event) {
+      if (event.target.closest("button, a, input, textarea, select")) return;
+      toggleMax(win);
+    });
   });
 
 
