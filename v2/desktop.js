@@ -2744,11 +2744,16 @@
         (homelabState.mode !== "lan" && input.id === "hl-tailscale"));
       field.classList.toggle("is-active", !!active);
     });
+    var httpsOn = false;
     document.querySelectorAll(".hl-card").forEach(function (card) {
-      var url = lab.serviceUrl(host, card.getAttribute("data-hl-port"));
+      var link = lab.serviceLink(host, homelabState.mode, card.getAttribute("data-hl-http"), card.getAttribute("data-hl-https"));
+      var url = link.url;
       var name = card.querySelector(".hl-name");
       var label = card.querySelector(".hl-open-label");
+      var port = card.querySelector(".hl-port");
       var service = name ? name.textContent : "service";
+      if (port && link.port) port.textContent = ":" + link.port;
+      if (link.https) httpsOn = true;
       /* With no usable host the card becomes a "Set Host" button that opens Host Settings.
          An <a> without href leaves the tab order, so give it a role and a tabindex. */
       card.classList.toggle("is-unset", !url);
@@ -2765,6 +2770,26 @@
         card.setAttribute("aria-label", "Set Host IP to open " + service);
       }
     });
+    var httpsPill = document.getElementById("hl-https");
+    if (httpsPill) httpsPill.hidden = !httpsOn;
+    var idHost = lab.hostForCopy(host);
+    var rustHost = document.getElementById("hl-rust-host");
+    if (rustHost) {
+      rustHost.textContent = idHost || "Set Host IP";
+      rustHost.classList.toggle("is-unset", !idHost);
+      rustHost.title = idHost || "Set Host IP";
+    }
+    var rustCopy = document.getElementById("hl-rust-copy");
+    /* A host edit makes the previous "Copied" label stale. */
+    if (rustCopy && rustCopy.dataset.copied === "1" && rustCopy.dataset.copiedHost !== (idHost || "")) {
+      window.clearTimeout(rustCopy._copyTimer);
+      rustCopy.textContent = "Copy";
+      rustCopy.classList.remove("is-copied");
+      rustCopy.dataset.copied = "";
+    }
+    if (rustCopy && rustCopy.dataset.copied !== "1") {
+      rustCopy.setAttribute("aria-label", idHost ? "Copy " + idHost : "Set Host IP");
+    }
   }
 
   function homelabSetMode(mode) {
@@ -2888,6 +2913,51 @@
     if (tail) homelabBindField(tail, "tailscaleHost");
     if (lan) homelabBindField(lan, "lanHost");
     if (title) homelabBindTriple(title);
+    var rustCopy = document.getElementById("hl-rust-copy");
+    if (rustCopy) rustCopy.addEventListener("click", function () {
+      var lab = window.BoombibuHomelab;
+      var text = lab.hostForCopy(lab.tidyHost(lab.activeHost(homelabState)));
+      if (!text) {
+        window.clearTimeout(rustCopy._copyTimer);
+        rustCopy.textContent = "Copy";
+        rustCopy.classList.remove("is-copied");
+        rustCopy.dataset.copied = "";
+        homelabNeedHost();
+        return;
+      }
+      var mark = function (ok) {
+        rustCopy.textContent = ok ? "Copied" : "Copy";
+        rustCopy.classList.toggle("is-copied", ok);
+        rustCopy.dataset.copied = ok ? "1" : "";
+        rustCopy.dataset.copiedHost = ok ? text : "";
+        window.clearTimeout(rustCopy._copyTimer);
+        if (!ok) return;
+        rustCopy._copyTimer = window.setTimeout(function () {
+          rustCopy.textContent = "Copy";
+          rustCopy.classList.remove("is-copied");
+          rustCopy.dataset.copied = "";
+          homelabRender();
+        }, 1500);
+      };
+      function fallback() {
+        var area = document.createElement("textarea");
+        area.value = text;
+        area.setAttribute("readonly", "");
+        area.style.position = "fixed";
+        area.style.left = "-9999px";
+        document.body.appendChild(area);
+        area.select();
+        var ok = false;
+        try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+        area.remove();
+        mark(ok);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(function () { mark(true); }, fallback);
+      } else {
+        fallback();
+      }
+    });
     document.querySelectorAll(".hl-card").forEach(function (card) {
       card.addEventListener("click", function (event) {
         if (card.getAttribute("href")) return;

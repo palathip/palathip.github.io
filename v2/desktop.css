@@ -3462,7 +3462,7 @@ body.has-lightbox .dock {
 /* :not(.is-max): this rule sits after .window.is-max with the same specificity, so without it
    Zoom pinned the window to the corner at 760px instead of filling the desktop. */
 .window[data-app="homelab"]:not(.is-max) {
-  width: min(760px, calc(100% - 40px));
+  width: min(1000px, calc(100% - 40px));
   height: auto;
   max-height: calc(100% - 28px - var(--dock-space));
 }
@@ -3512,10 +3512,30 @@ body.has-lightbox .dock {
 .hl-pill:focus-visible,
 .hl-gear:focus-visible,
 .hl-hide:focus-visible,
-.hl-field input:focus-visible {
+.hl-field input:focus-visible,
+.hl-rust-copy:focus-visible {
   outline: 2px solid #0a84ff;
   outline-offset: 2px;
 }
+
+.hl-https {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+  height: 28px;
+  padding: 0 9px 0 8px;
+  border-radius: 999px;
+  background: #e7f8ee;
+  color: #178a45;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  box-shadow: 0 0 0 0.5px rgba(23, 138, 69, 0.35);
+}
+
+.hl-https[hidden] { display: none; }
+.hl-https svg { width: 12px; height: 12px; }
 
 .hl-hostrow {
   display: flex;
@@ -3631,7 +3651,7 @@ body.has-lightbox .dock {
 
 .hl-cards {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -3639,8 +3659,8 @@ body.has-lightbox .dock {
   display: flex;
   flex-direction: column;
   align-items: center;
-  min-height: 236px;
-  padding: 22px 12px 16px;
+  min-height: 228px;
+  padding: 20px 10px 16px;
   border-radius: 18px;
   background: #fff;
   color: inherit;
@@ -3666,6 +3686,10 @@ body.has-lightbox .dock {
 .hl-glyph-guard { background: linear-gradient(180deg, #3ee07a 0%, #22a84d 100%); }
 .hl-glyph-power { background: linear-gradient(180deg, #64d2ff 0%, #0aa2d6 100%); }
 .hl-glyph-pulse { background: linear-gradient(180deg, #d38bff 0%, #9b4dff 100%); }
+.hl-glyph-files { background: linear-gradient(180deg, #5eb0ff 0%, #0a6bff 100%); }
+
+/* Desktop keeps desc and port as their own rows. Narrow rows group them. */
+.hl-meta { display: contents; }
 
 .hl-name {
   margin: 0;
@@ -3715,6 +3739,92 @@ body.has-lightbox .dock {
 .hl-card.is-unset:hover .hl-open { background: #e0e0e5; }
 .hl-card.is-unset .hl-open svg { display: none; }
 
+.hl-rust {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.06);
+}
+
+.hl-rust-ico {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #4da3ff 0%, #0a6fe0 100%);
+}
+
+.hl-rust-ico svg { width: 20px; height: 20px; }
+
+.hl-rust-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.hl-rust-name {
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.hl-rust-sub {
+  color: #8e8e93;
+  font-size: 11px;
+}
+
+.hl-rust-id {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+  margin-left: auto;
+}
+
+.hl-rust-idk {
+  flex: none;
+  color: #8e8e93;
+  font-size: 11px;
+  font-weight: 650;
+}
+
+.hl-rust-host {
+  min-width: 0;
+  overflow: hidden;
+  color: #1d1d1f;
+  font-size: 13px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hl-rust-host.is-unset { color: #8e8e93; font-weight: 600; }
+
+.hl-rust-copy {
+  flex: none;
+  min-width: 72px;
+  height: 30px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 8px;
+  background: #1d1d1f;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  cursor: pointer;
+}
+
+.hl-rust-copy:hover { background: #000; }
+.hl-rust-copy.is-copied { background: #178a45; }
+
 .hl-foot {
   margin: 14px 0 0;
   padding-top: 10px;
@@ -3725,33 +3835,56 @@ body.has-lightbox .dock {
 }
 
 @media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
-  /* Tablets and landscape phones keep three compact cards in a row. */
-  .hl-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  /* Tablets use a 2×2 grid. Short landscape phones put all four cards in one row. */
+  .hl-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .hl-card { min-height: 0; padding: 18px 10px 14px; }
   .hl-glyph { width: 52px; height: 52px; margin-bottom: 10px; border-radius: 15px; }
   .hl-glyph svg { width: 28px; height: 28px; }
   .hl-open { height: 36px; margin-top: 12px; }
   .hl-field input { height: 40px; font-size: 16px; }
+  .hl-rust-copy { height: 36px; }
   .window[data-app="homelab"] .window-body {
     padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
   }
 }
 
-/* Portrait phones: one row per service, glyph left and Open right, so all three fit without scrolling. */
+@media (max-height: 500px) and (pointer: coarse) {
+  .hl-cards { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* Portrait phones: one row per service, glyph left and Open right. The port stays beside the description. */
 @media (max-width: 539px) {
   .hl-cards { grid-template-columns: 1fr; }
   .hl-card {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "glyph name open" "glyph desc open";
+    grid-template-areas: "glyph name open" "glyph meta open";
     column-gap: 14px;
     align-items: center;
-    padding: 14px 14px 14px 12px;
+    padding: 12px 12px 12px 10px;
     text-align: left;
   }
   .hl-glyph { grid-area: glyph; margin: 0; }
   .hl-name { grid-area: name; align-self: end; }
-  .hl-desc { grid-area: desc; align-self: start; }
-  .hl-port { display: none; }
+  .hl-meta {
+    display: flex;
+    grid-area: meta;
+    align-items: center;
+    gap: 6px;
+    align-self: start;
+    min-width: 0;
+  }
+  .hl-desc { margin: 0; }
+  .hl-port { margin: 0; }
   .hl-open { grid-area: open; margin: 0; }
+  .hl-rust {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "ico text copy" "ico id copy";
+    align-items: center;
+  }
+  .hl-rust-ico { grid-area: ico; }
+  .hl-rust-text { grid-area: text; }
+  .hl-rust-id { grid-area: id; margin: 0; }
+  .hl-rust-copy { grid-area: copy; }
 }
