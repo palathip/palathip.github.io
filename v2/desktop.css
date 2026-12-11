@@ -3457,7 +3457,9 @@ body.has-lightbox .dock {
   background: linear-gradient(180deg, #7af3e0 0%, #20c6b0 52%, #0b8c7c 100%);
 }
 
-.window[data-app="homelab"] {
+/* :not(.is-max): this rule sits after .window.is-max with the same specificity, so without it
+   Zoom pinned the window to the corner at 760px instead of filling the desktop. */
+.window[data-app="homelab"]:not(.is-max) {
   width: min(760px, calc(100% - 40px));
   height: auto;
   max-height: calc(100% - 28px - var(--dock-space));
