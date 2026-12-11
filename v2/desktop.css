@@ -2179,8 +2179,10 @@ a.site:hover .site-go { color: var(--red); }
     top: 0 !important;
     width: 100% !important;
     height: 100% !important;
-    max-width: none;
-    max-height: none;
+    /* !important: per-window rules later in the file (Homelab caps its height) must not shrink
+       the full-screen app. window-css.test.mjs checks this. */
+    max-width: none !important;
+    max-height: none !important;
     border-radius: 0;
     z-index: 60;
     animation: none;
@@ -3723,10 +3725,33 @@ body.has-lightbox .dock {
 }
 
 @media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
-  .hl-cards { grid-template-columns: 1fr; }
-  .hl-card { min-height: 0; }
+  /* Tablets and landscape phones keep three compact cards in a row. */
+  .hl-cards { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+  .hl-card { min-height: 0; padding: 18px 10px 14px; }
+  .hl-glyph { width: 52px; height: 52px; margin-bottom: 10px; border-radius: 15px; }
+  .hl-glyph svg { width: 28px; height: 28px; }
+  .hl-open { height: 36px; margin-top: 12px; }
   .hl-field input { height: 40px; font-size: 16px; }
   .window[data-app="homelab"] .window-body {
     padding: 16px 16px calc(18px + env(safe-area-inset-bottom));
   }
+}
+
+/* Portrait phones: one row per service, glyph left and Open right, so all three fit without scrolling. */
+@media (max-width: 539px) {
+  .hl-cards { grid-template-columns: 1fr; }
+  .hl-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "glyph name open" "glyph desc open";
+    column-gap: 14px;
+    align-items: center;
+    padding: 14px 14px 14px 12px;
+    text-align: left;
+  }
+  .hl-glyph { grid-area: glyph; margin: 0; }
+  .hl-name { grid-area: name; align-self: end; }
+  .hl-desc { grid-area: desc; align-self: start; }
+  .hl-port { display: none; }
+  .hl-open { grid-area: open; margin: 0; }
 }

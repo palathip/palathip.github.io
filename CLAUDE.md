@@ -29,6 +29,7 @@ The private API lives in another repo (`palathip/boombibu-api`). Never add `/bac
 
 - The green light, Window → Zoom and a double-click on empty titlebar space all go through `toggleMax()` in `desktop.js`.
 - A window with `data-no-zoom` (the Lotto Miner) keeps its own size: give its green light `disabled` too. `toggleMax()` ignores it, the Zoom menu item is disabled, and the light shows grey.
+- `window-css.test.mjs` guards window sizing: a `.window[data-app="…"]` size rule after `.window.is-max` needs `:not(.is-max)`, and the mobile full-screen rule (`.window.is-open.is-mobile-front`) keeps `!important` on width, height and both max sizes.
 
 ## Homelab window
 
@@ -36,6 +37,7 @@ The private API lives in another repo (`palathip/boombibu-api`). Never add `/bac
 - Nothing in the repo is a real address. `localStorage` key `homelab` holds `{ unlocked, mode, tailscaleHost, lanHost }`. `mode` is `tailscale` or `lan`. Placeholders in the form are `100.x.x.x` and `192.168.x.x`.
 - `homelab.js` builds each link: keep a typed `http://` or `https://`, otherwise prepend `http://`, strip trailing slashes, and add the service port (AdGuard is port 80, so the URL has no port). A card with no usable host reads "Set Host", greys its glyph, acts as a keyboard-reachable button (`role="button"`, `tabindex="0"`) and opens Host Settings instead of a tab.
 - `#homelab` opens the window only while this browser is unlocked.
+- Layout: three cards in a row on desktop, tablets and landscape phones; under 540px wide each service is one row (glyph, name, Open) and the port pill is hidden.
 
 ## Resume window
 
