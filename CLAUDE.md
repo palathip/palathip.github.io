@@ -24,6 +24,11 @@ Personal site of Palathip (Boom), served by GitHub Pages from `master`. Static f
 
 The private API lives in another repo (`palathip/boombibu-api`). Never add `/backend/` or `/personal-api/` here; `.gitignore` blocks them.
 
+## Window controls
+
+- The green light, Window → Zoom and a double-click on empty titlebar space all go through `toggleMax()` in `desktop.js`.
+- A window with `data-no-zoom` (the Lotto Miner) keeps its own size: give its green light `disabled` too. `toggleMax()` ignores it, the Zoom menu item is disabled, and the light shows grey.
+
 ## Resume window
 
 - `/#resume` opens the classic view. `/#resume/game` opens the game. `appFromHash()` in `desktop.js` takes the part before `/` as the window id.
