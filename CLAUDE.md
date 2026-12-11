@@ -34,10 +34,12 @@ The private API lives in another repo (`palathip/boombibu-api`). Never add `/bac
 ## Homelab window
 
 - Private. The desktop icon, the phone icon and the Go item stay hidden until this browser unlocks them. `?homelab=1` sets the flag and `history.replaceState` drops the query. Triple-clicking the menu-bar brand mark (or the mobile "Boombibu Desktop" title) toggles it. "Hide on this device" locks it again.
-- Nothing in the repo is a real address. `localStorage` key `homelab` holds `{ unlocked, mode, tailscaleHost, lanHost }`. `mode` is `tailscale` or `lan`. Placeholders in the form are `100.x.x.x` and `192.168.x.x`.
-- `homelab.js` builds each link: keep a typed `http://` or `https://`, otherwise prepend `http://`, strip trailing slashes, and add the service port (AdGuard is port 80, so the URL has no port). A card with no usable host reads "Set Host", greys its glyph, acts as a keyboard-reachable button (`role="button"`, `tabindex="0"`) and opens Host Settings instead of a tab.
+- Nothing in the repo is a real address. `localStorage` key `homelab` holds `{ unlocked, mode, tailscaleHost, lanHost }`. `mode` is `tailscale` or `lan`. Placeholders in the form are `host.ts.net or 100.x.x.x` and `192.168.x.x`.
+- `homelab.js` builds each link. A typed `http://` or `https://` is kept, otherwise `http://` is added, trailing slashes come off, and the service port is added. Ports 80 and 443 stay off the URL. In Tailscale mode a host that ends with `.ts.net` (trailing slashes ignored) or starts with `https://` uses Tailscale Serve: AdGuard `https://<host>` (badge `:443`), UpSnap `:8443`, Beszel `:8444`, FileBrowser `:8445`. A plain Tailscale IP stays on HTTP `:80`, `:8090`, `:8091`, `:8092`. LAN stays on those HTTP ports unless the host starts with `https://`. A green HTTPS pill shows next to the host pill while the links are https.
+- A card with no usable host reads "Set Host", greys its glyph, acts as a keyboard-reachable button (`role="button"`, `tabindex="0"`) and opens Host Settings instead of a tab.
+- The RustDesk strip (`hbbs / hbbr`) sits above the localStorage note. Copy writes the active host with no scheme and no port, then reads "Copied". With no host, Copy opens Host Settings and focuses the input.
 - `#homelab` opens the window only while this browser is unlocked.
-- Layout: three cards in a row on desktop, tablets and landscape phones; under 540px wide each service is one row (glyph, name, Open) and the port pill is hidden.
+- Layout: four cards in a row on desktop; a 2×2 grid on tablets; four compact cards on short landscape phones; under 540px wide each service is one row (glyph, name, port, Open).
 
 ## Resume window
 

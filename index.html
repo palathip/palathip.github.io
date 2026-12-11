@@ -628,6 +628,7 @@
               <button type="button" class="hl-mode" role="radio" data-mode="lan" aria-checked="false">LAN</button>
             </div>
             <div class="hl-hostrow">
+              <span class="hl-https" id="hl-https" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="3.2" y="7" width="9.6" height="6.6" rx="1.5" fill="currentColor"/><path d="M5.3 7V5.2a2.7 2.7 0 0 1 5.4 0V7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>HTTPS</span>
               <button type="button" class="hl-pill" id="hl-pill" aria-expanded="false" aria-controls="hl-settings">
                 <span class="hl-pill-k" id="hl-pill-k" hidden>Host</span>
                 <span class="hl-pill-v" id="hl-pill-v">Set Host IP</span>
@@ -640,7 +641,7 @@
           <div class="hl-settings" id="hl-settings" hidden>
             <label class="hl-field">
               <span>Tailscale Host</span>
-              <input id="hl-tailscale" type="text" placeholder="100.x.x.x" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" maxlength="200">
+              <input id="hl-tailscale" type="text" placeholder="host.ts.net or 100.x.x.x" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="url" maxlength="200">
             </label>
             <label class="hl-field">
               <span>LAN Host</span>
@@ -650,27 +651,42 @@
           </div>
           <p class="hl-lead">Orange Pi Zero 3 services · opens in a new tab</p>
           <div class="hl-cards">
-            <a class="hl-card" data-hl-port="80" target="_blank" rel="noopener noreferrer" aria-label="Open AdGuard Home">
+            <a class="hl-card" data-hl-http="80" data-hl-https="443" target="_blank" rel="noopener noreferrer" aria-label="Open AdGuard Home">
               <span class="hl-glyph hl-glyph-guard" aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="#fff" d="M16 4.2 25.2 7.6v7.6c0 5.6-3.8 9.6-9.2 12-5.4-2.4-9.2-6.4-9.2-12V7.6L16 4.2z"/><path d="M11.6 16.1 14.4 19l6-6.4" fill="none" stroke="#178a45" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
               <span class="hl-name">AdGuard Home</span>
-              <span class="hl-desc">DNS Ad Blocker</span>
-              <span class="hl-port">:80</span>
+              <span class="hl-meta"><span class="hl-desc">DNS Ad Blocker</span><span class="hl-port">:80</span></span>
               <span class="hl-open"><span class="hl-open-label">Open</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8 8.7 3.3M5.1 3.2h3.6v3.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             </a>
-            <a class="hl-card" data-hl-port="8090" target="_blank" rel="noopener noreferrer" aria-label="Open UpSnap">
+            <a class="hl-card" data-hl-http="8090" data-hl-https="8443" target="_blank" rel="noopener noreferrer" aria-label="Open UpSnap">
               <span class="hl-glyph hl-glyph-power" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 6.2v8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M10.6 9.4a8.2 8.2 0 1 0 10.8 0" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg></span>
               <span class="hl-name">UpSnap</span>
-              <span class="hl-desc">Wake-on-LAN</span>
-              <span class="hl-port">:8090</span>
+              <span class="hl-meta"><span class="hl-desc">Wake-on-LAN</span><span class="hl-port">:8090</span></span>
               <span class="hl-open"><span class="hl-open-label">Open</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8 8.7 3.3M5.1 3.2h3.6v3.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             </a>
-            <a class="hl-card" data-hl-port="8091" target="_blank" rel="noopener noreferrer" aria-label="Open Beszel">
+            <a class="hl-card" data-hl-http="8091" data-hl-https="8444" target="_blank" rel="noopener noreferrer" aria-label="Open Beszel">
               <span class="hl-glyph hl-glyph-pulse" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M4 17h5.4l2.3-6 3.6 11 2.5-5H28" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
               <span class="hl-name">Beszel</span>
-              <span class="hl-desc">Server Monitor</span>
-              <span class="hl-port">:8091</span>
+              <span class="hl-meta"><span class="hl-desc">Server Monitor</span><span class="hl-port">:8091</span></span>
               <span class="hl-open"><span class="hl-open-label">Open</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8 8.7 3.3M5.1 3.2h3.6v3.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
             </a>
+            <a class="hl-card" data-hl-http="8092" data-hl-https="8445" target="_blank" rel="noopener noreferrer" aria-label="Open FileBrowser">
+              <span class="hl-glyph hl-glyph-files" aria-hidden="true"><svg viewBox="0 0 32 32"><path fill="#fff" d="M6.4 12.4c0-1.3 1-2.3 2.3-2.3h4.2l1.7 1.9h8.7c1.3 0 2.3 1 2.3 2.3v8.2c0 1.3-1 2.3-2.3 2.3H8.7c-1.3 0-2.3-1-2.3-2.3v-10.1z"/></svg></span>
+              <span class="hl-name">FileBrowser</span>
+              <span class="hl-meta"><span class="hl-desc">Personal Cloud NAS</span><span class="hl-port">:8092</span></span>
+              <span class="hl-open"><span class="hl-open-label">Open</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M3.2 8.8 8.7 3.3M5.1 3.2h3.6v3.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            </a>
+          </div>
+          <div class="hl-rust">
+            <span class="hl-rust-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="12" rx="2" fill="none" stroke="#fff" stroke-width="1.8"/><path d="M8.5 20h7M12 16v4" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+            <span class="hl-rust-text">
+              <span class="hl-rust-name">RustDesk Private Server</span>
+              <span class="hl-rust-sub">hbbs / hbbr</span>
+            </span>
+            <span class="hl-rust-id">
+              <span class="hl-rust-idk">ID Server</span>
+              <span class="hl-rust-host" id="hl-rust-host">Set Host IP</span>
+            </span>
+            <button type="button" class="hl-rust-copy" id="hl-rust-copy" aria-live="polite">Copy</button>
           </div>
           <p class="hl-foot">Host IPs are saved only in this browser's localStorage.</p>
         </div>
