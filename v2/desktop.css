@@ -2094,7 +2094,8 @@ a.site:hover .site-go { color: var(--red); }
     flex-direction: column;
     align-items: flex-start;
     gap: 2px;
-    padding: max(18px, env(safe-area-inset-top)) 22px 0;
+    padding: max(18px, env(safe-area-inset-top)) 24px 0;
+    gap: 4px;
     background: transparent;
     box-shadow: none;
     -webkit-backdrop-filter: none;
@@ -2102,7 +2103,15 @@ a.site:hover .site-go { color: var(--red); }
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.45);
   }
 
-  .topbar time { order: -1; font-size: 15px; font-weight: 600; }
+  /* The date is a quiet eyebrow; the title stays the one heading but gives the icons the room. */
+  .topbar time {
+    order: -1;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgba(255, 255, 255, 0.72);
+  }
   .topbar h1 {
     position: static;
     width: auto;
@@ -2111,8 +2120,9 @@ a.site:hover .site-go { color: var(--red); }
     overflow: visible;
     clip: auto;
     white-space: normal;
-    font-size: 34px;
-    letter-spacing: -0.04em;
+    font-size: clamp(22px, 3vw + 12px, 28px);
+    line-height: 1.15;
+    letter-spacing: -0.025em;
     font-weight: 700;
   }
 
@@ -2137,8 +2147,8 @@ a.site:hover .site-go { color: var(--red); }
   .home-grid {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-    gap: 22px 6px;
-    padding: 8px 16px 24px;
+    gap: 24px 8px;
+    padding: 0 14px 24px;
     align-content: start;
   }
 
@@ -2148,11 +2158,14 @@ a.site:hover .site-go { color: var(--red); }
 
   .home-label {
     margin-top: 6px;
-    max-width: 84px;
+    max-width: 100%;
     font-size: 12px;
     font-weight: 500;
     line-height: 1.2;
     text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
     color: #fff;
     text-shadow: 0 1px 2px rgba(0, 0, 0, 0.75), 0 0 8px rgba(0, 0, 0, 0.35);
   }
@@ -2485,20 +2498,21 @@ body.has-lightbox .dock {
 
   body.has-mobile-app .island { display: none; }
 
-  .topbar { padding-top: calc(max(10px, env(safe-area-inset-top)) + 52px); }
+  .topbar { padding-top: calc(max(10px, env(safe-area-inset-top)) + 50px); }
+  .home { padding-top: calc(max(10px, env(safe-area-inset-top)) + 120px); }
 
   .island-btn {
     display: inline-flex;
     align-items: center;
-    gap: 8px;
-    min-height: 40px;
-    padding: 0 16px 0 9px;
+    gap: 7px;
+    min-height: 34px;
+    padding: 0 14px 0 6px;
     border: 0;
     border-radius: 999px;
     background: #000;
     color: #fff;
     font: inherit;
-    font-size: 14px;
+    font-size: 13px;
     font-weight: 600;
     white-space: nowrap;
     box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
@@ -2507,7 +2521,7 @@ body.has-lightbox .dock {
 
   .island-btn:focus-visible { outline: 2px solid #0a84ff; outline-offset: 3px; }
   .island-hint { color: rgba(255, 255, 255, 0.6); font-weight: 500; }
-  .island-logo { width: 24px; height: 24px; border-radius: 50%; overflow: hidden; display: block; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); }
+  .island-logo { width: 22px; height: 22px; border-radius: 50%; overflow: hidden; display: block; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.16); }
   .island-logo svg { width: 100%; height: 100%; display: block; }
 
   .island-menu {
@@ -2550,6 +2564,23 @@ body.has-lightbox .dock {
 /* Gen Flights stays in the desktop dock but is left off the phone home screen. */
 @media (max-width: 760px), (max-height: 500px) and (pointer: coarse) {
   .home-item[data-app="flights"] { display: none; }
+}
+
+/* Home grid: four columns on portrait phones, five larger icons on small tablets, centred. */
+@media (max-width: 539px) {
+  .home-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (min-width: 540px) and (max-width: 760px) {
+  .home-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    width: 100%;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .home-item .app-icon { width: 68px; height: 68px; }
+  .topbar { padding-left: max(24px, calc((100% - 600px) / 2 + 26px)); }
 }
 
 /* ---------- Resume: classic / game switch ---------- */
